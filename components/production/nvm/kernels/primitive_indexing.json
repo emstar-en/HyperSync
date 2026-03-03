@@ -1,0 +1,338 @@
+{
+  "schema": "nvm.kernel.primitive.v1",
+  "layer": "primitive",
+  "domain": "indexing",
+  "description": "Primitive indexing kernels - atomic HVS index operations for NVM",
+  "kernels": [
+    {
+      "kernel_id": "nvm_prim_index_entry_create",
+      "name": "nvm_index_entry_create",
+      "description": "Create an entry in the HVS index for a semantic block",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to index"
+        },
+        {
+          "name": "embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Semantic embedding vector for block"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Indexable metadata fields"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Unique index entry identifier"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_index_entry_update",
+      "name": "nvm_index_entry_update",
+      "description": "Update an existing HVS index entry",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Index entry to update"
+        },
+        {
+          "name": "embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "optional": true,
+          "description": "New embedding vector"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "optional": true,
+          "description": "Updated metadata fields"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether update succeeded"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_index_entry_delete",
+      "name": "nvm_index_entry_delete",
+      "description": "Delete an entry from the HVS index",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Index entry to delete"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether deletion succeeded"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_index_vector_distance",
+      "name": "nvm_index_vector_distance",
+      "description": "Compute distance between query vector and indexed vector",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "query_vector",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query embedding vector"
+        },
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Index entry to compare against"
+        },
+        {
+          "name": "distance_metric",
+          "type": "enum",
+          "values": [
+            "cosine",
+            "euclidean",
+            "hyperbolic"
+          ],
+          "default": "cosine",
+          "description": "Distance metric to use"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Computed distance"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_index_metadata_query",
+      "name": "nvm_index_metadata_query",
+      "description": "Query index by metadata field values",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(log n)",
+      "inputs": [
+        {
+          "name": "field",
+          "type": "string",
+          "description": "Metadata field to query"
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "description": "Value to match"
+        },
+        {
+          "name": "operator",
+          "type": "enum",
+          "values": [
+            "eq",
+            "neq",
+            "gt",
+            "lt",
+            "gte",
+            "lte",
+            "contains"
+          ],
+          "default": "eq",
+          "description": "Comparison operator"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "index_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Matching index entry IDs"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_index_block_link",
+      "name": "nvm_index_block_link",
+      "description": "Link index entry to its corresponding block",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Index entry ID"
+        },
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block ID to link"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether link was created"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_index_stats_get",
+      "name": "nvm_index_stats_get",
+      "description": "Get index statistics",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "entry_count",
+          "type": "integer",
+          "description": "Number of indexed entries"
+        },
+        {
+          "name": "dimension",
+          "type": "integer",
+          "description": "Embedding dimension"
+        },
+        {
+          "name": "index_size_bytes",
+          "type": "integer",
+          "description": "Index size in bytes"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_index_embedding_extract",
+      "name": "nvm_index_embedding_extract",
+      "description": "Extract embedding vector from index entry",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "index_id",
+          "type": "string",
+          "description": "Index entry ID"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Embedding vector"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 8
+}

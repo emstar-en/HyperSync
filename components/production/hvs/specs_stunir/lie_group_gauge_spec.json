@@ -1,0 +1,415 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-lie-group-gauge-spec",
+  "name": "lie_group_gauge_spec",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "lie_group_gauge_spec",
+    "types": [],
+    "functions": [],
+    "metadata": {
+      "components": [
+        {
+          "id": "lie_algebra_basis",
+          "name": "Lie Algebra Basis Generation",
+          "tier": "Core",
+          "complexity": "O(n²)",
+          "description": "Generate basis matrices for so(1,n) Lie algebra",
+          "mathematical_foundation": {
+            "principle": "Generator matrices T_μν = -T_νμ (antisymmetric)",
+            "dimension": "n(n+1)/2 generators for SO(1,n)"
+          },
+          "algorithm": {
+            "name": "generate_lie_algebra_basis",
+            "inputs": [
+              {
+                "name": "dimension",
+                "type": "scalar",
+                "dtype": "int32",
+                "description": "Manifold dimension"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "basis",
+                "type": "tensor",
+                "shape": [
+                  "num_generators",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Basis matrices"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Iterate over all pairs (i, j) with i < j"
+              },
+              {
+                "step": 2,
+                "action": "Create antisymmetric matrix T with T[i,j] = 1, T[j,i] = -1"
+              },
+              {
+                "step": 3,
+                "action": "Apply metric signature correction"
+              },
+              {
+                "step": 4,
+                "action": "Collect all basis matrices"
+              }
+            ]
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "lie_bracket",
+          "name": "Lie Bracket Computation",
+          "tier": "Core",
+          "complexity": "O(n³)",
+          "description": "Compute Lie bracket [X, Y] = XY - YX",
+          "mathematical_foundation": {
+            "properties": [
+              "Skew-symmetry: [X, Y] = -[Y, X]",
+              "Jacobi identity: [X, [Y, Z]] + [Y, [Z, X]] + [Z, [X, Y]] = 0",
+              "Bilinearity: [aX + bY, Z] = a[X, Z] + b[Y, Z]"
+            ]
+          },
+          "algorithm": {
+            "name": "compute_lie_bracket",
+            "inputs": [
+              {
+                "name": "X",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "First Lie algebra element"
+              },
+              {
+                "name": "Y",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Second Lie algebra element"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "bracket",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Lie bracket [X, Y]"
+              }
+            ],
+            "formula": "[X, Y] = X @ Y - Y @ X"
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "structure_constants",
+          "name": "Structure Constants Computation",
+          "tier": "Core",
+          "complexity": "O(n⁴)",
+          "description": "Compute structure constants f^k_ij for [T_i, T_j] = f^k_ij T_k",
+          "mathematical_foundation": {
+            "purpose": "Define the algebraic structure of the Lie algebra",
+            "antisymmetry": "f^k_ij = -f^k_ji"
+          },
+          "algorithm": {
+            "name": "compute_structure_constants",
+            "inputs": [
+              {
+                "name": "basis",
+                "type": "tensor",
+                "shape": [
+                  "num_gen",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Lie algebra basis"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "structure_constants",
+                "type": "tensor",
+                "shape": [
+                  "num_gen",
+                  "num_gen",
+                  "num_gen"
+                ],
+                "description": "f^k_ij"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Compute commutator for each basis pair"
+              },
+              {
+                "step": 2,
+                "action": "Project onto basis using trace"
+              },
+              {
+                "step": 3,
+                "action": "Normalize by basis element norm"
+              }
+            ]
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "lie_exponential_map",
+          "name": "Lie Group Exponential Map",
+          "tier": "Basic",
+          "complexity": "O(n³)",
+          "description": "Exponential map from Lie algebra to Lie group",
+          "mathematical_foundation": {
+            "formula": "exp(X) = Σ (X^k / k!)",
+            "property": "Maps tangent vectors to group elements"
+          },
+          "algorithm": {
+            "name": "lie_exponential",
+            "inputs": [
+              {
+                "name": "X",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Lie algebra element"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "g",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Lie group element"
+              }
+            ],
+            "method": "Matrix exponential via scipy.linalg.expm or Padé approximation"
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "gauge_connection",
+          "name": "Gauge Connection Computation",
+          "tier": "Basic",
+          "complexity": "O(n³)",
+          "description": "Compute connection 1-form at given point on manifold",
+          "mathematical_foundation": {
+            "definition": "A^a_bμ = e^a_ν ∇μ e^ν_b (spin connection)",
+            "purpose": "Describe how tangent spaces rotate relative to each other"
+          },
+          "algorithm": {
+            "name": "compute_gauge_connection",
+            "inputs": [
+              {
+                "name": "point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Point on hyperboloid"
+              },
+              {
+                "name": "tangent_frame",
+                "type": "tensor",
+                "shape": [
+                  "d",
+                  "d+1"
+                ],
+                "description": "Local Lorentz frame"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "connection",
+                "type": "tensor",
+                "shape": [
+                  "d",
+                  "d",
+                  "d+1"
+                ],
+                "description": "Connection 1-form A^a_bμ"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Compute Christoffel symbols at point"
+              },
+              {
+                "step": 2,
+                "action": "Project onto local Lorentz frame"
+              },
+              {
+                "step": 3,
+                "action": "Return connection 1-form"
+              }
+            ],
+            "dependencies": [
+              "compute_christoffel_symbols"
+            ]
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "curvature_2form",
+          "name": "Curvature 2-Form Computation",
+          "tier": "Pro",
+          "complexity": "O(n⁴)",
+          "description": "Compute curvature 2-form F = dA + A ∧ A",
+          "mathematical_foundation": {
+            "formula": "F^a_bμν = ∂_μ A^a_bν - ∂_ν A^a_bμ + [A_μ, A_ν]^a_b",
+            "purpose": "Measure failure of parallel transport to be path-independent"
+          },
+          "algorithm": {
+            "name": "compute_curvature_2form",
+            "inputs": [
+              {
+                "name": "point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Point on hyperboloid"
+              },
+              {
+                "name": "tangent_frame",
+                "type": "tensor",
+                "shape": [
+                  "d",
+                  "d+1"
+                ],
+                "description": "Local Lorentz frame"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "curvature",
+                "type": "tensor",
+                "shape": [
+                  "d",
+                  "d",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Curvature 2-form F^a_bμν"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Compute connection 1-form"
+              },
+              {
+                "step": 2,
+                "action": "Compute exterior derivative dA"
+              },
+              {
+                "step": 3,
+                "action": "Compute wedge product A ∧ A"
+              },
+              {
+                "step": 4,
+                "action": "Return F = dA + A ∧ A"
+              }
+            ],
+            "dependencies": [
+              "gauge_connection"
+            ]
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "holonomy_gauge",
+          "name": "Holonomy with Gauge Theory",
+          "tier": "Pro",
+          "complexity": "O(n³ · m)",
+          "description": "Compute holonomy with gauge theory: P exp(∮ A)",
+          "mathematical_foundation": {
+            "formula": "Holonomy = P exp(∮ A) (path-ordered exponential)",
+            "purpose": "Measure geometric phase around closed loop"
+          },
+          "algorithm": {
+            "name": "compute_holonomy_gauge",
+            "inputs": [
+              {
+                "name": "loop",
+                "type": "tensor",
+                "shape": [
+                  "m",
+                  "d+1"
+                ],
+                "description": "Closed loop of points"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "holonomy",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Holonomy matrix"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Initialize holonomy as identity"
+              },
+              {
+                "step": 2,
+                "action": "For each segment, compute connection at midpoint"
+              },
+              {
+                "step": 3,
+                "action": "Compute segment holonomy via matrix exponential"
+              },
+              {
+                "step": 4,
+                "action": "Multiply into running holonomy (path-ordered)"
+              },
+              {
+                "step": 5,
+                "action": "Return final holonomy"
+              }
+            ],
+            "dependencies": [
+              "gauge_connection",
+              "lie_exponential_map"
+            ]
+          },
+          "determinism_tier": "D1"
+        }
+      ]
+    }
+  }
+}

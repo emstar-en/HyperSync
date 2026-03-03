@@ -1,0 +1,2200 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "nvm-data-integration-system",
+  "name": "data_integration_system",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "data_integration_system",
+    "types": [
+      {
+        "name": "DataSource",
+        "docstring": "Configuration for a data source",
+        "fields": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "connection",
+            "type": "ConnectionConfig"
+          },
+          {
+            "name": "schema",
+            "type": "SourceSchema"
+          },
+          {
+            "name": "refresh_policy",
+            "type": "RefreshPolicy"
+          },
+          {
+            "name": "credentials_ref",
+            "type": "string"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          },
+          {
+            "name": "updated_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ConnectionConfig",
+        "docstring": "Connection configuration for data source",
+        "fields": [
+          {
+            "name": "endpoint",
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "type": "i64"
+          },
+          {
+            "name": "protocol",
+            "type": "string"
+          },
+          {
+            "name": "database",
+            "type": "string"
+          },
+          {
+            "name": "options",
+            "type": "string"
+          },
+          {
+            "name": "ssl_config",
+            "type": "SSLConfig"
+          },
+          {
+            "name": "retry_policy",
+            "type": "RetryPolicy"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          },
+          {
+            "name": "pool_size",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "SSLConfig",
+        "docstring": "SSL/TLS configuration",
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "verify_certificate",
+            "type": "bool"
+          },
+          {
+            "name": "ca_cert_path",
+            "type": "string"
+          },
+          {
+            "name": "client_cert_path",
+            "type": "string"
+          },
+          {
+            "name": "client_key_path",
+            "type": "string"
+          },
+          {
+            "name": "min_version",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "RetryPolicy",
+        "docstring": "Retry policy for connections",
+        "fields": [
+          {
+            "name": "max_retries",
+            "type": "i64"
+          },
+          {
+            "name": "initial_backoff_ms",
+            "type": "i64"
+          },
+          {
+            "name": "max_backoff_ms",
+            "type": "i64"
+          },
+          {
+            "name": "backoff_multiplier",
+            "type": "f64"
+          },
+          {
+            "name": "retryable_errors",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "SourceSchema",
+        "docstring": "Schema definition for a data source",
+        "fields": [
+          {
+            "name": "schema_id",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "i64"
+          },
+          {
+            "name": "fields",
+            "type": "array"
+          },
+          {
+            "name": "primary_key",
+            "type": "array"
+          },
+          {
+            "name": "partitioning",
+            "type": "PartitioningSpec"
+          },
+          {
+            "name": "format",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "FieldDefinition",
+        "docstring": "Definition of a field in schema",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "nullable",
+            "type": "bool"
+          },
+          {
+            "name": "default_value",
+            "type": "string"
+          },
+          {
+            "name": "constraints",
+            "type": "array"
+          },
+          {
+            "name": "geometric_config",
+            "type": "GeometricFieldConfig"
+          },
+          {
+            "name": "nested_schema",
+            "type": "SourceSchema"
+          }
+        ]
+      },
+      {
+        "name": "FieldConstraint",
+        "docstring": "Constraint on a field",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "GeometricFieldConfig",
+        "docstring": "Configuration for geometric fields",
+        "fields": [
+          {
+            "name": "manifold",
+            "type": "string"
+          },
+          {
+            "name": "dimension",
+            "type": "i64"
+          },
+          {
+            "name": "curvature",
+            "type": "f64"
+          },
+          {
+            "name": "coordinate_order",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "PartitioningSpec",
+        "docstring": "Partitioning specification",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          },
+          {
+            "name": "partition_count",
+            "type": "i64"
+          },
+          {
+            "name": "time_granularity",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "RefreshPolicy",
+        "docstring": "Policy for data refresh",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "schedule",
+            "type": "string",
+            "description": "Cron expression"
+          },
+          {
+            "name": "incremental_key",
+            "type": "string"
+          },
+          {
+            "name": "watermark_column",
+            "type": "string"
+          },
+          {
+            "name": "lookback_window",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "SchemaMapping",
+        "docstring": "Mapping between source and target schemas",
+        "fields": [
+          {
+            "name": "mapping_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "source_schema",
+            "type": "string"
+          },
+          {
+            "name": "target_schema",
+            "type": "string"
+          },
+          {
+            "name": "field_mappings",
+            "type": "array"
+          },
+          {
+            "name": "transformations",
+            "type": "array"
+          },
+          {
+            "name": "validation_rules",
+            "type": "array"
+          },
+          {
+            "name": "version",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "FieldMapping",
+        "docstring": "Mapping for a single field",
+        "fields": [
+          {
+            "name": "source_field",
+            "type": "string"
+          },
+          {
+            "name": "target_field",
+            "type": "string"
+          },
+          {
+            "name": "transformation",
+            "type": "Transformation"
+          },
+          {
+            "name": "default_value",
+            "type": "string"
+          },
+          {
+            "name": "on_null",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "Transformation",
+        "docstring": "Data transformation operation",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "expression",
+            "type": "string"
+          },
+          {
+            "name": "lookup_config",
+            "type": "LookupConfig"
+          },
+          {
+            "name": "geometric_transform",
+            "type": "GeometricTransform"
+          }
+        ]
+      },
+      {
+        "name": "LookupConfig",
+        "docstring": "Configuration for lookup transformation",
+        "fields": [
+          {
+            "name": "lookup_table",
+            "type": "string"
+          },
+          {
+            "name": "lookup_key",
+            "type": "string"
+          },
+          {
+            "name": "return_columns",
+            "type": "array"
+          },
+          {
+            "name": "cache_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "on_miss",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "GeometricTransform",
+        "docstring": "Geometric transformation specification",
+        "fields": [
+          {
+            "name": "operation",
+            "type": "string"
+          },
+          {
+            "name": "source_manifold",
+            "type": "string"
+          },
+          {
+            "name": "target_manifold",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ValidationRule",
+        "docstring": "Data validation rule",
+        "fields": [
+          {
+            "name": "rule_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "expression",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "severity",
+            "type": "string"
+          },
+          {
+            "name": "on_failure",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ETLPipeline",
+        "docstring": "ETL pipeline definition",
+        "fields": [
+          {
+            "name": "pipeline_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "stages",
+            "type": "array"
+          },
+          {
+            "name": "schedule",
+            "type": "string"
+          },
+          {
+            "name": "dependencies",
+            "type": "array"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "error_handling",
+            "type": "ErrorHandlingConfig"
+          },
+          {
+            "name": "monitoring",
+            "type": "MonitoringConfig"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "version",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "PipelineStage",
+        "docstring": "Stage in ETL pipeline",
+        "fields": [
+          {
+            "name": "stage_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "config",
+            "type": "StageConfig"
+          },
+          {
+            "name": "inputs",
+            "type": "array"
+          },
+          {
+            "name": "outputs",
+            "type": "array"
+          },
+          {
+            "name": "retry_policy",
+            "type": "RetryPolicy"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "StageConfig",
+        "docstring": "Configuration for pipeline stage",
+        "fields": [
+          {
+            "name": "source",
+            "type": "string"
+          },
+          {
+            "name": "target",
+            "type": "string"
+          },
+          {
+            "name": "query",
+            "type": "string"
+          },
+          {
+            "name": "mapping",
+            "type": "string"
+          },
+          {
+            "name": "transformations",
+            "type": "array"
+          },
+          {
+            "name": "validations",
+            "type": "array"
+          },
+          {
+            "name": "batch_size",
+            "type": "i64"
+          },
+          {
+            "name": "parallelism",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "ErrorHandlingConfig",
+        "docstring": "Error handling configuration",
+        "fields": [
+          {
+            "name": "on_error",
+            "type": "string"
+          },
+          {
+            "name": "max_errors",
+            "type": "i64"
+          },
+          {
+            "name": "error_threshold_pct",
+            "type": "f64"
+          },
+          {
+            "name": "dead_letter_destination",
+            "type": "string"
+          },
+          {
+            "name": "alert_on_failure",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "MonitoringConfig",
+        "docstring": "Monitoring configuration for pipeline",
+        "fields": [
+          {
+            "name": "metrics_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "logging_level",
+            "type": "string"
+          },
+          {
+            "name": "alerts",
+            "type": "array"
+          },
+          {
+            "name": "sla_ms",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "AlertConfig",
+        "docstring": "Alert configuration",
+        "fields": [
+          {
+            "name": "condition",
+            "type": "string"
+          },
+          {
+            "name": "threshold",
+            "type": "f64"
+          },
+          {
+            "name": "channel",
+            "type": "string"
+          },
+          {
+            "name": "severity",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "PipelineRun",
+        "docstring": "Instance of pipeline execution",
+        "fields": [
+          {
+            "name": "run_id",
+            "type": "string"
+          },
+          {
+            "name": "pipeline_id",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "started_at",
+            "type": "string"
+          },
+          {
+            "name": "completed_at",
+            "type": "string"
+          },
+          {
+            "name": "stage_runs",
+            "type": "array"
+          },
+          {
+            "name": "metrics",
+            "type": "PipelineMetrics"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StageRun",
+        "docstring": "Instance of stage execution",
+        "fields": [
+          {
+            "name": "stage_id",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "started_at",
+            "type": "string"
+          },
+          {
+            "name": "completed_at",
+            "type": "string"
+          },
+          {
+            "name": "records_in",
+            "type": "i64"
+          },
+          {
+            "name": "records_out",
+            "type": "i64"
+          },
+          {
+            "name": "records_error",
+            "type": "i64"
+          },
+          {
+            "name": "metrics",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "PipelineMetrics",
+        "docstring": "Metrics for pipeline execution",
+        "fields": [
+          {
+            "name": "total_records",
+            "type": "i64"
+          },
+          {
+            "name": "successful_records",
+            "type": "i64"
+          },
+          {
+            "name": "failed_records",
+            "type": "i64"
+          },
+          {
+            "name": "duration_ms",
+            "type": "i64"
+          },
+          {
+            "name": "bytes_processed",
+            "type": "i64"
+          },
+          {
+            "name": "geometric_operations",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "DataQualityReport",
+        "docstring": "Data quality report",
+        "fields": [
+          {
+            "name": "report_id",
+            "type": "string"
+          },
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "generated_at",
+            "type": "string"
+          },
+          {
+            "name": "total_records",
+            "type": "i64"
+          },
+          {
+            "name": "valid_records",
+            "type": "i64"
+          },
+          {
+            "name": "invalid_records",
+            "type": "i64"
+          },
+          {
+            "name": "rule_results",
+            "type": "array"
+          },
+          {
+            "name": "statistics",
+            "type": "DataStatistics"
+          },
+          {
+            "name": "recommendations",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "RuleResult",
+        "docstring": "Result of validation rule",
+        "fields": [
+          {
+            "name": "rule_id",
+            "type": "string"
+          },
+          {
+            "name": "passed",
+            "type": "bool"
+          },
+          {
+            "name": "violations_count",
+            "type": "i64"
+          },
+          {
+            "name": "sample_violations",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "DataStatistics",
+        "docstring": "Statistical summary of data",
+        "fields": [
+          {
+            "name": "row_count",
+            "type": "i64"
+          },
+          {
+            "name": "column_stats",
+            "type": "string"
+          },
+          {
+            "name": "null_counts",
+            "type": "string"
+          },
+          {
+            "name": "distinct_counts",
+            "type": "string"
+          },
+          {
+            "name": "geometric_stats",
+            "type": "GeometricStatistics"
+          }
+        ]
+      },
+      {
+        "name": "GeometricStatistics",
+        "docstring": "Statistics for geometric data",
+        "fields": [
+          {
+            "name": "centroid",
+            "type": "array"
+          },
+          {
+            "name": "variance",
+            "type": "f64"
+          },
+          {
+            "name": "min_distance",
+            "type": "f64"
+          },
+          {
+            "name": "max_distance",
+            "type": "f64"
+          },
+          {
+            "name": "avg_distance",
+            "type": "f64"
+          },
+          {
+            "name": "bounding_ball_radius",
+            "type": "f64"
+          },
+          {
+            "name": "on_manifold_pct",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "TransactionCertificate",
+        "docstring": "Certificate for data transaction",
+        "fields": [
+          {
+            "name": "certificate_id",
+            "type": "string"
+          },
+          {
+            "name": "transaction_id",
+            "type": "string"
+          },
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "target_id",
+            "type": "string"
+          },
+          {
+            "name": "input_hash",
+            "type": "string"
+          },
+          {
+            "name": "output_hash",
+            "type": "string"
+          },
+          {
+            "name": "transformation_hash",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          },
+          {
+            "name": "signature",
+            "type": "string"
+          },
+          {
+            "name": "issuer",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "QuarantineRecord",
+        "docstring": "Record in quarantine zone",
+        "fields": [
+          {
+            "name": "record_id",
+            "type": "string"
+          },
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "original_data",
+            "type": "string"
+          },
+          {
+            "name": "violations",
+            "type": "array"
+          },
+          {
+            "name": "quarantined_at",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "resolution",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ConnectionRegistry",
+        "docstring": "Registry of data connections",
+        "fields": [
+          {
+            "name": "registry_id",
+            "type": "string"
+          },
+          {
+            "name": "connections",
+            "type": "array"
+          },
+          {
+            "name": "version",
+            "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ConnectionEntry",
+        "docstring": "Entry in connection registry",
+        "fields": [
+          {
+            "name": "connection_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "config",
+            "type": "ConnectionConfig"
+          },
+          {
+            "name": "allowlist",
+            "type": "array"
+          },
+          {
+            "name": "rate_limits",
+            "type": "RateLimits"
+          },
+          {
+            "name": "version",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "RateLimits",
+        "docstring": "Rate limits for connection",
+        "fields": [
+          {
+            "name": "requests_per_second",
+            "type": "f64"
+          },
+          {
+            "name": "bytes_per_second",
+            "type": "i64"
+          },
+          {
+            "name": "concurrent_connections",
+            "type": "i64"
+          },
+          {
+            "name": "daily_quota",
+            "type": "i64"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "register_source",
+        "doc": "Register a new data source",
+        "params": [
+          {
+            "name": "source_config",
+            "type": "DataSource"
+          },
+          {
+            "name": "test_connection",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "connection parameters are valid",
+            "credentials are valid if required",
+            "source name is unique"
+          ]
+        }
+      },
+      {
+        "name": "create_schema_mapping",
+        "doc": "Create a schema mapping between source and target",
+        "params": [
+          {
+            "name": "mapping",
+            "type": "SchemaMapping"
+          },
+          {
+            "name": "validate",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "source and target schemas exist",
+            "all field references are valid",
+            "transformations are compatible with types"
+          ]
+        }
+      },
+      {
+        "name": "create_pipeline",
+        "doc": "Create an ETL pipeline",
+        "params": [
+          {
+            "name": "pipeline",
+            "type": "ETLPipeline"
+          },
+          {
+            "name": "validate",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "all referenced sources exist",
+            "all referenced mappings exist",
+            "DAG has no cycles"
+          ]
+        }
+      },
+      {
+        "name": "run_pipeline",
+        "doc": "Execute an ETL pipeline",
+        "params": [
+          {
+            "name": "pipeline_id",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "string"
+          },
+          {
+            "name": "dry_run",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "pipeline exists and is enabled",
+            "no conflicting run in progress",
+            "all sources are accessible"
+          ]
+        }
+      },
+      {
+        "name": "validate_data",
+        "doc": "Validate data against quality rules",
+        "params": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "rules",
+            "type": "array"
+          },
+          {
+            "name": "sample_size",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "source exists",
+            "rules are valid"
+          ]
+        }
+      },
+      {
+        "name": "cleanse_data",
+        "doc": "Apply data cleansing transformations",
+        "params": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "cleansing_rules",
+            "type": "array"
+          },
+          {
+            "name": "target_id",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "source exists",
+            "target exists",
+            "cleansing rules are valid"
+          ]
+        }
+      },
+      {
+        "name": "apply_geometric_transform",
+        "doc": "Apply geometric transformation to data",
+        "params": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "transform",
+            "type": "GeometricTransform"
+          },
+          {
+            "name": "column",
+            "type": "string"
+          },
+          {
+            "name": "target_id",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "source column is geometric type",
+            "transform is compatible with source manifold"
+          ]
+        }
+      },
+      {
+        "name": "issue_transaction_certificate",
+        "doc": "Issue a transaction certificate for data lineage",
+        "params": [
+          {
+            "name": "transaction_id",
+            "type": "string"
+          },
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "target_id",
+            "type": "string"
+          },
+          {
+            "name": "transformation_id",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "transaction exists",
+            "transaction is complete"
+          ]
+        }
+      },
+      {
+        "name": "review_quarantine",
+        "doc": "Review and process quarantined records",
+        "params": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "record_ids",
+            "type": "array"
+          },
+          {
+            "name": "fix_rules",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "quarantine records exist",
+            "user has review permission"
+          ]
+        }
+      },
+      {
+        "name": "get_lineage",
+        "doc": "Get data lineage for a record or dataset",
+        "params": [
+          {
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "name": "entity_type",
+            "type": "string"
+          },
+          {
+            "name": "direction",
+            "type": "string"
+          },
+          {
+            "name": "depth",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "entity exists"
+          ]
+        }
+      },
+      {
+        "name": "pushdown_query",
+        "doc": "Execute query with pushdown to data warehouse",
+        "params": [
+          {
+            "name": "source_id",
+            "type": "string"
+          },
+          {
+            "name": "query",
+            "type": "string"
+          },
+          {
+            "name": "pushdown_hints",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "source supports pushdown",
+            "query is compatible with source"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "data_integration_system",
+        "version": "1.0.0",
+        "description": "Data Integration System for HyperSync - Multi-source data ingestion from REST APIs, databases, files, and streams with schema mapping, ETL pipelines supporting geometric transformations, and comprehensive data quality validation",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16T00:00:00Z",
+        "updated": "2026-01-16T00:00:00Z",
+        "stunir_version": "1.0",
+        "domain": "hypersync.data.integration",
+        "conformance_level": 3,
+        "dependencies": [
+          "hyperbolic_core",
+          "network_transport",
+          "schema_registry",
+          "quality_validation"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        },
+        "authors": [
+          "HyperSync Data Team"
+        ],
+        "operational_model": {
+          "ingestion": "Multi-source data ingestion with connectors",
+          "transformation": "ETL pipelines with geometric operations",
+          "validation": "Data quality checks and cleansing",
+          "provenance": "Full data lineage and transaction certificates"
+        },
+        "tags": [
+          "data-integration",
+          "etl",
+          "schema-mapping",
+          "data-quality",
+          "network"
+        ]
+      },
+      "tests": {
+        "conformance_blocks": [
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "integration.source.registration",
+            "metadata": {
+              "title": "Data Source Registration Conformance",
+              "description": "Validates data source registration and connection testing",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Data Team"
+              ],
+              "tags": [
+                "source",
+                "registration",
+                "connection"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/source_configs.json",
+                  "sha256": "3456789012345678901234567890123456789012345678901234567890123456",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "4567890123456789012345678901234567890123456789012345678901234567",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "integration_service",
+                  "database_source",
+                  "api_source"
+                ],
+                "edges": [
+                  {
+                    "u": "integration_service",
+                    "v": "database_source",
+                    "latency_ms": 20
+                  },
+                  {
+                    "u": "integration_service",
+                    "v": "api_source",
+                    "latency_ms": 50
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "cubic"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "aes-gcm",
+                "auth": "sig",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "semantic",
+                "export": "otlp"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "registration_request",
+                  "sensitivity": "internal"
+                },
+                {
+                  "type_id": "connection_test",
+                  "sensitivity": "internal"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "integration.sources",
+                  "intent": "control",
+                  "qos": "exactly_once",
+                  "ordering": "causal"
+                }
+              ],
+              "headers": {
+                "causality": "vector",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "internal"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "timestamp"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": true,
+                  "on_violation": "shadow"
+                },
+                "privacy_budget": {
+                  "epsilon": 1.0,
+                  "delta": 1e-06,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "register_db_source",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "integration_service",
+                  "to": "database_source",
+                  "request": {
+                    "action": "register",
+                    "config": "$fixtures.db_source_config"
+                  },
+                  "timeout_ms": 10000
+                },
+                "save_as": "db_registration"
+              },
+              {
+                "name": "test_connection",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "integration_service",
+                  "to": "database_source",
+                  "request": {
+                    "action": "test_connection"
+                  },
+                  "timeout_ms": 5000
+                },
+                "save_as": "connection_test"
+              }
+            ],
+            "checks": {
+              "invariants": [],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$db_registration",
+                  "expected": {
+                    "success": true
+                  }
+                },
+                {
+                  "kind": "health.within_thresholds",
+                  "target": "$connection_test",
+                  "params": {
+                    "max_latency_ms": 1000
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "integration.sources",
+                  "expected": {
+                    "satisfied": true
+                  }
+                },
+                {
+                  "kind": "encryption.enforced",
+                  "expected": {
+                    "enforced": true
+                  }
+                }
+              ],
+              "security": [
+                {
+                  "kind": "audit.receipts_match",
+                  "expected": {
+                    "match": true
+                  }
+                }
+              ],
+              "performance": {
+                "max_runtime_ms": 30000,
+                "max_memory_mb": 256
+              }
+            },
+            "coverage": {
+              "claims": [
+                "INTEGRATION-001",
+                "INTEGRATION-002"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "INTEGRATION-001",
+                  "step": "register_db_source",
+                  "check": "routing.success"
+                },
+                {
+                  "claim_id": "INTEGRATION-002",
+                  "step": "test_connection",
+                  "check": "encryption.enforced"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "integration.pipeline.etl",
+            "metadata": {
+              "title": "ETL Pipeline Execution Conformance",
+              "description": "Validates ETL pipeline with geometric transformations",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Data Team"
+              ],
+              "tags": [
+                "pipeline",
+                "etl",
+                "transformation"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/pipeline_config.json",
+                  "sha256": "5678901234567890123456789012345678901234567890123456789012345678",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "6789012345678901234567890123456789012345678901234567890123456789",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "pipeline_orchestrator",
+                  "source_node",
+                  "transform_node",
+                  "sink_node"
+                ],
+                "edges": [
+                  {
+                    "u": "pipeline_orchestrator",
+                    "v": "source_node",
+                    "latency_ms": 5
+                  },
+                  {
+                    "u": "source_node",
+                    "v": "transform_node",
+                    "latency_ms": 10
+                  },
+                  {
+                    "u": "transform_node",
+                    "v": "sink_node",
+                    "latency_ms": 10
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail",
+                "max_depth": 10000
+              },
+              "flow_control": {
+                "algorithm": "bbr"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "aes-gcm",
+                "auth": "sig",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "semantic",
+                "export": "otlp"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "pipeline_start",
+                  "sensitivity": "internal"
+                },
+                {
+                  "type_id": "stage_complete",
+                  "sensitivity": "internal"
+                },
+                {
+                  "type_id": "pipeline_metrics",
+                  "sensitivity": "public"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "integration.pipelines",
+                  "intent": "control",
+                  "qos": "exactly_once",
+                  "ordering": "total"
+                }
+              ],
+              "headers": {
+                "causality": "vector",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "internal",
+                  "public"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "pipeline_id",
+                  "timestamp"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": true,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 1.0,
+                  "delta": 1e-06,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.1
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "start_pipeline",
+                "op": "sem.publish",
+                "args": {
+                  "topic_id": "integration.pipelines",
+                  "message": {
+                    "type": "pipeline_start",
+                    "pipeline_id": "test_etl",
+                    "mode": "full"
+                  }
+                },
+                "save_as": "pipeline_start"
+              },
+              {
+                "name": "wait_completion",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "pipeline_orchestrator",
+                  "to": "sink_node",
+                  "request": {
+                    "action": "get_status",
+                    "pipeline_id": "test_etl"
+                  },
+                  "timeout_ms": 120000
+                },
+                "save_as": "pipeline_status"
+              }
+            ],
+            "checks": {
+              "invariants": [
+                {
+                  "id": "INV.DIST.CORRECTNESS",
+                  "metric": "lorentz"
+                }
+              ],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$pipeline_status",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "integration.pipelines",
+                  "expected": {
+                    "satisfied": true
+                  }
+                },
+                {
+                  "kind": "ordering.contract_satisfied",
+                  "target": "integration.pipelines",
+                  "expected": {
+                    "satisfied": true
+                  }
+                }
+              ],
+              "security": [
+                {
+                  "kind": "audit.receipts_match",
+                  "expected": {
+                    "match": true
+                  }
+                }
+              ],
+              "performance": {
+                "max_runtime_ms": 180000,
+                "max_memory_mb": 1024
+              }
+            },
+            "coverage": {
+              "claims": [
+                "INTEGRATION-003",
+                "INTEGRATION-004",
+                "INTEGRATION-005"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "INTEGRATION-003",
+                  "step": "start_pipeline",
+                  "check": "delivery.qos_satisfied"
+                },
+                {
+                  "claim_id": "INTEGRATION-004",
+                  "step": "wait_completion",
+                  "check": "routing.success"
+                },
+                {
+                  "claim_id": "INTEGRATION-005",
+                  "step": "wait_completion",
+                  "check": "INV.DIST.CORRECTNESS"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "integration.quality.validation",
+            "metadata": {
+              "title": "Data Quality Validation Conformance",
+              "description": "Validates data quality checks and quarantine handling",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Data Team"
+              ],
+              "tags": [
+                "quality",
+                "validation",
+                "quarantine"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/quality_rules.json",
+                  "sha256": "7890123456789012345678901234567890123456789012345678901234567890",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "8901234567890123456789012345678901234567890123456789012345678901",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "validator",
+                  "quarantine_store"
+                ],
+                "edges": [
+                  {
+                    "u": "validator",
+                    "v": "quarantine_store",
+                    "latency_ms": 5
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "cubic"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "aes-gcm",
+                "auth": "sig",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "semantic",
+                "export": "otlp"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "validation_request",
+                  "sensitivity": "internal"
+                },
+                {
+                  "type_id": "quality_report",
+                  "sensitivity": "internal"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "integration.quality",
+                  "intent": "telemetry",
+                  "qos": "at_least_once",
+                  "ordering": "per_key"
+                }
+              ],
+              "headers": {
+                "causality": "lamport",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "internal"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "source_id"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 2.0,
+                  "delta": 1e-05,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.5,
+                    0.5
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "validate_data",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "validator",
+                  "to": "validator",
+                  "request": {
+                    "action": "validate",
+                    "source_id": "test_source",
+                    "rules": "$fixtures.quality_rules"
+                  },
+                  "timeout_ms": 60000
+                },
+                "save_as": "validation_result"
+              },
+              {
+                "name": "check_quarantine",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "validator",
+                  "to": "quarantine_store",
+                  "request": {
+                    "action": "get_count",
+                    "source_id": "test_source"
+                  },
+                  "timeout_ms": 5000
+                },
+                "save_as": "quarantine_count"
+              }
+            ],
+            "checks": {
+              "invariants": [
+                {
+                  "id": "INV.DIST.CORRECTNESS",
+                  "metric": "lorentz"
+                }
+              ],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$validation_result",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "integration.quality",
+                  "expected": {
+                    "satisfied": true
+                  }
+                }
+              ],
+              "security": [
+                {
+                  "kind": "audit.receipts_match",
+                  "expected": {
+                    "match": true
+                  }
+                }
+              ],
+              "performance": {
+                "max_runtime_ms": 120000,
+                "max_memory_mb": 512
+              }
+            },
+            "coverage": {
+              "claims": [
+                "INTEGRATION-006",
+                "INTEGRATION-007"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "INTEGRATION-006",
+                  "step": "validate_data",
+                  "check": "routing.success"
+                },
+                {
+                  "claim_id": "INTEGRATION-007",
+                  "step": "check_quarantine",
+                  "check": "audit.receipts_match"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

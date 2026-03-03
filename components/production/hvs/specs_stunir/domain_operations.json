@@ -1,0 +1,956 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-operations",
+  "name": "domain_operations",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_operations",
+    "docstring": "Complete domain lifecycle and management operations specification",
+    "types": [
+      {
+        "name": "DomainContext",
+        "docstring": "Execution context within a domain",
+        "fields": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          },
+          {
+            "name": "resources",
+            "type": "string"
+          },
+          {
+            "name": "state",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "DomainTransition",
+        "docstring": "Transition between domains",
+        "fields": [
+          {
+            "name": "source_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "transition_type",
+            "type": "string"
+          },
+          {
+            "name": "state_preservation",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "NetworkIsolation",
+        "docstring": "Network isolation configuration",
+        "fields": [
+          {
+            "name": "network_id",
+            "type": "string"
+          },
+          {
+            "name": "isolated_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "policy",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ResourceMigration",
+        "docstring": "Resource migration state",
+        "fields": [
+          {
+            "name": "resource_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "state",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "DomainHealth",
+        "docstring": "Domain health metrics",
+        "fields": [
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "metrics",
+            "type": "string"
+          },
+          {
+            "name": "issues",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "DomainBackup",
+        "docstring": "Domain backup data",
+        "fields": [
+          {
+            "name": "backup_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_snapshot",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "enter_domain",
+        "doc": "Enter Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "exit_domain",
+        "doc": "Exit Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "transition_between_domains",
+        "doc": "Transition Between Domains operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "execute_in_domain",
+        "doc": "Execute In Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "isolate_network",
+        "doc": "Isolate Network operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "connect_networks",
+        "doc": "Connect Networks operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "migrate_resource",
+        "doc": "Migrate Resource operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "replicate_across_domains",
+        "doc": "Replicate Across Domains operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "synchronize_domains",
+        "doc": "Synchronize Domains operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "backup_domain",
+        "doc": "Backup Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "restore_domain_backup",
+        "doc": "Restore Domain Backup operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "scale_domain",
+        "doc": "Scale Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "partition_domain",
+        "doc": "Partition Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "consolidate_domains",
+        "doc": "Consolidate Domains operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "monitor_domain_health",
+        "doc": "Monitor Domain Health operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "diagnose_domain_issues",
+        "doc": "Diagnose Domain Issues operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "repair_domain",
+        "doc": "Repair Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "upgrade_domain",
+        "doc": "Upgrade Domain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Access control"
+            },
+            {
+              "case": "Operation in progress",
+              "handling": "Wait or reject",
+              "outcome": "Prevent conflicts"
+            },
+            {
+              "case": "Resource conflict",
+              "handling": "Resolve or reject",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain transitioning",
+              "handling": "Queue or reject",
+              "outcome": "Handle state"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "stunir_version": "3.0",
+        "category": "operations",
+        "tags": [
+          "operations",
+          "lifecycle",
+          "management",
+          "transitions"
+        ],
+        "dependencies": [
+          "domain_architecture",
+          "domain_security_model"
+        ],
+        "priority": "critical",
+        "implementation_status": "required"
+      }
+    }
+  }
+}

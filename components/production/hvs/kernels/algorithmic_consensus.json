@@ -1,0 +1,935 @@
+{
+  "schema": "hvs.kernel.algorithmic.v1",
+  "layer": "algorithmic",
+  "domain": "consensus",
+  "description": "Consensus algorithmic kernels - BFT and geometric consensus operations",
+  "kernels": [
+    {
+      "kernel_id": "algo_spherical_projection",
+      "name": "spherical_projection",
+      "description": "Project proposal vectors to unit sphere S^n",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "proposals",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Array of n proposal vectors"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "projected",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Unit vectors on S^n"
+        }
+      ],
+      "dependencies": [
+        "prim_project_sphere"
+      ],
+      "numerical_constraints": {
+        "nonzero": "All proposals must have ||p|| > 0"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_spherical_pairwise_distances",
+      "name": "spherical_pairwise_distances",
+      "description": "Compute pairwise spherical distances between proposals",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n\u00b2) or O(n\u00b7k) with k-nearest sampling",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Unit vectors on S^n"
+        },
+        {
+          "name": "k_neighbors",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 0,
+          "description": "If > 0, only compute k nearest neighbors"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "n"
+          ],
+          "description": "Pairwise distance matrix (or n\u00d7k if sampled)"
+        }
+      ],
+      "dependencies": [
+        "algo_spherical_distance"
+      ],
+      "numerical_constraints": {
+        "unit_vectors": "All points have ||p|| = 1"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_median_absolute_deviation",
+      "name": "median_absolute_deviation",
+      "description": "Compute MAD for outlier detection",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "values",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "description": "Array of values"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "median",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Median value"
+        },
+        {
+          "name": "mad",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Median absolute deviation"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "nonempty": "n > 0"
+      },
+      "formula": "MAD = median(|x\u1d62 - median(x)|)",
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_byzantine_outlier_detection",
+      "name": "byzantine_outlier_detection",
+      "description": "Detect Byzantine nodes using geometric outlier detection",
+      "geometry_regime": [
+        "spherical",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "description": "Distances from barycenter"
+        },
+        {
+          "name": "threshold_mad",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 3.0,
+          "description": "MAD multiplier for threshold"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "outlier_mask",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "bool",
+          "description": "True for detected Byzantine nodes"
+        },
+        {
+          "name": "threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Computed threshold"
+        }
+      ],
+      "dependencies": [
+        "algo_median_absolute_deviation"
+      ],
+      "numerical_constraints": {},
+      "formula": "outlier if d(x, \u03bc) > median + threshold_mad \u00b7 MAD",
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_spherical_consensus",
+      "name": "spherical_consensus_o_n",
+      "description": "O(n) spherical barycenter consensus via hierarchical pairwise averaging",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Filtered honest node proposals on S^n"
+        },
+        {
+          "name": "outlier_mask",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "bool",
+          "description": "Mask of Byzantine nodes to exclude"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "consensus_point",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Spherical barycenter consensus"
+        }
+      ],
+      "dependencies": [
+        "algo_spherical_barycenter"
+      ],
+      "numerical_constraints": {
+        "honest_majority": "At least 2f+1 honest nodes after filtering"
+      },
+      "algorithm": "Hierarchical pairwise averaging on sphere",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hvs_embed",
+      "name": "hvs_embed",
+      "description": "Embed proposal into HVS hyperbolic space",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "proposal",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Raw proposal vector"
+        },
+        {
+          "name": "geometry",
+          "type": "enum",
+          "values": [
+            "hyperboloid",
+            "poincare"
+          ],
+          "default": "hyperboloid",
+          "description": "Target geometry"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "embedded",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Embedded point in hyperbolic space"
+        }
+      ],
+      "dependencies": [
+        "prim_project_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hyperbolic_bft_consensus",
+      "name": "hyperbolic_bft_consensus",
+      "description": "Hyperbolic BFT consensus using Fr\u00e9chet mean",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n\u00b7k) where k = iterations",
+      "inputs": [
+        {
+          "name": "proposals",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Embedded proposals on H^n"
+        },
+        {
+          "name": "byzantine_mask",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "bool",
+          "description": "Known Byzantine nodes"
+        },
+        {
+          "name": "max_iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Max barycenter iterations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "consensus",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Consensus point on H^n"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_barycenter",
+        "algo_byzantine_outlier_detection"
+      ],
+      "numerical_constraints": {
+        "byzantine_tolerance": "f < n/3"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_lambda_type_check",
+      "name": "lambda_type_check",
+      "description": "Type checking for lambda calculus BFT proposals",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "proposal",
+          "type": "object",
+          "description": "Lambda expression proposal"
+        },
+        {
+          "name": "expected_type",
+          "type": "string",
+          "description": "Expected type signature"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Type check result"
+        },
+        {
+          "name": "inferred_type",
+          "type": "string",
+          "description": "Inferred type if valid"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "algo_lambda_normalize",
+      "name": "lambda_normalize",
+      "description": "Normalize lambda expression for consensus comparison",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = expression size",
+      "inputs": [
+        {
+          "name": "expression",
+          "type": "object",
+          "description": "Lambda expression"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "normalized",
+          "type": "object",
+          "description": "Beta-normalized expression"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "algorithm": "Beta reduction to normal form",
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_surreal_validate",
+      "name": "surreal_validate",
+      "description": "Validate surreal number representation for consensus",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = representation depth",
+      "inputs": [
+        {
+          "name": "surreal",
+          "type": "object",
+          "description": "Surreal number {left: [...], right: [...]}"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Validity check"
+        },
+        {
+          "name": "canonical_form",
+          "type": "object",
+          "description": "Canonical representation if valid"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "well_formed": "All left values < all right values"
+      },
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "algo_surreal_compare",
+      "name": "surreal_compare",
+      "description": "Compare two surreal numbers for ordering",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n\u00b7m) where n,m = depths",
+      "inputs": [
+        {
+          "name": "a",
+          "type": "object",
+          "description": "First surreal number"
+        },
+        {
+          "name": "b",
+          "type": "object",
+          "description": "Second surreal number"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "comparison",
+          "type": "enum",
+          "values": [
+            "less",
+            "equal",
+            "greater"
+          ],
+          "description": "Comparison result"
+        }
+      ],
+      "dependencies": [
+        "algo_surreal_validate"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_surreal_median",
+      "name": "surreal_median",
+      "description": "Compute median of surreal numbers for consensus",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "surreals",
+          "type": "array",
+          "element_type": "object",
+          "description": "Array of surreal numbers"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "median",
+          "type": "object",
+          "description": "Median surreal number"
+        }
+      ],
+      "dependencies": [
+        "algo_surreal_compare",
+        "algo_surreal_validate"
+      ],
+      "numerical_constraints": {
+        "nonempty": "n > 0"
+      },
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_drift_gate_evaluate",
+      "name": "drift_gate_evaluate",
+      "description": "Evaluate drift gate for geometric access control - detects unauthorized semantic transport",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "attestations",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Array of attestation anchor positions"
+        },
+        {
+          "name": "baseline_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Baseline/reference anchor position"
+        },
+        {
+          "name": "policy_radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Maximum allowed drift distance"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gate_result",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "PASS (true) if all attestations within policy radius"
+        },
+        {
+          "name": "violations",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "bool",
+          "description": "True for attestations exceeding drift limit"
+        },
+        {
+          "name": "max_drift",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Maximum drift distance observed"
+        }
+      ],
+      "dependencies": [
+        "algo_geodesic_drift_measure"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Core security gate for geometric boundary enforcement",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_cohort_gate_evaluate",
+      "name": "cohort_gate_evaluate",
+      "description": "Evaluate cohort gate for geometric consensus - detects anomalous geometric positions and Sybil attacks",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "attestations",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Array of attestation anchor positions"
+        },
+        {
+          "name": "density_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.2,
+          "description": "Density gradient threshold for Sybil detection"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gate_result",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "PASS (true) if cohort is geometrically coherent"
+        },
+        {
+          "name": "consensus_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geometric coherence score"
+        },
+        {
+          "name": "anomaly_mask",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "bool",
+          "description": "True for anomalous anchors"
+        }
+      ],
+      "dependencies": [
+        "algo_density_gradient_compute",
+        "algo_byzantine_outlier_detection"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Sybil attack prevention via density gradient validation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_shadow_transfer_gate_evaluate",
+      "name": "shadow_transfer_gate_evaluate",
+      "description": "Evaluate shadow transfer gate - ensures shadow operations respect manifold constraints",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "shadow_attestations",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Shadow operation anchor positions"
+        },
+        {
+          "name": "base_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Base anchor for shadow operation"
+        },
+        {
+          "name": "consolidation_bounds",
+          "type": "object",
+          "description": "Typed-factor budget constraints"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gate_result",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "PASS (true) if shadow transfer respects bounds"
+        },
+        {
+          "name": "bound_violations",
+          "type": "array",
+          "element_type": "string",
+          "description": "List of violated constraint names"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Prevents shadow channel abuse via geometric constraint validation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_black_hole_score",
+      "name": "black_hole_score",
+      "description": "Compute black hole attack score via density concentration analysis",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "anchors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Array of anchor points to analyze"
+        },
+        {
+          "name": "window_size",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 1000,
+          "description": "Window size for density estimation"
+        },
+        {
+          "name": "threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.8,
+          "description": "Black hole detection threshold"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "black_hole_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Score from 0-1 indicating black hole likelihood"
+        },
+        {
+          "name": "detected",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if black hole attack detected"
+        },
+        {
+          "name": "affected_region",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Center of detected black hole (if any)"
+        }
+      ],
+      "dependencies": [
+        "algo_density_gradient_compute",
+        "algo_hyperbolic_barycenter"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Core defense against black hole attacks via extreme curvature detection",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_geometric_kill_switch_trigger",
+      "name": "geometric_kill_switch_trigger",
+      "description": "Activate geometric kill switch with scoped containment",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "trigger_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Anchor point that triggered kill switch"
+        },
+        {
+          "name": "radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic radius for containment"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "description": "Containment scope: 'geometric', 'domain', or 'global'"
+        },
+        {
+          "name": "attack_signature",
+          "type": "object",
+          "description": "Attack signature for forensics"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "affected_region",
+          "type": "object",
+          "description": "Geodesic ball defining affected region"
+        },
+        {
+          "name": "quarantined_anchors",
+          "type": "array",
+          "element_type": "string",
+          "description": "IDs of quarantined anchors"
+        },
+        {
+          "name": "alternative_routes",
+          "type": "array",
+          "element_type": "object",
+          "description": "Redirected routing paths"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Geometric containment for security incident isolation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 17,
+  "bft_mechanisms": {
+    "spherical_bft": {
+      "tier": "core",
+      "complexity": "O(n)",
+      "byzantine_tolerance": "f < n/3",
+      "kernel_sequence": [
+        "algo_spherical_projection",
+        "algo_spherical_pairwise_distances",
+        "algo_byzantine_outlier_detection",
+        "algo_spherical_consensus"
+      ]
+    },
+    "hyperbolic_bft": {
+      "tier": "basic",
+      "complexity": "O(n\u00b7k)",
+      "byzantine_tolerance": "f < n/3",
+      "kernel_sequence": [
+        "algo_hvs_embed",
+        "algo_hyperbolic_bft_consensus"
+      ]
+    },
+    "lambda_bft": {
+      "tier": "basic",
+      "complexity": "O(n\u00b7m) where m = expression size",
+      "byzantine_tolerance": "f < n/3",
+      "kernel_sequence": [
+        "algo_lambda_type_check",
+        "algo_lambda_normalize",
+        "algo_surreal_median"
+      ]
+    },
+    "surreal_bft": {
+      "tier": "pro",
+      "complexity": "O(n log n)",
+      "byzantine_tolerance": "f < n/3",
+      "kernel_sequence": [
+        "algo_surreal_validate",
+        "algo_surreal_compare",
+        "algo_surreal_median"
+      ]
+    }
+  },
+  "security_gates": {
+    "drift_gate": {
+      "purpose": "Detect unauthorized semantic transport",
+      "kernel_sequence": [
+        "algo_geodesic_drift_measure",
+        "algo_drift_gate_evaluate"
+      ],
+      "failure_action": "block_operation"
+    },
+    "cohort_gate": {
+      "purpose": "Detect Sybil attacks via density analysis",
+      "kernel_sequence": [
+        "algo_density_gradient_compute",
+        "algo_cohort_gate_evaluate"
+      ],
+      "failure_action": "flag_for_review"
+    },
+    "shadow_transfer_gate": {
+      "purpose": "Validate shadow operations respect manifold constraints",
+      "kernel_sequence": [
+        "algo_shadow_transfer_gate_evaluate"
+      ],
+      "failure_action": "reject_transfer"
+    },
+    "black_hole_detection": {
+      "purpose": "Detect artificial concentration attacks",
+      "kernel_sequence": [
+        "algo_black_hole_score",
+        "algo_geometric_kill_switch_trigger"
+      ],
+      "failure_action": "activate_kill_switch"
+    }
+  }
+}

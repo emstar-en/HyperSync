@@ -1,0 +1,1268 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-security",
+  "name": "domain_security",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_security",
+    "types": [
+      {
+        "name": "SecurityLevel",
+        "docstring": "Classification level for domain security",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED, TOP_SECRET"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "PUBLIC",
+            "INTERNAL",
+            "CONFIDENTIAL",
+            "RESTRICTED",
+            "TOP_SECRET"
+          ]
+        }
+      },
+      {
+        "name": "IsolationType",
+        "docstring": "Type of geometric isolation between domains",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: CAUSAL, SPACELIKE, GEODESIC, CURVATURE_BARRIER, HORIZON"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "CAUSAL",
+            "SPACELIKE",
+            "GEODESIC",
+            "CURVATURE_BARRIER",
+            "HORIZON"
+          ]
+        }
+      },
+      {
+        "name": "GeometricSecurityProperty",
+        "docstring": "Security property derived from geometric structure",
+        "fields": [
+          {
+            "name": "property_type",
+            "type": "enum"
+          },
+          {
+            "name": "strength",
+            "type": "f64",
+            "description": "Strength of the property (1.0 = mathematically proven)"
+          },
+          {
+            "name": "verification_method",
+            "type": "enum"
+          },
+          {
+            "name": "proof_certificate",
+            "type": "GeometricProofCertificate",
+            "description": "Certificate proving the property"
+          }
+        ]
+      },
+      {
+        "name": "GeometricProofCertificate",
+        "docstring": "Cryptographically signed certificate of geometric security proof",
+        "fields": [
+          {
+            "name": "certificate_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "property_proven",
+            "type": "GeometricSecurityProperty"
+          },
+          {
+            "name": "proof_method",
+            "type": "string"
+          },
+          {
+            "name": "proof_hash",
+            "type": "string",
+            "description": "Hash of the formal proof"
+          },
+          {
+            "name": "issued_at",
+            "type": "string"
+          },
+          {
+            "name": "valid_until",
+            "type": "string"
+          },
+          {
+            "name": "issuer_signature",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "IsolationProof",
+        "docstring": "Mathematical proof of isolation between domains",
+        "fields": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "isolation_type",
+            "type": "IsolationType"
+          },
+          {
+            "name": "proof_method",
+            "type": "enum"
+          },
+          {
+            "name": "minimum_separation",
+            "type": "f64",
+            "description": "Minimum spacelike or geodesic separation"
+          },
+          {
+            "name": "proof_steps",
+            "type": "array"
+          },
+          {
+            "name": "verified",
+            "type": "bool"
+          },
+          {
+            "name": "certificate",
+            "type": "GeometricProofCertificate"
+          }
+        ]
+      },
+      {
+        "name": "ProofStep",
+        "docstring": "Single step in a geometric proof",
+        "fields": [
+          {
+            "name": "step_number",
+            "type": "i64"
+          },
+          {
+            "name": "statement",
+            "type": "string"
+          },
+          {
+            "name": "justification",
+            "type": "string"
+          },
+          {
+            "name": "references",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "SecurityBoundary",
+        "docstring": "Security boundary of a domain",
+        "fields": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "boundary_geometry",
+            "type": "Hypersurface"
+          },
+          {
+            "name": "boundary_type",
+            "type": "enum"
+          },
+          {
+            "name": "enforcement_mechanism",
+            "type": "enum"
+          },
+          {
+            "name": "crossing_policy",
+            "type": "CrossingPolicy"
+          },
+          {
+            "name": "curvature_at_boundary",
+            "type": "f64",
+            "description": "Gaussian curvature at boundary"
+          }
+        ]
+      },
+      {
+        "name": "CrossingPolicy",
+        "docstring": "Policy for crossing domain boundaries",
+        "fields": [
+          {
+            "name": "allow_crossing",
+            "type": "bool"
+          },
+          {
+            "name": "required_credentials",
+            "type": "array"
+          },
+          {
+            "name": "time_constraints",
+            "type": "TimeConstraints"
+          },
+          {
+            "name": "rate_limits",
+            "type": "RateLimits"
+          },
+          {
+            "name": "audit_level",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "CredentialRequirement",
+        "docstring": "Credential required for boundary crossing",
+        "fields": [
+          {
+            "name": "credential_type",
+            "type": "enum"
+          },
+          {
+            "name": "issuer",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "minimum_level",
+            "type": "SecurityLevel"
+          }
+        ]
+      },
+      {
+        "name": "TimeConstraints",
+        "docstring": "Time-based constraints on boundary crossing",
+        "fields": [
+          {
+            "name": "allowed_windows",
+            "type": "array"
+          },
+          {
+            "name": "max_duration",
+            "type": "Duration"
+          },
+          {
+            "name": "cooldown_period",
+            "type": "Duration"
+          }
+        ]
+      },
+      {
+        "name": "TimeWindow",
+        "docstring": "Time window for allowed operations",
+        "fields": [
+          {
+            "name": "start",
+            "type": "Time"
+          },
+          {
+            "name": "end",
+            "type": "Time"
+          },
+          {
+            "name": "days_of_week",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "RateLimits",
+        "docstring": "Rate limiting for boundary crossings",
+        "fields": [
+          {
+            "name": "max_crossings_per_second",
+            "type": "f64"
+          },
+          {
+            "name": "max_crossings_per_minute",
+            "type": "f64"
+          },
+          {
+            "name": "max_crossings_per_hour",
+            "type": "f64"
+          },
+          {
+            "name": "burst_allowance",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "SecurityViolation",
+        "docstring": "Record of a security violation attempt",
+        "fields": [
+          {
+            "name": "violation_id",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "violation_type",
+            "type": "enum"
+          },
+          {
+            "name": "details",
+            "type": "string"
+          },
+          {
+            "name": "blocked",
+            "type": "bool"
+          },
+          {
+            "name": "response_action",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "GeometricToken",
+        "docstring": "Token encoding geometric authorization for boundary crossing",
+        "fields": [
+          {
+            "name": "token_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "geodesic_path",
+            "type": "GeodesicPath",
+            "description": "Authorized path through geometry"
+          },
+          {
+            "name": "issued_at",
+            "type": "string"
+          },
+          {
+            "name": "expires_at",
+            "type": "string"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          },
+          {
+            "name": "signature",
+            "type": "string",
+            "description": "Cryptographic signature binding token to geometry"
+          }
+        ]
+      },
+      {
+        "name": "AccessControlEntry",
+        "docstring": "Access control entry for domain access",
+        "fields": [
+          {
+            "name": "principal",
+            "type": "Principal"
+          },
+          {
+            "name": "permissions",
+            "type": "array"
+          },
+          {
+            "name": "conditions",
+            "type": "array"
+          },
+          {
+            "name": "priority",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "Principal",
+        "docstring": "Entity that can be granted access",
+        "fields": [
+          {
+            "name": "type",
+            "type": "enum"
+          },
+          {
+            "name": "identifier",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "Permission",
+        "docstring": "Permission that can be granted",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: TRAVERSE, READ, WRITE, EXECUTE, CREATE_CHILD, DELETE, MODIFY_BOUNDARY, GRANT, ADMIN"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "TRAVERSE",
+            "READ",
+            "WRITE",
+            "EXECUTE",
+            "CREATE_CHILD",
+            "DELETE",
+            "MODIFY_BOUNDARY",
+            "GRANT",
+            "ADMIN"
+          ]
+        }
+      },
+      {
+        "name": "AccessCondition",
+        "docstring": "Condition for access to be granted",
+        "fields": [
+          {
+            "name": "type",
+            "type": "enum"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "SecurityAuditLog",
+        "docstring": "Audit log for security events",
+        "fields": [
+          {
+            "name": "entries",
+            "type": "array"
+          },
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "retention_period",
+            "type": "Duration"
+          }
+        ]
+      },
+      {
+        "name": "AuditEntry",
+        "docstring": "Single audit log entry",
+        "fields": [
+          {
+            "name": "entry_id",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          },
+          {
+            "name": "event_type",
+            "type": "string"
+          },
+          {
+            "name": "principal",
+            "type": "Principal"
+          },
+          {
+            "name": "action",
+            "type": "string"
+          },
+          {
+            "name": "target",
+            "type": "string"
+          },
+          {
+            "name": "outcome",
+            "type": "enum"
+          },
+          {
+            "name": "details",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "verify_geometric_isolation",
+        "doc": "Verify that two domains are geometrically isolated with zero runtime overhead",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "isolation_type",
+            "type": "IsolationType"
+          },
+          {
+            "name": "generate_proof",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Domains have valid metrics"
+          ]
+        }
+      },
+      {
+        "name": "create_security_boundary",
+        "doc": "Create a security boundary for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "boundary_type",
+            "type": "string"
+          },
+          {
+            "name": "geometry_spec",
+            "type": "string"
+          },
+          {
+            "name": "crossing_policy",
+            "type": "CrossingPolicy"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Boundary geometry is valid",
+            "Boundary does not overlap with existing boundaries"
+          ]
+        }
+      },
+      {
+        "name": "enforce_boundary_crossing",
+        "doc": "Enforce security policy for a boundary crossing request",
+        "params": [
+          {
+            "name": "crossing_request",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Boundary between domains is defined"
+          ]
+        }
+      },
+      {
+        "name": "issue_geometric_token",
+        "doc": "Issue a geometric token for authorized cross-domain access",
+        "params": [
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "principal",
+            "type": "Principal"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          },
+          {
+            "name": "validity_duration",
+            "type": "Duration"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Source domain can issue tokens",
+            "Target domain accepts tokens from source",
+            "Principal is authorized for capabilities"
+          ]
+        }
+      },
+      {
+        "name": "validate_geometric_token",
+        "doc": "Validate a geometric token for boundary crossing",
+        "params": [
+          {
+            "name": "token",
+            "type": "GeometricToken"
+          },
+          {
+            "name": "crossing_point",
+            "type": "Point4D"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Token is not null"
+          ]
+        }
+      },
+      {
+        "name": "compute_curvature_barrier",
+        "doc": "Compute the curvature barrier strength between domains",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Domains have valid metrics"
+          ]
+        }
+      },
+      {
+        "name": "set_access_control",
+        "doc": "Set access control entries for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "entries",
+            "type": "array"
+          },
+          {
+            "name": "merge_mode",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Caller has ADMIN permission"
+          ]
+        }
+      },
+      {
+        "name": "check_access",
+        "doc": "Check if a principal has access with specific permissions",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "principal",
+            "type": "Principal"
+          },
+          {
+            "name": "requested_permissions",
+            "type": "array"
+          },
+          {
+            "name": "context",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists"
+          ]
+        }
+      },
+      {
+        "name": "record_security_violation",
+        "doc": "Record a security violation attempt",
+        "params": [
+          {
+            "name": "violation",
+            "type": "SecurityViolation"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": []
+        }
+      },
+      {
+        "name": "get_security_audit_log",
+        "doc": "Retrieve security audit log for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "filters",
+            "type": "string"
+          },
+          {
+            "name": "pagination",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Caller has audit read permission"
+          ]
+        }
+      },
+      {
+        "name": "rotate_security_credentials",
+        "doc": "Rotate security credentials for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "credential_types",
+            "type": "array"
+          },
+          {
+            "name": "grace_period",
+            "type": "Duration"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Caller has credential management permission"
+          ]
+        }
+      },
+      {
+        "name": "verify_proof_certificate",
+        "doc": "Verify a geometric proof certificate",
+        "params": [
+          {
+            "name": "certificate",
+            "type": "GeometricProofCertificate"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": []
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "domain_security",
+        "version": "1.0.0",
+        "description": "Security through geometry model for HyperSync Lorentzian Domains - zero-runtime-overhead security based on geometric constraints, curvature-based isolation, and boundary enforcement",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16",
+        "updated": "2026-01-16",
+        "stunir_version": "1.0",
+        "domain": "hypersync.domains.security",
+        "dependencies": [
+          "lorentzian_domains",
+          "domain_addressing",
+          "agua_geometry_spec"
+        ],
+        "security_model": "Security Through Geometry",
+        "core_principle": "Isolation is a mathematical property verified at domain creation, not a runtime check",
+        "tags": [
+          "security",
+          "isolation",
+          "geometry",
+          "curvature",
+          "boundary",
+          "zero-overhead"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      },
+      "tests": {
+        "test_verify_isolation_causal": {
+          "description": "Verify causal isolation between sibling domains",
+          "category": "unit",
+          "operation": "verify_geometric_isolation",
+          "setup": {
+            "domain_a": {
+              "id": "ld://org/stack/domain-a",
+              "level": 1,
+              "curvature": -1.0
+            },
+            "domain_b": {
+              "id": "ld://org/stack/domain-b",
+              "level": 1,
+              "curvature": -1.0
+            }
+          },
+          "inputs": {
+            "domain_a": "ld://org/stack/domain-a",
+            "domain_b": "ld://org/stack/domain-b",
+            "isolation_type": "CAUSAL",
+            "generate_proof": true
+          },
+          "expected": {
+            "isolated": true
+          },
+          "assertions": [
+            "isolation_proof is not null",
+            "separation_metric > 0"
+          ]
+        },
+        "test_verify_isolation_parent_child": {
+          "description": "Parent and child are NOT isolated (intentionally)",
+          "category": "unit",
+          "operation": "verify_geometric_isolation",
+          "setup": {
+            "parent": {
+              "id": "ld://org/stack/parent",
+              "level": 0
+            },
+            "child": {
+              "id": "ld://org/stack/child",
+              "level": 1,
+              "parent": "ld://org/stack/parent"
+            }
+          },
+          "inputs": {
+            "domain_a": "ld://org/stack/parent",
+            "domain_b": "ld://org/stack/child",
+            "isolation_type": "CAUSAL"
+          },
+          "expected": {
+            "isolated": false
+          }
+        },
+        "test_create_security_boundary": {
+          "description": "Create a hard security boundary",
+          "category": "unit",
+          "operation": "create_security_boundary",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/secure-domain",
+              "state": "ACTIVE"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/secure-domain",
+            "boundary_type": "HARD",
+            "geometry_spec": {
+              "type": "LIGHT_CONE",
+              "parameters": {
+                "apex": {
+                  "t": 0,
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            },
+            "crossing_policy": {
+              "allow_crossing": true,
+              "required_credentials": [
+                {
+                  "credential_type": "GEOMETRIC_TOKEN"
+                }
+              ],
+              "audit_level": "FULL"
+            }
+          },
+          "expected": {
+            "boundary is not null": true,
+            "boundary_certificate is not null": true
+          }
+        },
+        "test_enforce_boundary_crossing_allowed": {
+          "description": "Allow boundary crossing with valid credentials",
+          "category": "unit",
+          "operation": "enforce_boundary_crossing",
+          "setup": {
+            "source_domain": "ld://org/stack/source",
+            "target_domain": "ld://org/stack/target",
+            "boundary": {
+              "crossing_policy": {
+                "allow_crossing": true,
+                "required_credentials": [
+                  {
+                    "credential_type": "GEOMETRIC_TOKEN"
+                  }
+                ]
+              }
+            }
+          },
+          "inputs": {
+            "crossing_request": {
+              "source_domain": "ld://org/stack/source",
+              "target_domain": "ld://org/stack/target",
+              "principal": {
+                "type": "NETWORK",
+                "identifier": "net-123"
+              },
+              "requested_permissions": [
+                "TRAVERSE",
+                "READ"
+              ],
+              "credentials": [
+                {
+                  "type": "GEOMETRIC_TOKEN",
+                  "valid": true
+                }
+              ]
+            }
+          },
+          "expected": {
+            "allowed": true
+          },
+          "assertions": [
+            "geometric_token is not null",
+            "granted_permissions contains TRAVERSE"
+          ]
+        },
+        "test_enforce_boundary_crossing_denied": {
+          "description": "Deny boundary crossing without valid credentials",
+          "category": "unit",
+          "operation": "enforce_boundary_crossing",
+          "setup": {
+            "boundary": {
+              "crossing_policy": {
+                "allow_crossing": true,
+                "required_credentials": [
+                  {
+                    "credential_type": "GEOMETRIC_TOKEN"
+                  }
+                ]
+              }
+            }
+          },
+          "inputs": {
+            "crossing_request": {
+              "source_domain": "ld://org/stack/source",
+              "target_domain": "ld://org/stack/target",
+              "principal": {
+                "type": "NETWORK",
+                "identifier": "net-123"
+              },
+              "requested_permissions": [
+                "TRAVERSE"
+              ],
+              "credentials": []
+            }
+          },
+          "expected": {
+            "allowed": false
+          },
+          "assertions": [
+            "denial_reasons contains credential requirement failure"
+          ]
+        },
+        "test_issue_and_validate_token": {
+          "description": "Issue and validate a geometric token",
+          "category": "integration",
+          "operations": [
+            "issue_geometric_token",
+            "validate_geometric_token"
+          ],
+          "setup": {
+            "source_domain": "ld://org/stack/source",
+            "target_domain": "ld://org/stack/target"
+          },
+          "steps": [
+            {
+              "operation": "issue_geometric_token",
+              "inputs": {
+                "source_domain": "ld://org/stack/source",
+                "target_domain": "ld://org/stack/target",
+                "principal": {
+                  "type": "NETWORK",
+                  "identifier": "net-123"
+                },
+                "capabilities": [
+                  "READ",
+                  "WRITE"
+                ],
+                "validity_duration": "1h"
+              }
+            },
+            {
+              "operation": "validate_geometric_token",
+              "inputs": {
+                "token": "from_step_1",
+                "crossing_point": {
+                  "t": 1,
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            }
+          ],
+          "assertions": [
+            "token is not null",
+            "validation result is valid=true"
+          ]
+        },
+        "test_curvature_barrier_computation": {
+          "description": "Compute curvature barrier between domains",
+          "category": "unit",
+          "operation": "compute_curvature_barrier",
+          "setup": {
+            "domain_a": {
+              "id": "ld://org/stack/domain-a",
+              "curvature": -1.0
+            },
+            "domain_b": {
+              "id": "ld://org/stack/domain-b",
+              "curvature": -2.0
+            }
+          },
+          "inputs": {
+            "domain_a": "ld://org/stack/domain-a",
+            "domain_b": "ld://org/stack/domain-b"
+          },
+          "expected": {
+            "barrier_strength > 0": true
+          }
+        },
+        "test_access_control_allow": {
+          "description": "Check access control allows authorized principal",
+          "category": "unit",
+          "operation": "check_access",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "acl": [
+                {
+                  "principal": {
+                    "type": "ROLE",
+                    "identifier": "reader"
+                  },
+                  "permissions": [
+                    "READ",
+                    "TRAVERSE"
+                  ]
+                }
+              ]
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "principal": {
+              "type": "ROLE",
+              "identifier": "reader"
+            },
+            "requested_permissions": [
+              "READ"
+            ]
+          },
+          "expected": {
+            "allowed": true,
+            "granted_permissions": [
+              "READ"
+            ]
+          }
+        },
+        "test_access_control_deny": {
+          "description": "Check access control denies unauthorized principal",
+          "category": "unit",
+          "operation": "check_access",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "acl": [
+                {
+                  "principal": {
+                    "type": "ROLE",
+                    "identifier": "reader"
+                  },
+                  "permissions": [
+                    "READ"
+                  ]
+                }
+              ]
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "principal": {
+              "type": "ROLE",
+              "identifier": "writer"
+            },
+            "requested_permissions": [
+              "WRITE"
+            ]
+          },
+          "expected": {
+            "allowed": false
+          }
+        },
+        "test_security_violation_recording": {
+          "description": "Record and retrieve security violation",
+          "category": "integration",
+          "operations": [
+            "record_security_violation",
+            "get_security_audit_log"
+          ],
+          "setup": {
+            "domain": "ld://org/stack/domain"
+          },
+          "steps": [
+            {
+              "operation": "record_security_violation",
+              "inputs": {
+                "violation": {
+                  "source_domain": "ld://attacker/stack/malicious",
+                  "target_domain": "ld://org/stack/domain",
+                  "violation_type": "UNAUTHORIZED_CROSSING",
+                  "blocked": true
+                }
+              }
+            },
+            {
+              "operation": "get_security_audit_log",
+              "inputs": {
+                "domain_id": "ld://org/stack/domain",
+                "filters": {
+                  "event_types": [
+                    "SECURITY_VIOLATION"
+                  ]
+                }
+              }
+            }
+          ],
+          "assertions": [
+            "violation is recorded",
+            "audit log contains the violation"
+          ]
+        },
+        "test_credential_rotation": {
+          "description": "Test credential rotation with grace period",
+          "category": "unit",
+          "operation": "rotate_security_credentials",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "credentials": [
+                "cert-1",
+                "cert-2"
+              ]
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "credential_types": [
+              "GEOMETRIC_TOKEN"
+            ],
+            "grace_period": "2h"
+          },
+          "expected": {
+            "rotated_credentials.length > 0": true
+          },
+          "assertions": [
+            "old_credentials_expire_at is 2 hours in future"
+          ]
+        },
+        "test_verify_proof_certificate": {
+          "description": "Verify a valid proof certificate",
+          "category": "unit",
+          "operation": "verify_proof_certificate",
+          "setup": {
+            "certificate": {
+              "certificate_id": "cert-123",
+              "domain_id": "ld://org/stack/domain",
+              "property_proven": {
+                "property_type": "CAUSAL_ISOLATION",
+                "strength": 1.0
+              },
+              "valid_until": "2027-01-01T00:00:00Z",
+              "issuer_signature": "valid_signature"
+            }
+          },
+          "inputs": {
+            "certificate": "from_setup"
+          },
+          "expected": {
+            "valid": true,
+            "verification_details.signature_valid": true,
+            "verification_details.not_expired": true
+          }
+        },
+        "test_zero_overhead_isolation": {
+          "description": "Verify isolation check has zero runtime overhead",
+          "category": "performance",
+          "operation": "verify_geometric_isolation",
+          "setup": {
+            "domains": "1000 sibling domains"
+          },
+          "performance_requirement": {
+            "description": "Isolation is verified at creation time, not runtime",
+            "runtime_check_time_ms": 0,
+            "creation_time_verification": true
+          }
+        }
+      }
+    }
+  }
+}

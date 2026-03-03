@@ -1,0 +1,357 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "nvm-bootstrap-integration-spec",
+  "name": "bootstrap_integration_spec",
+  "version": "3.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "bootstrap_integration_spec",
+    "docstring": "Bootstrap Integration - Orchestrates initialization and coordination of all HyperSync subsystems (HVS, NVM, SDL, VNES). Enables zero-config first run by auto-detecting environment, discovering extensions, and applying intelligent policies. Provides system-wide lifecycle management.",
+    "types": [],
+    "functions": [
+      {
+        "name": "bootstrap_initialize",
+        "doc": "Initialize entire HyperSync system with all subsystems",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "zero_config": "Works without configuration",
+            "dependency_aware": "Subsystems initialized in correct order",
+            "fault_tolerant": "Handles initialization failures gracefully",
+            "time_complexity": "O(n) where n is subsystem count"
+          },
+          "edge_cases": [
+            {
+              "case": "Already initialized",
+              "handling": "Return current status (idempotent)"
+            },
+            {
+              "case": "Subsystem initialization fails",
+              "handling": "Continue with remaining subsystems or abort",
+              "error": "SUBSYSTEM_INIT_FAILED"
+            },
+            {
+              "case": "Invalid configuration",
+              "handling": "Reject with error",
+              "error": "INVALID_CONFIGURATION"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_auto_configure",
+        "doc": "Auto-configure system based on environment detection",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "automatic": "No user input required",
+            "optimal": "Generates best configuration for environment",
+            "time_complexity": "O(n) where n is extension count"
+          },
+          "edge_cases": [
+            {
+              "case": "Detection fails",
+              "handling": "Use safe defaults",
+              "warning": "PARTIAL_DETECTION"
+            },
+            {
+              "case": "No extensions available",
+              "handling": "Generate minimal configuration"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_load_shards",
+        "doc": "Load initial shards into SDL",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "auto_discovery": "Can discover shards automatically",
+            "batch_processing": "Shards loaded in batches",
+            "time_complexity": "O(n) where n is shard count"
+          },
+          "edge_cases": [
+            {
+              "case": "No shards found",
+              "handling": "Return zero counts"
+            },
+            {
+              "case": "Shard ingestion fails",
+              "handling": "Skip and continue",
+              "warning": "SHARD_INGEST_FAILED"
+            },
+            {
+              "case": "Invalid shard path",
+              "handling": "Skip with warning",
+              "warning": "INVALID_PATH"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_activate_extensions",
+        "doc": "Activate extensions based on configuration and policies",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "auto_selection": "Can select extensions automatically",
+            "dependency_resolution": "Automatic dependency loading",
+            "time_complexity": "O(n) where n is extension count"
+          },
+          "edge_cases": [
+            {
+              "case": "No extensions available",
+              "handling": "Return zero counts"
+            },
+            {
+              "case": "Extension activation fails",
+              "handling": "Skip and continue",
+              "warning": "EXTENSION_ACTIVATION_FAILED"
+            },
+            {
+              "case": "Missing dependencies",
+              "handling": "Skip or auto-resolve",
+              "warning": "MISSING_DEPENDENCIES"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_health_check",
+        "doc": "Check health of entire system",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "comprehensive": "Checks all subsystems",
+            "time_complexity": "O(n) where n is subsystem count"
+          },
+          "edge_cases": [
+            {
+              "case": "Not initialized",
+              "handling": "Return uninitialized status"
+            },
+            {
+              "case": "Subsystem unhealthy",
+              "handling": "Report in status",
+              "warning": "SUBSYSTEM_UNHEALTHY"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_shutdown",
+        "doc": "Gracefully shutdown system",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "graceful": "Ensures data integrity",
+            "reverse_order": "Shutdown in reverse of initialization",
+            "time_complexity": "O(n) where n is subsystem count"
+          },
+          "edge_cases": [
+            {
+              "case": "Not initialized",
+              "handling": "Return success (idempotent)"
+            },
+            {
+              "case": "Subsystem shutdown fails",
+              "handling": "Continue with remaining subsystems",
+              "warning": "SUBSYSTEM_SHUTDOWN_FAILED"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_restart",
+        "doc": "Restart system (shutdown + initialize)",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "state_preservation": "Can preserve state across restart",
+            "configuration_update": "Can apply new configuration",
+            "time_complexity": "O(n) for shutdown + O(n) for init"
+          },
+          "edge_cases": [
+            {
+              "case": "Not initialized",
+              "handling": "Just initialize"
+            },
+            {
+              "case": "Shutdown fails",
+              "handling": "Force shutdown and continue",
+              "warning": "FORCED_SHUTDOWN"
+            },
+            {
+              "case": "Initialization fails",
+              "handling": "Attempt rollback",
+              "error": "RESTART_FAILED"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_upgrade",
+        "doc": "Upgrade system to new version",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "rollback_support": "Can rollback on failure",
+            "zero_downtime": "Optional zero-downtime upgrade",
+            "time_complexity": "O(n) for subsystem upgrades"
+          },
+          "edge_cases": [
+            {
+              "case": "Incompatible version",
+              "handling": "Reject with error",
+              "error": "INCOMPATIBLE_VERSION"
+            },
+            {
+              "case": "Upgrade fails",
+              "handling": "Rollback to old version",
+              "rollback": true
+            },
+            {
+              "case": "Already at version",
+              "handling": "Return success (idempotent)"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_diagnose",
+        "doc": "Diagnose system issues and generate report",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "comprehensive": "Can perform deep diagnostics",
+            "actionable": "Provides recommendations",
+            "time_complexity": "O(n) for basic, O(n²) for comprehensive"
+          },
+          "edge_cases": [
+            {
+              "case": "Not initialized",
+              "handling": "Report uninitialized state"
+            },
+            {
+              "case": "No issues found",
+              "handling": "Report healthy state"
+            }
+          ]
+        }
+      },
+      {
+        "name": "bootstrap_repair",
+        "doc": "Repair system issues automatically",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "properties": {
+            "automatic": "Repairs issues without user intervention",
+            "safe": "Only performs safe repairs",
+            "time_complexity": "O(n) where n is issue count"
+          },
+          "edge_cases": [
+            {
+              "case": "No issues",
+              "handling": "Return success with empty arrays"
+            },
+            {
+              "case": "Repair fails",
+              "handling": "Report in unresolved_issues",
+              "warning": "REPAIR_FAILED"
+            },
+            {
+              "case": "Manual intervention required",
+              "handling": "Report in unresolved_issues with guidance"
+            }
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "subsystem": "Bootstrap",
+      "dependencies": [
+        "hypersync_vector_storage@3.0.0",
+        "hypersync_nonvolatile_memory@3.0.0",
+        "hypersync_semantic_data_lake@3.0.0",
+        "hypersync_vector_native_extension_system@3.0.0",
+        "hypersync_geometric_integration@2.1.0"
+      ],
+      "architecture": {
+        "description": "Bootstrap orchestrates all subsystems with dependency-aware initialization",
+        "initialization_order": [
+          "1. HVS (Vector Storage) - Foundation for all other subsystems",
+          "2. NVM (Non-Volatile Memory) - Persistent memory for models",
+          "3. SDL (Semantic Data Lake) - Shard discovery and management",
+          "4. VNES (Extension System) - Extension discovery and loading",
+          "5. Integration - Cross-subsystem integration"
+        ],
+        "components": [
+          {
+            "name": "Initialization Manager",
+            "description": "Coordinate subsystem initialization in dependency order",
+            "capabilities": [
+              "Dependency resolution",
+              "Parallel initialization",
+              "Failure handling"
+            ]
+          },
+          {
+            "name": "Configuration Manager",
+            "description": "Auto-configure system based on environment",
+            "capabilities": [
+              "Environment detection",
+              "Policy application",
+              "Optimization"
+            ]
+          },
+          {
+            "name": "Health Monitor",
+            "description": "Monitor system health across all subsystems",
+            "capabilities": [
+              "Health checks",
+              "Performance monitoring",
+              "Alerting"
+            ]
+          },
+          {
+            "name": "Lifecycle Manager",
+            "description": "Manage system lifecycle (startup, shutdown, restart, upgrade)",
+            "capabilities": [
+              "Graceful shutdown",
+              "State preservation",
+              "Hot reload"
+            ]
+          }
+        ]
+      },
+      "metadata": {
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "schema": "nvm.kernel.primitive.v1",
+  "layer": "primitive",
+  "domain": "policy",
+  "description": "Primitive policy kernels - consent checks and access gates for NVM",
+  "kernels": [
+    {
+      "kernel_id": "nvm_prim_consent_check",
+      "name": "nvm_consent_check",
+      "description": "Check if consent is granted for an operation on a block",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to check consent for"
+        },
+        {
+          "name": "operation",
+          "type": "enum",
+          "values": [
+            "read",
+            "write",
+            "delete",
+            "share",
+            "export"
+          ],
+          "description": "Operation to check consent for"
+        },
+        {
+          "name": "requestor_id",
+          "type": "string",
+          "description": "ID of requesting entity"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "consent_granted",
+          "type": "boolean",
+          "description": "Whether consent is granted"
+        },
+        {
+          "name": "consent_scope",
+          "type": "object",
+          "description": "Scope of granted consent"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Core consent gate for data access control",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_access_gate_evaluate",
+      "name": "nvm_access_gate_evaluate",
+      "description": "Evaluate access gate for block operation",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to access"
+        },
+        {
+          "name": "access_level",
+          "type": "enum",
+          "values": [
+            "public",
+            "internal",
+            "sensitive",
+            "restricted",
+            "classified"
+          ],
+          "description": "Required access level"
+        },
+        {
+          "name": "credentials",
+          "type": "object",
+          "description": "Requestor credentials"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "access_granted",
+          "type": "boolean",
+          "description": "Whether access is granted"
+        },
+        {
+          "name": "denial_reason",
+          "type": "string",
+          "optional": true,
+          "description": "Reason if access denied"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Access control gate for block operations",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_policy_rule_check",
+      "name": "nvm_policy_rule_check",
+      "description": "Check if operation complies with policy rules",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of applicable rules",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block involved in operation"
+        },
+        {
+          "name": "operation",
+          "type": "string",
+          "description": "Operation type"
+        },
+        {
+          "name": "context",
+          "type": "object",
+          "description": "Operation context"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compliant",
+          "type": "boolean",
+          "description": "Whether operation is policy compliant"
+        },
+        {
+          "name": "violations",
+          "type": "array",
+          "element_type": "string",
+          "description": "List of policy violations if any"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Policy compliance checking",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "prim_offline_pack_gate",
+      "name": "nvm_offline_pack_gate",
+      "description": "Check if offline pack access is permitted",
+      "storage_tier": [
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "pack_id",
+          "type": "string",
+          "description": "Offline pack ID"
+        },
+        {
+          "name": "requestor_id",
+          "type": "string",
+          "description": "Requesting entity ID"
+        },
+        {
+          "name": "initialization_context",
+          "type": "object",
+          "description": "Context for offline initialization"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "access_granted",
+          "type": "boolean",
+          "description": "Whether pack access is granted"
+        },
+        {
+          "name": "pack_scope",
+          "type": "object",
+          "description": "Scope of accessible pack contents"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Gate for offline pack initialization",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "prim_telemetry_consent_check",
+      "name": "nvm_telemetry_consent_check",
+      "description": "Check if telemetry collection is consented for block",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to check telemetry consent for"
+        },
+        {
+          "name": "telemetry_type",
+          "type": "enum",
+          "values": [
+            "usage",
+            "performance",
+            "errors",
+            "all"
+          ],
+          "description": "Type of telemetry"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "consent_granted",
+          "type": "boolean",
+          "description": "Whether telemetry consent is granted"
+        },
+        {
+          "name": "allowed_fields",
+          "type": "array",
+          "element_type": "string",
+          "description": "Fields that can be collected"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Telemetry privacy gate",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_prim_governance_constraint_check",
+      "name": "nvm_governance_constraint_check",
+      "description": "Check governance constraints for block operation",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to check"
+        },
+        {
+          "name": "constraint_type",
+          "type": "enum",
+          "values": [
+            "retention",
+            "geo_restriction",
+            "share_restriction",
+            "export_restriction"
+          ],
+          "description": "Type of governance constraint"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "constraint_applies",
+          "type": "boolean",
+          "description": "Whether constraint applies"
+        },
+        {
+          "name": "constraint_details",
+          "type": "object",
+          "description": "Details of applicable constraint"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "security_relevance": "Governance constraint enforcement",
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    }
+  ],
+  "total_kernels": 6
+}

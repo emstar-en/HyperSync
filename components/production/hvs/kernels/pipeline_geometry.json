@@ -1,0 +1,1211 @@
+{
+  "schema": "hvs.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "geometry",
+  "version": "1.1.0",
+  "component": "hvs",
+  "description": "Pipeline layer geometry kernels for batched operations on hyperbolic manifolds - extended with policy geometry, identity/receipts, and consensus kernels",
+  "created": "2026-01-04",
+  "updated": "2026-03-02",
+  "kernels": [
+    {
+      "kernel_id": "pipe_batch_kappa_transport",
+      "name": "batch_kappa_channel_transport",
+      "description": "Batch transport of semantic content through kappa channels",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "semantic_batch",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Batch of semantic content on hyperboloid"
+        },
+        {
+          "name": "kappa_levels",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Curvature levels per item"
+        },
+        {
+          "name": "operation",
+          "type": "string",
+          "description": "Operation type: transport, consensus, privacy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Operation results on hyperboloid"
+        }
+      ],
+      "dependencies": [
+        "algo_kappa_channel_transport"
+      ],
+      "pipeline_steps": [
+        "validate_kappa_levels",
+        "partition_by_kappa_stratum",
+        "parallel_transport",
+        "merge_results"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_batch_lie_operations",
+      "name": "batch_lie_algebra_operations",
+      "description": "Batch Lie algebra operations for gauge transformations",
+      "geometry_regime": [
+        "hyperboloid",
+        "lorentzian"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n³)",
+      "inputs": [
+        {
+          "name": "lie_elements",
+          "type": "tensor",
+          "shape": ["batch", "d+1", "d+1"],
+          "description": "Batch of Lie algebra elements"
+        },
+        {
+          "name": "operation",
+          "type": "string",
+          "description": "Operation: bracket, exponential, adjoint"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "tensor",
+          "shape": ["batch", "d+1", "d+1"],
+          "description": "Operation results"
+        }
+      ],
+      "dependencies": [
+        "algo_lie_bracket",
+        "algo_lie_exponential"
+      ],
+      "pipeline_steps": [
+        "validate_antisymmetry",
+        "dispatch_operation",
+        "parallel_compute",
+        "validate_group_element"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_batch_symplectic_integrate",
+      "name": "batch_symplectic_integration",
+      "description": "Batch symplectic integration preserving Hamiltonian structure",
+      "geometry_regime": [
+        "euclidean",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n · steps)",
+      "inputs": [
+        {
+          "name": "phase_points",
+          "type": "tensor",
+          "shape": ["batch", "2n"],
+          "description": "Batch of phase space points (q, p)"
+        },
+        {
+          "name": "hamiltonian_grad",
+          "type": "function",
+          "description": "Hamiltonian gradient function"
+        },
+        {
+          "name": "dt",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Time step"
+        },
+        {
+          "name": "steps",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of integration steps"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "final_states",
+          "type": "tensor",
+          "shape": ["batch", "2n"],
+          "description": "Final phase space states"
+        },
+        {
+          "name": "trajectory",
+          "type": "tensor",
+          "shape": ["batch", "steps", "2n"],
+          "description": "Full trajectory if requested"
+        }
+      ],
+      "dependencies": [
+        "algo_hamiltonian_flow",
+        "algo_symplectic_form"
+      ],
+      "pipeline_steps": [
+        "initialize_symplectic_integrator",
+        "step_integration_loop",
+        "preserve_symplectic_structure",
+        "validate_energy_conservation"
+      ],
+      "numerical_constraints": {
+        "symplectic_preservation": "det(Ω) = 1 throughout integration"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_batch_tensor_transport",
+      "name": "batch_tensor_parallel_transport",
+      "description": "Batch parallel transport of tensors along geodesic paths",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n² · m · batch)",
+      "inputs": [
+        {
+          "name": "tensor_batch",
+          "type": "tensor",
+          "shape": ["batch", "..."],
+          "description": "Batch of tensor components"
+        },
+        {
+          "name": "base_points",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Anchor points on hyperboloid"
+        },
+        {
+          "name": "paths",
+          "type": "tensor",
+          "shape": ["batch", "m", "d+1"],
+          "description": "Geodesic paths for each tensor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transported_batch",
+          "type": "tensor",
+          "shape": ["batch", "..."],
+          "description": "Transported tensor components"
+        },
+        {
+          "name": "holonomy_accumulated",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Accumulated holonomy per tensor"
+        }
+      ],
+      "dependencies": [
+        "algo_tensor_parallel_transport",
+        "algo_christoffel_symbols",
+        "algo_holonomy_compute"
+      ],
+      "pipeline_steps": [
+        "validate_tensor_anchoring",
+        "compute_christoffel_batch",
+        "parallel_transport_loop",
+        "accumulate_holonomy",
+        "validate_transport_integrity"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_batch_curvature_analysis",
+      "name": "batch_curvature_analysis",
+      "description": "Batch computation of curvature tensors for semantic stress detection",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n⁴ · batch)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Points on hyperboloid"
+        },
+        {
+          "name": "metric_tensors",
+          "type": "tensor",
+          "shape": ["batch", "d+1", "d+1"],
+          "description": "Metric tensors at each point"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "riemann_tensors",
+          "type": "tensor",
+          "shape": ["batch", "d+1", "d+1", "d+1", "d+1"],
+          "description": "Riemann curvature tensors"
+        },
+        {
+          "name": "ricci_tensors",
+          "type": "tensor",
+          "shape": ["batch", "d+1", "d+1"],
+          "description": "Ricci curvature tensors"
+        },
+        {
+          "name": "scalar_curvatures",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Scalar curvature values"
+        },
+        {
+          "name": "stress_scores",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Semantic stress scores (security relevance)"
+        }
+      ],
+      "dependencies": [
+        "algo_riemann_tensor",
+        "algo_christoffel_symbols"
+      ],
+      "pipeline_steps": [
+        "compute_christoffel_batch",
+        "compute_riemann_batch",
+        "contract_to_ricci",
+        "compute_scalar_curvature",
+        "derive_stress_scores"
+      ],
+      "security_relevance": "High curvature indicates semantic tension = potential security risk",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_batch_gauge_transform",
+      "name": "batch_gauge_transformation",
+      "description": "Batch gauge transformations for semantic invariance verification",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n³ · batch)",
+      "inputs": [
+        {
+          "name": "semantic_content",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Semantic content to transform"
+        },
+        {
+          "name": "gauge_parameters",
+          "type": "tensor",
+          "shape": ["batch", "d", "d"],
+          "description": "Gauge transformation parameters"
+        },
+        {
+          "name": "connection_forms",
+          "type": "tensor",
+          "shape": ["batch", "d", "d", "d+1"],
+          "description": "Connection 1-forms"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transformed_content",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Gauge-transformed content"
+        },
+        {
+          "name": "invariance_scores",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Semantic invariance scores"
+        }
+      ],
+      "dependencies": [
+        "algo_gauge_connection",
+        "algo_lie_exponential"
+      ],
+      "pipeline_steps": [
+        "validate_gauge_parameters",
+        "compute_gauge_matrices",
+        "apply_transformations",
+        "verify_invariance",
+        "compute_invariance_scores"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_kappa_stratum_partition",
+      "name": "kappa_stratum_partition",
+      "description": "Partition semantic space into kappa curvature strata",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "semantic_points",
+          "type": "tensor",
+          "shape": ["n", "d+1"],
+          "description": "Semantic points on hyperboloid"
+        },
+        {
+          "name": "kappa_boundaries",
+          "type": "tensor",
+          "shape": ["k"],
+          "dtype": "float64",
+          "description": "Curvature boundaries for stratification"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stratum_assignments",
+          "type": "tensor",
+          "shape": ["n"],
+          "dtype": "int32",
+          "description": "Stratum assignment for each point"
+        },
+        {
+          "name": "stratum_centroids",
+          "type": "tensor",
+          "shape": ["k", "d+1"],
+          "description": "Centroid of each stratum"
+        },
+        {
+          "name": "stratum_densities",
+          "type": "tensor",
+          "shape": ["k"],
+          "dtype": "float64",
+          "description": "Density of each stratum"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_barycenter",
+        "algo_density_gradient_compute"
+      ],
+      "pipeline_steps": [
+        "compute_local_curvatures",
+        "assign_to_strata",
+        "compute_stratum_centroids",
+        "compute_stratum_densities",
+        "validate_partition"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_ontological_transition_batch",
+      "name": "batch_ontological_transition",
+      "description": "Batch ontological transitions between kappa strata with being-preservation",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "content_batch",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Content to transition"
+        },
+        {
+          "name": "source_strata",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "int32",
+          "description": "Source stratum indices"
+        },
+        {
+          "name": "target_strata",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "int32",
+          "description": "Target stratum indices"
+        },
+        {
+          "name": "respect_level",
+          "type": "string",
+          "default": "full",
+          "description": "Geometric respect level"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transitioned_batch",
+          "type": "tensor",
+          "shape": ["batch", "d+1"],
+          "description": "Transitioned content"
+        },
+        {
+          "name": "being_preservation_scores",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "float64",
+          "description": "Semantic being preservation scores"
+        },
+        {
+          "name": "transition_validity",
+          "type": "tensor",
+          "shape": ["batch"],
+          "dtype": "bool",
+          "description": "Validity of each transition"
+        }
+      ],
+      "dependencies": [
+        "algo_kappa_transition",
+        "pipe_kappa_stratum_partition"
+      ],
+      "pipeline_steps": [
+        "validate_transition_paths",
+        "compute_transition_geodesics",
+        "execute_transitions",
+        "verify_being_preservation",
+        "validate_ontological_integrity"
+      ],
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_policy_region_create",
+      "name": "create_policy_region",
+      "description": "Create convex policy region from primitives (half-space, ball)",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "primitives",
+          "type": "array",
+          "description": "Array of policy region primitives (half-space, ball)"
+        },
+        {
+          "name": "combination",
+          "type": "string",
+          "default": "intersection",
+          "description": "How to combine primitives: intersection (convex) or union (non-convex)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "policy_region",
+          "type": "PolicyRegion",
+          "description": "Constructed policy region"
+        },
+        {
+          "name": "is_convex",
+          "type": "bool",
+          "description": "Whether region is convex"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipeline_steps": [
+        "validate_primitives",
+        "check_convexity",
+        "compute_intersection_bounds",
+        "construct_region"
+      ],
+      "spec_reference": "domain_security_model.json",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_geodesic_projection",
+      "name": "geodesic_projection_to_region",
+      "description": "Project point onto policy region via geodesic projection",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n · k)",
+      "inputs": [
+        {
+          "name": "query_point",
+          "type": "HyperboloidPoint",
+          "description": "Point to project"
+        },
+        {
+          "name": "policy_region",
+          "type": "PolicyRegion",
+          "description": "Target policy region"
+        },
+        {
+          "name": "tolerance",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 1e-10,
+          "description": "Convergence tolerance"
+        },
+        {
+          "name": "max_iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Maximum iterations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "projected_point",
+          "type": "HyperboloidPoint",
+          "description": "Nearest point in region"
+        },
+        {
+          "name": "projection_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance from query to projection"
+        },
+        {
+          "name": "active_constraints",
+          "type": "array",
+          "description": "Constraints that are active at projection"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipeline_steps": [
+        "check_point_in_region",
+        "if_outside_compute_projection",
+        "iterate_to_nearest_boundary",
+        "compute_active_constraints",
+        "validate_projection"
+      ],
+      "spec_reference": "domain_security_model.json",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_policy_check",
+      "name": "policy_check_with_projection",
+      "description": "Check policy and compute projection if needed",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n · k)",
+      "inputs": [
+        {
+          "name": "query_point",
+          "type": "HyperboloidPoint",
+          "description": "Point to check"
+        },
+        {
+          "name": "policy_region",
+          "type": "PolicyRegion",
+          "description": "Policy region to check against"
+        },
+        {
+          "name": "threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.0,
+          "description": "Margin threshold for allow/deny decision"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "decision",
+          "type": "string",
+          "description": "Policy decision: allow, soft_deny, or deny"
+        },
+        {
+          "name": "reason_codes",
+          "type": "array",
+          "description": "Reason codes for decision"
+        },
+        {
+          "name": "margin",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Distance to policy boundary"
+        },
+        {
+          "name": "suggested_projection",
+          "type": "HyperboloidPoint",
+          "description": "Suggested projection point if denied"
+        },
+        {
+          "name": "projection_norm",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Norm of projection vector"
+        },
+        {
+          "name": "policy_version",
+          "type": "string",
+          "description": "Version of policy used"
+        },
+        {
+          "name": "active_constraints",
+          "type": "array",
+          "description": "Active constraint IDs"
+        },
+        {
+          "name": "signature",
+          "type": "string",
+          "description": "Ed25519 signature over decision"
+        }
+      ],
+      "dependencies": [
+        "pipe_geodesic_projection",
+        "pipe_policy_region_create"
+      ],
+      "pipeline_steps": [
+        "check_point_in_region",
+        "compute_margin",
+        "apply_threshold",
+        "determine_decision",
+        "compute_projection_if_needed",
+        "sign_decision"
+      ],
+      "spec_reference": "domain_security_model.json",
+      "security_relevance": "Policy decisions must be signed and deterministic",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_deterministic_id_compute",
+      "name": "compute_deterministic_id",
+      "description": "Compute content-addressed deterministic ID for geometry artifact",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "coords",
+          "type": "array",
+          "description": "Canonical coordinates"
+        },
+        {
+          "name": "chart_id",
+          "type": "string",
+          "description": "Coordinate chart identifier"
+        },
+        {
+          "name": "factor_mask",
+          "type": "string",
+          "description": "Factor mask or list"
+        },
+        {
+          "name": "quantization_spec",
+          "type": "QuantizationSpec",
+          "description": "Quantization parameters"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deterministic_id",
+          "type": "DeterministicID",
+          "description": "Content-addressed ID"
+        }
+      ],
+      "dependencies": [],
+      "pipeline_steps": [
+        "quantize_coordinates",
+        "encode_version_and_metadata",
+        "compute_hash",
+        "construct_id_object"
+      ],
+      "spec_reference": "domain_addressing.json",
+      "determinism": "CRITICAL - same inputs must always produce same ID",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_certificate_create",
+      "name": "create_certificate",
+      "description": "Create signed certificate binding geometry artifact to versioned context",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "coords",
+          "type": "array",
+          "description": "Canonical coordinates"
+        },
+        {
+          "name": "quantization_spec",
+          "type": "QuantizationSpec",
+          "description": "Quantization parameters"
+        },
+        {
+          "name": "manifold_version",
+          "type": "string",
+          "description": "Version of manifold definition"
+        },
+        {
+          "name": "chart_id",
+          "type": "string",
+          "description": "Coordinate chart identifier"
+        },
+        {
+          "name": "factor_mask",
+          "type": "string",
+          "description": "Factor mask or list"
+        },
+        {
+          "name": "private_key",
+          "type": "string",
+          "description": "Hex-encoded Ed25519 private key"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "certificate",
+          "type": "CertificatePayload",
+          "description": "Signed certificate"
+        }
+      ],
+      "dependencies": [],
+      "pipeline_steps": [
+        "compute_coords_hash",
+        "encode_cbor_payload",
+        "sign_with_ed25519",
+        "construct_certificate"
+      ],
+      "spec_reference": "domain_addressing.json",
+      "security": "Private key must be kept secret; never log or persist",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_receipt_chain_compute",
+      "name": "compute_receipt_chain",
+      "description": "Compute Merkle receipt chain for audit trail",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "certificates",
+          "type": "array",
+          "description": "Array of CertificatePayload to chain"
+        },
+        {
+          "name": "prev_receipt_hash",
+          "type": "string",
+          "description": "Hash of previous receipt in chain (empty for genesis)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "receipt_hash",
+          "type": "string",
+          "description": "Merkle root hash of receipt chain"
+        }
+      ],
+      "dependencies": [],
+      "pipeline_steps": [
+        "validate_certificates",
+        "sort_by_timestamp",
+        "compute_merkle_tree",
+        "link_to_previous",
+        "return_root_hash"
+      ],
+      "spec_reference": "domain_addressing.json",
+      "audit": "Receipt chain is append-only and tamper-evident",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_karcher_mean_compute",
+      "name": "compute_karcher_mean",
+      "description": "Compute Karcher mean (Frechet mean) of points on hyperboloid",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n · k · d)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "array",
+          "description": "Array of HyperboloidPoint to average"
+        },
+        {
+          "name": "tolerance",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 1e-10,
+          "description": "Convergence tolerance"
+        },
+        {
+          "name": "max_iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Maximum iterations"
+        },
+        {
+          "name": "weights",
+          "type": "array",
+          "description": "Optional weights for weighted mean"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mean_point",
+          "type": "HyperboloidPoint",
+          "description": "Computed Karcher mean point"
+        },
+        {
+          "name": "variance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Variance of points around mean"
+        },
+        {
+          "name": "iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of iterations to converge"
+        },
+        {
+          "name": "converged",
+          "type": "bool",
+          "description": "Whether algorithm converged"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_barycenter",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "pipeline_steps": [
+        "initialize_estimate",
+        "compute_tangent_vectors",
+        "gradient_descent_step",
+        "check_convergence",
+        "return_result"
+      ],
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "algorithm": "Gradient descent on hyperboloid using parallel transport",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_geometric_median_compute",
+      "name": "compute_geometric_median",
+      "description": "Compute geometric median (L1 median) of points on hyperboloid",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n · k · d)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "array",
+          "description": "Array of HyperboloidPoint"
+        },
+        {
+          "name": "tolerance",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 1e-10,
+          "description": "Convergence tolerance"
+        },
+        {
+          "name": "max_iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Maximum iterations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "median_point",
+          "type": "HyperboloidPoint",
+          "description": "Computed geometric median point"
+        },
+        {
+          "name": "total_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Sum of distances to median"
+        },
+        {
+          "name": "iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of iterations to converge"
+        },
+        {
+          "name": "converged",
+          "type": "bool",
+          "description": "Whether algorithm converged"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipeline_steps": [
+        "initialize_estimate",
+        "compute_distances",
+        "weiszfeld_step",
+        "check_convergence",
+        "return_result"
+      ],
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "algorithm": "Weiszfeld algorithm adapted for hyperbolic space",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_three_way_merge",
+      "name": "three_way_merge",
+      "description": "Perform three-way merge on hyperboloid with conflict detection",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "base",
+          "type": "HyperboloidPoint",
+          "description": "Common ancestor point"
+        },
+        {
+          "name": "branch_a",
+          "type": "HyperboloidPoint",
+          "description": "First branch point"
+        },
+        {
+          "name": "branch_b",
+          "type": "HyperboloidPoint",
+          "description": "Second branch point"
+        },
+        {
+          "name": "conflict_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.5,
+          "description": "Distance threshold for conflict detection"
+        },
+        {
+          "name": "tie_breaker",
+          "type": "TieBreakerConfig",
+          "description": "Tie-breaking configuration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "merged_point",
+          "type": "HyperboloidPoint",
+          "description": "Merged result point"
+        },
+        {
+          "name": "conflict_detected",
+          "type": "bool",
+          "description": "Whether merge conflict was detected"
+        },
+        {
+          "name": "conflict_resolution",
+          "type": "string",
+          "description": "Method used to resolve conflict"
+        },
+        {
+          "name": "merge_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Distance from base to merged point"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipeline_steps": [
+        "compute_branch_distances",
+        "check_conflict_threshold",
+        "if_no_conflict_geodesic_midpoint",
+        "if_conflict_apply_tie_breaker",
+        "return_result"
+      ],
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_tie_break",
+      "name": "resolve_tie",
+      "description": "Deterministically resolve a tie between candidate points",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "candidates",
+          "type": "array",
+          "description": "Array of tied candidate points"
+        },
+        {
+          "name": "config",
+          "type": "TieBreakerConfig",
+          "description": "Tie-breaking configuration"
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "description": "Additional context for hash-based tie-breaking"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "winner",
+          "type": "HyperboloidPoint",
+          "description": "Selected candidate"
+        }
+      ],
+      "dependencies": [],
+      "pipeline_steps": [
+        "if_lexographic_sort_and_select_first",
+        "if_hash_based_compute_hash_and_select",
+        "if_replica_priority_select_highest_priority",
+        "return_winner"
+      ],
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "determinism": "CRITICAL - same inputs must always produce same output",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 18,
+  "dependency_graph": {
+    "pipe_batch_kappa_transport": [
+      "algo_kappa_channel_transport"
+    ],
+    "pipe_batch_lie_operations": [
+      "algo_lie_bracket",
+      "algo_lie_exponential"
+    ],
+    "pipe_batch_symplectic_integrate": [
+      "algo_hamiltonian_flow",
+      "algo_symplectic_form"
+    ],
+    "pipe_batch_tensor_transport": [
+      "algo_tensor_parallel_transport",
+      "algo_christoffel_symbols",
+      "algo_holonomy_compute"
+    ],
+    "pipe_batch_curvature_analysis": [
+      "algo_riemann_tensor",
+      "algo_christoffel_symbols"
+    ],
+    "pipe_batch_gauge_transform": [
+      "algo_gauge_connection",
+      "algo_lie_exponential"
+    ],
+    "pipe_kappa_stratum_partition": [
+      "algo_hyperbolic_barycenter",
+      "algo_density_gradient_compute"
+    ],
+    "pipe_ontological_transition_batch": [
+      "algo_kappa_transition",
+      "pipe_kappa_stratum_partition"
+    ],
+    "pipe_policy_region_create": [
+      "algo_hyperbolic_distance_hyperboloid"
+    ],
+    "pipe_geodesic_projection": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_exp_map_hyperboloid",
+      "algo_log_map_hyperboloid"
+    ],
+    "pipe_policy_check": [
+      "pipe_geodesic_projection",
+      "pipe_policy_region_create"
+    ],
+    "pipe_deterministic_id_compute": [],
+    "pipe_certificate_create": [],
+    "pipe_receipt_chain_compute": [],
+    "pipe_karcher_mean_compute": [
+      "algo_hyperbolic_barycenter",
+      "algo_parallel_transport_hyperboloid"
+    ],
+    "pipe_geometric_median_compute": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_exp_map_hyperboloid",
+      "algo_log_map_hyperboloid"
+    ],
+    "pipe_three_way_merge": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_exp_map_hyperboloid",
+      "algo_log_map_hyperboloid"
+    ],
+    "pipe_tie_break": []
+  }
+}

@@ -1,0 +1,636 @@
+{
+  "schema": "nvm.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "storage",
+  "description": "Pipeline storage kernels - orchestrated storage workflows for NVM",
+  "kernels": [
+    {
+      "kernel_id": "pipe_storage_write_pipeline",
+      "name": "storage_write_pipeline",
+      "description": "Complete pipeline for writing blocks with indexing and policy checks",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) for data + O(d) for embedding",
+      "inputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "description": "Data to write"
+        },
+        {
+          "name": "block_class",
+          "type": "string",
+          "description": "Block classification"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Block metadata"
+        },
+        {
+          "name": "generate_embedding",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to generate embedding for indexing"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Created block ID"
+        },
+        {
+          "name": "index_id",
+          "type": "string",
+          "optional": true,
+          "description": "Created index entry ID"
+        },
+        {
+          "name": "storage_tier",
+          "type": "string",
+          "description": "Actual storage tier used"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Verify write consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Check access permissions"
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_create",
+          "description": "Create block in storage"
+        },
+        {
+          "stage": 4,
+          "kernel": "nvm_prim_index_entry_create",
+          "description": "Create index entry",
+          "optional": true
+        },
+        {
+          "stage": 5,
+          "kernel": "prim_block_checksum_compute",
+          "description": "Compute and store checksum"
+        }
+      ],
+      "dependencies": [
+        "prim_block_create",
+        "nvm_prim_index_entry_create",
+        "nvm_prim_consent_check"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_read_pipeline",
+      "name": "storage_read_pipeline",
+      "description": "Complete pipeline for reading blocks with access control",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1) best case",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to read"
+        },
+        {
+          "name": "requestor_id",
+          "type": "string",
+          "description": "Requesting entity ID"
+        },
+        {
+          "name": "verify_integrity",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to verify block integrity"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "description": "Block data"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Block metadata"
+        },
+        {
+          "name": "integrity_verified",
+          "type": "boolean",
+          "description": "Whether integrity check passed"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Check read access"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Verify read consent"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_block_retrieve",
+          "description": "Retrieve block from storage"
+        },
+        {
+          "stage": 4,
+          "kernel": "prim_block_checksum_compute",
+          "description": "Verify integrity",
+          "optional": true
+        }
+      ],
+      "dependencies": [
+        "algo_block_retrieve",
+        "nvm_prim_access_gate_evaluate",
+        "nvm_prim_consent_check"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_delete_pipeline",
+      "name": "storage_delete_pipeline",
+      "description": "Complete pipeline for deleting blocks with cleanup",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to delete"
+        },
+        {
+          "name": "requestor_id",
+          "type": "string",
+          "description": "Requesting entity ID"
+        },
+        {
+          "name": "cascade",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to cascade delete related blocks"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "deleted",
+          "type": "boolean",
+          "description": "Whether deletion succeeded"
+        },
+        {
+          "name": "index_entries_removed",
+          "type": "integer",
+          "description": "Number of index entries removed"
+        },
+        {
+          "name": "space_freed_bytes",
+          "type": "integer",
+          "description": "Bytes freed by deletion"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Check delete permission"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Verify delete consent"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_index_entry_delete",
+          "description": "Remove index entries"
+        },
+        {
+          "stage": 4,
+          "kernel": "prim_block_delete",
+          "description": "Delete block from storage"
+        }
+      ],
+      "dependencies": [
+        "prim_block_delete",
+        "nvm_prim_index_entry_delete"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_tier_rebalance",
+      "name": "storage_tier_rebalance",
+      "description": "Rebalance blocks across storage tiers based on access patterns",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "rebalance_policy",
+          "type": "object",
+          "description": "Rebalancing policy configuration"
+        },
+        {
+          "name": "dry_run",
+          "type": "boolean",
+          "default": false,
+          "description": "If true, only report what would be moved"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks_promoted",
+          "type": "integer",
+          "description": "Blocks moved to faster tier"
+        },
+        {
+          "name": "blocks_demoted",
+          "type": "integer",
+          "description": "Blocks moved to slower tier"
+        },
+        {
+          "name": "estimated_improvement",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Estimated access time improvement"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_storage_stats_get",
+          "description": "Get current storage statistics"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_storage_optimize",
+          "description": "Compute optimal placement"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_block_migrate_batch",
+          "description": "Execute migrations"
+        }
+      ],
+      "dependencies": [
+        "algo_storage_optimize",
+        "algo_block_migrate_batch"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_backup_create",
+      "name": "storage_backup_create",
+      "description": "Create backup of storage blocks",
+      "storage_tier": [
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = total data size",
+      "inputs": [
+        {
+          "name": "backup_scope",
+          "type": "enum",
+          "values": [
+            "full",
+            "incremental",
+            "differential"
+          ],
+          "default": "incremental",
+          "description": "Backup scope"
+        },
+        {
+          "name": "block_classes",
+          "type": "array",
+          "element_type": "string",
+          "optional": true,
+          "description": "Block classes to include"
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "description": "Backup destination path"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "backup_id",
+          "type": "string",
+          "description": "Unique backup identifier"
+        },
+        {
+          "name": "blocks_backed_up",
+          "type": "integer",
+          "description": "Number of blocks backed up"
+        },
+        {
+          "name": "backup_size_bytes",
+          "type": "integer",
+          "description": "Total backup size"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_storage_stats_get",
+          "description": "Get blocks to backup"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_block_snapshot_create",
+          "description": "Create consistent snapshot"
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_compress",
+          "description": "Compress backup data"
+        }
+      ],
+      "dependencies": [
+        "algo_block_snapshot_create",
+        "prim_block_compress"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_backup_restore",
+      "name": "storage_backup_restore",
+      "description": "Restore storage from backup",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = backup size",
+      "inputs": [
+        {
+          "name": "backup_id",
+          "type": "string",
+          "description": "Backup to restore from"
+        },
+        {
+          "name": "restore_mode",
+          "type": "enum",
+          "values": [
+            "full",
+            "selective",
+            "merge"
+          ],
+          "default": "selective",
+          "description": "Restore mode"
+        },
+        {
+          "name": "block_filter",
+          "type": "object",
+          "optional": true,
+          "description": "Filter for selective restore"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks_restored",
+          "type": "integer",
+          "description": "Number of blocks restored"
+        },
+        {
+          "name": "conflicts",
+          "type": "array",
+          "element_type": "object",
+          "description": "Any conflicts encountered"
+        },
+        {
+          "name": "restore_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Time taken for restore"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_block_decompress",
+          "description": "Decompress backup data"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_block_snapshot_restore",
+          "description": "Restore blocks from snapshot"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_algo_index_rebuild",
+          "description": "Rebuild index for restored blocks"
+        }
+      ],
+      "dependencies": [
+        "algo_block_snapshot_restore",
+        "nvm_algo_index_rebuild"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_gc_run",
+      "name": "storage_gc_run",
+      "description": "Run garbage collection on storage",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "gc_policy",
+          "type": "object",
+          "description": "Garbage collection policy"
+        },
+        {
+          "name": "aggressive",
+          "type": "boolean",
+          "default": false,
+          "description": "Use aggressive GC mode"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks_collected",
+          "type": "integer",
+          "description": "Number of blocks garbage collected"
+        },
+        {
+          "name": "space_reclaimed_bytes",
+          "type": "integer",
+          "description": "Space reclaimed in bytes"
+        },
+        {
+          "name": "gc_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "GC execution time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_block_lifecycle_manage",
+          "description": "Identify expired blocks"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_block_deduplicate",
+          "description": "Find and merge duplicates"
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_delete",
+          "description": "Delete collected blocks"
+        }
+      ],
+      "dependencies": [
+        "algo_block_lifecycle_manage",
+        "algo_block_deduplicate"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_storage_health_maintain",
+      "name": "storage_health_maintain",
+      "description": "Maintain storage health with integrity checks and repairs",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "maintenance_scope",
+          "type": "enum",
+          "values": [
+            "full",
+            "quick",
+            "targeted"
+          ],
+          "default": "quick",
+          "description": "Scope of maintenance"
+        },
+        {
+          "name": "auto_repair",
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically repair issues found"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "issues_found",
+          "type": "integer",
+          "description": "Number of issues found"
+        },
+        {
+          "name": "issues_repaired",
+          "type": "integer",
+          "description": "Number of issues repaired"
+        },
+        {
+          "name": "health_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Overall health score (0-1)"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_storage_health_check",
+          "description": "Check storage health"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_block_checksum_compute",
+          "description": "Verify block integrity"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_storage_optimize",
+          "description": "Optimize storage layout"
+        }
+      ],
+      "dependencies": [
+        "algo_storage_health_check",
+        "algo_storage_optimize"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 8
+}

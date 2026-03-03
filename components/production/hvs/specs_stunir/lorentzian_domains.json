@@ -1,0 +1,1193 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-lorentzian-domains",
+  "name": "lorentzian_domains",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "lorentzian_domains",
+    "types": [
+      {
+        "name": "LorentzianSignature",
+        "docstring": "Metric signature for Lorentzian geometry",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: MINKOWSKI_STANDARD, MINKOWSKI_OPPOSITE, CUSTOM"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "MINKOWSKI_STANDARD",
+            "MINKOWSKI_OPPOSITE",
+            "CUSTOM"
+          ]
+        }
+      },
+      {
+        "name": "DomainLevel",
+        "docstring": "Hierarchical level of the Lorentzian Domain",
+        "fields": []
+      },
+      {
+        "name": "DomainState",
+        "docstring": "Lifecycle state of a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: INITIALIZING, ACTIVE, SUSPENDED, MIGRATING, DEGRADED, TERMINATING, TERMINATED"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "INITIALIZING",
+            "ACTIVE",
+            "SUSPENDED",
+            "MIGRATING",
+            "DEGRADED",
+            "TERMINATING",
+            "TERMINATED"
+          ]
+        }
+      },
+      {
+        "name": "CurvatureType",
+        "docstring": "Type of geometric curvature defining domain properties",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: NEGATIVE, ZERO, POSITIVE, VARIABLE"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "NEGATIVE",
+            "ZERO",
+            "POSITIVE",
+            "VARIABLE"
+          ]
+        }
+      },
+      {
+        "name": "MetricTensor",
+        "docstring": "4x4 metric tensor defining the Lorentzian geometry",
+        "fields": [
+          {
+            "name": "components",
+            "type": "array"
+          },
+          {
+            "name": "signature",
+            "type": "LorentzianSignature"
+          },
+          {
+            "name": "determinant",
+            "type": "f64"
+          },
+          {
+            "name": "is_degenerate",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "LightCone",
+        "docstring": "Causal structure boundary defining domain isolation",
+        "fields": [
+          {
+            "name": "apex",
+            "type": "Point4D",
+            "description": "Apex point of the light cone"
+          },
+          {
+            "name": "future_boundary",
+            "type": "Hypersurface",
+            "description": "Future light cone boundary"
+          },
+          {
+            "name": "past_boundary",
+            "type": "Hypersurface",
+            "description": "Past light cone boundary"
+          },
+          {
+            "name": "interior_type",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "DomainBoundary",
+        "docstring": "Geometric boundary of a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "boundary_type",
+            "type": "enum"
+          },
+          {
+            "name": "geometry",
+            "type": "Hypersurface"
+          },
+          {
+            "name": "permeability",
+            "type": "f64",
+            "description": "0 = impermeable, 1 = fully permeable"
+          },
+          {
+            "name": "crossing_protocol",
+            "type": "string"
+          },
+          {
+            "name": "enforcement_level",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "LorentzianDomainConfig",
+        "docstring": "Configuration parameters for creating a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "level",
+            "type": "DomainLevel"
+          },
+          {
+            "name": "curvature",
+            "type": "CurvatureType"
+          },
+          {
+            "name": "curvature_parameter",
+            "type": "f64",
+            "description": "Gaussian curvature K, typically K < 0 for hyperbolic"
+          },
+          {
+            "name": "metric",
+            "type": "MetricTensor",
+            "description": "Custom metric tensor, uses Minkowski if not specified"
+          },
+          {
+            "name": "boundary_config",
+            "type": "DomainBoundary"
+          },
+          {
+            "name": "parent_domain",
+            "type": "DomainIdentifier",
+            "description": "Parent domain for nested domains, null for LD(0)"
+          },
+          {
+            "name": "isolation_level",
+            "type": "enum"
+          },
+          {
+            "name": "capacity",
+            "type": "string"
+          },
+          {
+            "name": "ttl",
+            "type": "Duration",
+            "description": "Time-to-live for ephemeral domains, null for permanent"
+          }
+        ]
+      },
+      {
+        "name": "LorentzianDomain",
+        "docstring": "A Lorentzian Domain instance - the fundamental isolation and security unit",
+        "fields": [
+          {
+            "name": "id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "level",
+            "type": "DomainLevel"
+          },
+          {
+            "name": "state",
+            "type": "DomainState"
+          },
+          {
+            "name": "config",
+            "type": "LorentzianDomainConfig"
+          },
+          {
+            "name": "metric_tensor",
+            "type": "MetricTensor"
+          },
+          {
+            "name": "light_cone",
+            "type": "LightCone"
+          },
+          {
+            "name": "boundary",
+            "type": "DomainBoundary"
+          },
+          {
+            "name": "creation_timestamp",
+            "type": "string"
+          },
+          {
+            "name": "parent",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "children",
+            "type": "array"
+          },
+          {
+            "name": "resident_networks",
+            "type": "array"
+          },
+          {
+            "name": "geometric_invariants",
+            "type": "string"
+          },
+          {
+            "name": "statistics",
+            "type": "DomainStatistics"
+          }
+        ]
+      },
+      {
+        "name": "DomainStatistics",
+        "docstring": "Runtime statistics for a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "network_count",
+            "type": "i64"
+          },
+          {
+            "name": "entity_count",
+            "type": "i64"
+          },
+          {
+            "name": "connection_count",
+            "type": "i64"
+          },
+          {
+            "name": "boundary_crossings",
+            "type": "i64"
+          },
+          {
+            "name": "security_violations_blocked",
+            "type": "i64"
+          },
+          {
+            "name": "average_geodesic_length",
+            "type": "f64"
+          },
+          {
+            "name": "curvature_stability",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "DomainIdentifier",
+        "docstring": "Unique identifier for a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "organization",
+            "type": "string"
+          },
+          {
+            "name": "stack",
+            "type": "string"
+          },
+          {
+            "name": "domain_name",
+            "type": "string"
+          },
+          {
+            "name": "level",
+            "type": "DomainLevel"
+          }
+        ]
+      },
+      {
+        "name": "GeodesicPath",
+        "docstring": "Path of shortest proper time through Lorentzian Domain",
+        "fields": [
+          {
+            "name": "start_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "end_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "path_type",
+            "type": "enum"
+          },
+          {
+            "name": "proper_length",
+            "type": "f64"
+          },
+          {
+            "name": "crosses_boundaries",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "Point4D",
+        "docstring": "Point in 4D Lorentzian spacetime",
+        "fields": [
+          {
+            "name": "t",
+            "type": "f64",
+            "description": "Timelike coordinate"
+          },
+          {
+            "name": "x",
+            "type": "f64",
+            "description": "Spacelike coordinate 1"
+          },
+          {
+            "name": "y",
+            "type": "f64",
+            "description": "Spacelike coordinate 2"
+          },
+          {
+            "name": "z",
+            "type": "f64",
+            "description": "Spacelike coordinate 3"
+          }
+        ]
+      },
+      {
+        "name": "Hypersurface",
+        "docstring": "3D hypersurface in 4D Lorentzian manifold",
+        "fields": [
+          {
+            "name": "defining_equation",
+            "type": "string"
+          },
+          {
+            "name": "induced_metric",
+            "type": "MetricTensor"
+          },
+          {
+            "name": "normal_vector",
+            "type": "Vector4D"
+          },
+          {
+            "name": "extrinsic_curvature",
+            "type": "Tensor"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "create_base_domain",
+        "doc": "Create the LD(0) base domain - the root of all domain hierarchies",
+        "params": [
+          {
+            "name": "organization",
+            "type": "string"
+          },
+          {
+            "name": "stack",
+            "type": "string"
+          },
+          {
+            "name": "curvature_parameter",
+            "type": "f64"
+          },
+          {
+            "name": "custom_metric",
+            "type": "MetricTensor"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "No LD(0) exists for this organization/stack combination",
+            "Organization has domain creation privileges",
+            "Curvature parameter satisfies K <= 0 constraint"
+          ],
+          "complexity": "O(1)"
+        }
+      },
+      {
+        "name": "create_isolated_domain",
+        "doc": "Create an LD(n) isolated domain within a parent domain",
+        "params": [
+          {
+            "name": "config",
+            "type": "LorentzianDomainConfig"
+          },
+          {
+            "name": "parent_domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "isolation_proof_required",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Parent domain exists and is ACTIVE",
+            "config.level > parent.level",
+            "Parent has capacity for child domains",
+            "Domain ID is unique within parent"
+          ],
+          "complexity": "O(n) where n is number of sibling domains for boundary verification"
+        }
+      },
+      {
+        "name": "initialize_metric_tensor",
+        "doc": "Initialize or update the metric tensor for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "signature",
+            "type": "LorentzianSignature"
+          },
+          {
+            "name": "curvature_type",
+            "type": "CurvatureType"
+          },
+          {
+            "name": "curvature_parameter",
+            "type": "f64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Domain state allows metric modification (INITIALIZING or SUSPENDED)",
+            "Curvature parameter is valid for curvature type"
+          ]
+        }
+      },
+      {
+        "name": "compute_light_cone",
+        "doc": "Compute the light cone structure for domain isolation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "apex_point",
+            "type": "Point4D"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists and has valid metric",
+            "Apex point is within domain boundary"
+          ]
+        }
+      },
+      {
+        "name": "verify_causal_isolation",
+        "doc": "Verify that two domains are causally isolated (no timelike paths exist)",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "verification_depth",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Both domains have valid metrics"
+          ]
+        }
+      },
+      {
+        "name": "compute_geodesic",
+        "doc": "Compute geodesic path between two points within a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "start",
+            "type": "Point4D"
+          },
+          {
+            "name": "end",
+            "type": "Point4D"
+          },
+          {
+            "name": "path_constraint",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists with valid metric",
+            "Both points are within domain boundary"
+          ]
+        }
+      },
+      {
+        "name": "get_domain_hierarchy",
+        "doc": "Retrieve the full domain hierarchy from LD(0) to specified domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "include_siblings",
+            "type": "bool"
+          },
+          {
+            "name": "include_statistics",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists"
+          ]
+        }
+      },
+      {
+        "name": "place_network_in_domain",
+        "doc": "Place a network into a Lorentzian Domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "network_id",
+            "type": "NetworkIdentifier"
+          },
+          {
+            "name": "placement_config",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists and is ACTIVE",
+            "Network is not already placed in another domain",
+            "Domain has capacity for network"
+          ]
+        }
+      },
+      {
+        "name": "transition_domain_state",
+        "doc": "Transition domain to a new lifecycle state",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_state",
+            "type": "DomainState"
+          },
+          {
+            "name": "force",
+            "type": "bool"
+          },
+          {
+            "name": "reason",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Transition is valid according to state machine",
+            "If TERMINATING: no active children or networks (unless forced)"
+          ]
+        }
+      },
+      {
+        "name": "compute_curvature_tensor",
+        "doc": "Compute the Riemann curvature tensor for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "point",
+            "type": "Point4D"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists with valid metric",
+            "Point is within domain (if specified)"
+          ]
+        }
+      },
+      {
+        "name": "verify_domain_integrity",
+        "doc": "Verify geometric and operational integrity of a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "verification_level",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists"
+          ]
+        }
+      },
+      {
+        "name": "serialize_domain",
+        "doc": "Serialize domain state for persistence or migration",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "include_children",
+            "type": "bool"
+          },
+          {
+            "name": "include_networks",
+            "type": "bool"
+          },
+          {
+            "name": "format",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Domain state allows serialization"
+          ]
+        }
+      },
+      {
+        "name": "deserialize_domain",
+        "doc": "Deserialize and restore domain from persisted state",
+        "params": [
+          {
+            "name": "serialized_data",
+            "type": "byte[]"
+          },
+          {
+            "name": "target_parent",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "verify_checksum",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Serialized data is valid",
+            "Checksum matches (if verification enabled)",
+            "Target parent exists (if specified)"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "lorentzian_domains",
+        "version": "1.0.0",
+        "description": "Core Lorentzian Domain (LD) architecture for HyperSync - defines domain types, lifecycle, geometric properties, and LD-specific operations based on Lorentzian manifold geometry",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16",
+        "updated": "2026-01-16",
+        "stunir_version": "1.0",
+        "domain": "hypersync.domains.lorentzian",
+        "dependencies": [
+          "agua_geometry_spec",
+          "agua_mathematical_foundation",
+          "hyperbolic_core"
+        ],
+        "mathematical_foundation": {
+          "basis": "Lorentzian Manifold Geometry",
+          "signature": "(-,+,+,+) Minkowski-like metric",
+          "key_properties": [
+            "Causal structure preservation",
+            "Light cone boundaries for isolation",
+            "Timelike geodesic paths for communication",
+            "Spacelike separation for security"
+          ]
+        },
+        "tags": [
+          "domain",
+          "lorentzian",
+          "geometry",
+          "security",
+          "isolation"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      },
+      "tests": {
+        "test_create_base_domain": {
+          "description": "Test LD(0) creation with default parameters",
+          "category": "unit",
+          "operation": "create_base_domain",
+          "inputs": {
+            "organization": "test-org",
+            "stack": "test-stack"
+          },
+          "expected": {
+            "domain.level": 0,
+            "domain.state": "ACTIVE",
+            "domain.parent": null,
+            "domain.metric_tensor.signature": "MINKOWSKI_STANDARD"
+          },
+          "assertions": [
+            "domain.id.organization == 'test-org'",
+            "domain.id.stack == 'test-stack'",
+            "domain.metric_tensor.determinant < 0",
+            "initialization_proof is not null"
+          ]
+        },
+        "test_create_base_domain_duplicate": {
+          "description": "Test that duplicate LD(0) creation fails",
+          "category": "unit",
+          "operation": "create_base_domain",
+          "setup": {
+            "existing_domain": {
+              "organization": "test-org",
+              "stack": "test-stack",
+              "level": 0
+            }
+          },
+          "inputs": {
+            "organization": "test-org",
+            "stack": "test-stack"
+          },
+          "expected_error": "DOMAIN_EXISTS"
+        },
+        "test_create_isolated_domain": {
+          "description": "Test creating an LD(1) isolated domain",
+          "category": "unit",
+          "operation": "create_isolated_domain",
+          "setup": {
+            "parent_domain": {
+              "id": "ld://test-org/test-stack/base",
+              "level": 0,
+              "state": "ACTIVE"
+            }
+          },
+          "inputs": {
+            "config": {
+              "domain_id": {
+                "organization": "test-org",
+                "stack": "test-stack",
+                "domain_name": "isolated-1"
+              },
+              "level": 1,
+              "curvature": "NEGATIVE",
+              "curvature_parameter": -1.0
+            },
+            "parent_domain_id": "ld://test-org/test-stack/base"
+          },
+          "expected": {
+            "domain.level": 1,
+            "domain.state": "ACTIVE",
+            "domain.parent": "ld://test-org/test-stack/base"
+          },
+          "assertions": [
+            "isolation_proof is not null",
+            "boundary_certificate is not null"
+          ]
+        },
+        "test_create_domain_level_violation": {
+          "description": "Test that domain level must exceed parent level",
+          "category": "unit",
+          "operation": "create_isolated_domain",
+          "setup": {
+            "parent_domain": {
+              "level": 5,
+              "state": "ACTIVE"
+            }
+          },
+          "inputs": {
+            "config": {
+              "level": 3
+            },
+            "parent_domain_id": "ld://test-org/test-stack/parent"
+          },
+          "expected_error": "LEVEL_VIOLATION"
+        },
+        "test_verify_causal_isolation_isolated_domains": {
+          "description": "Test that sibling domains are causally isolated",
+          "category": "unit",
+          "operation": "verify_causal_isolation",
+          "setup": {
+            "domain_a": {
+              "id": "ld://org/stack/domain-a",
+              "level": 1,
+              "boundary": {
+                "permeability": 0
+              }
+            },
+            "domain_b": {
+              "id": "ld://org/stack/domain-b",
+              "level": 1,
+              "boundary": {
+                "permeability": 0
+              }
+            }
+          },
+          "inputs": {
+            "domain_a": "ld://org/stack/domain-a",
+            "domain_b": "ld://org/stack/domain-b"
+          },
+          "expected": {
+            "is_isolated": true
+          },
+          "assertions": [
+            "proof is not null",
+            "minimum_spacelike_separation > 0"
+          ]
+        },
+        "test_compute_geodesic_timelike": {
+          "description": "Test computing a timelike geodesic (valid communication path)",
+          "category": "unit",
+          "operation": "compute_geodesic",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "metric_tensor": "MINKOWSKI_STANDARD"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "start": {
+              "t": 0,
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "end": {
+              "t": 10,
+              "x": 3,
+              "y": 4,
+              "z": 0
+            },
+            "path_constraint": "TIMELIKE_ONLY"
+          },
+          "expected": {
+            "exists": true,
+            "geodesic.path_type": "TIMELIKE"
+          },
+          "assertions": [
+            "proper_time > 0",
+            "geodesic.proper_length == proper_time"
+          ]
+        },
+        "test_compute_geodesic_spacelike_isolation": {
+          "description": "Test that spacelike separation indicates isolation",
+          "category": "unit",
+          "operation": "compute_geodesic",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "metric_tensor": "MINKOWSKI_STANDARD"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "start": {
+              "t": 0,
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "end": {
+              "t": 0,
+              "x": 10,
+              "y": 0,
+              "z": 0
+            },
+            "path_constraint": "TIMELIKE_ONLY"
+          },
+          "expected": {
+            "exists": false
+          },
+          "assertions": [
+            "Points are spacelike separated - no causal connection possible"
+          ]
+        },
+        "test_place_network_in_domain": {
+          "description": "Test placing a network in an active domain",
+          "category": "unit",
+          "operation": "place_network_in_domain",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "state": "ACTIVE",
+              "capacity": {
+                "max_networks": 100
+              }
+            },
+            "network": {
+              "id": "net://org/network-1"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "network_id": "net://org/network-1"
+          },
+          "expected": {
+            "placement is not null": true
+          },
+          "assertions": [
+            "assigned_region is within domain boundary",
+            "domain.resident_networks contains network_id"
+          ]
+        },
+        "test_state_transition_valid": {
+          "description": "Test valid state transition ACTIVE -> SUSPENDED",
+          "category": "unit",
+          "operation": "transition_domain_state",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "state": "ACTIVE"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "target_state": "SUSPENDED",
+            "reason": "Maintenance window"
+          },
+          "expected": {
+            "previous_state": "ACTIVE",
+            "new_state": "SUSPENDED"
+          }
+        },
+        "test_state_transition_invalid": {
+          "description": "Test invalid state transition TERMINATED -> ACTIVE",
+          "category": "unit",
+          "operation": "transition_domain_state",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "state": "TERMINATED"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "target_state": "ACTIVE"
+          },
+          "expected_error": "INVALID_TRANSITION"
+        },
+        "test_domain_integrity_valid": {
+          "description": "Test integrity verification on a valid domain",
+          "category": "unit",
+          "operation": "verify_domain_integrity",
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "state": "ACTIVE",
+              "metric_tensor": "valid",
+              "boundary": "valid"
+            }
+          },
+          "inputs": {
+            "domain_id": "ld://org/stack/domain",
+            "verification_level": "FULL"
+          },
+          "expected": {
+            "is_valid": true,
+            "metric_valid": true,
+            "boundary_valid": true,
+            "isolation_valid": true,
+            "hierarchy_valid": true
+          }
+        },
+        "test_serialize_deserialize_roundtrip": {
+          "description": "Test that domain serialization/deserialization preserves state",
+          "category": "integration",
+          "operations": [
+            "serialize_domain",
+            "deserialize_domain"
+          ],
+          "setup": {
+            "domain": {
+              "id": "ld://org/stack/domain",
+              "state": "ACTIVE",
+              "config": {
+                "curvature": "NEGATIVE",
+                "curvature_parameter": -1.5
+              }
+            }
+          },
+          "steps": [
+            {
+              "operation": "serialize_domain",
+              "inputs": {
+                "domain_id": "ld://org/stack/domain",
+                "format": "BINARY"
+              }
+            },
+            {
+              "operation": "deserialize_domain",
+              "inputs": {
+                "serialized_data": "from_step_1",
+                "verify_checksum": true
+              }
+            }
+          ],
+          "assertions": [
+            "restored_domain.config == original_domain.config",
+            "restored_domain.metric_tensor == original_domain.metric_tensor"
+          ]
+        },
+        "test_deep_hierarchy_creation": {
+          "description": "Test creating a deep domain hierarchy (LD(0) through LD(5))",
+          "category": "integration",
+          "operations": [
+            "create_base_domain",
+            "create_isolated_domain"
+          ],
+          "steps": [
+            {
+              "operation": "create_base_domain",
+              "level": 0
+            },
+            {
+              "operation": "create_isolated_domain",
+              "level": 1,
+              "parent_level": 0
+            },
+            {
+              "operation": "create_isolated_domain",
+              "level": 2,
+              "parent_level": 1
+            },
+            {
+              "operation": "create_isolated_domain",
+              "level": 3,
+              "parent_level": 2
+            },
+            {
+              "operation": "create_isolated_domain",
+              "level": 4,
+              "parent_level": 3
+            },
+            {
+              "operation": "create_isolated_domain",
+              "level": 5,
+              "parent_level": 4
+            }
+          ],
+          "assertions": [
+            "All domains created successfully",
+            "Each domain has correct parent",
+            "Hierarchy is traversable from LD(5) to LD(0)"
+          ]
+        },
+        "test_concurrent_domain_creation": {
+          "description": "Test concurrent creation of sibling domains maintains isolation",
+          "category": "stress",
+          "operation": "create_isolated_domain",
+          "setup": {
+            "parent_domain": {
+              "level": 0,
+              "state": "ACTIVE"
+            }
+          },
+          "parallel_invocations": 100,
+          "assertions": [
+            "All 100 domains created successfully",
+            "No boundary overlaps detected",
+            "All pairs are causally isolated"
+          ]
+        },
+        "test_curvature_consistency": {
+          "description": "Test that curvature tensors match configured parameters",
+          "category": "unit",
+          "operations": [
+            "create_isolated_domain",
+            "compute_curvature_tensor"
+          ],
+          "setup": {
+            "parent_domain": {
+              "level": 0
+            }
+          },
+          "steps": [
+            {
+              "operation": "create_isolated_domain",
+              "config": {
+                "curvature": "NEGATIVE",
+                "curvature_parameter": -2.0
+              }
+            },
+            {
+              "operation": "compute_curvature_tensor",
+              "inputs": {
+                "domain_id": "created_domain"
+              }
+            }
+          ],
+          "assertions": [
+            "ricci_scalar approximately equals 4 * curvature_parameter (for 4D)",
+            "weyl_tensor is consistent with Lorentzian signature"
+          ]
+        }
+      }
+    }
+  }
+}

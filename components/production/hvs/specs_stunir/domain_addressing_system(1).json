@@ -1,0 +1,969 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-addressing-system(1)",
+  "name": "domain_addressing_system",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_addressing_system",
+    "docstring": "Complete specification for the domain addressing system, defining the ld:// URI format, address resolution, routing, and registry operations",
+    "types": [
+      {
+        "name": "DomainAddress",
+        "docstring": "Complete domain address in ld:// URI format",
+        "fields": [
+          {
+            "name": "immutable",
+            "type": "string"
+          },
+          {
+            "name": "globally_unique",
+            "type": "string"
+          },
+          {
+            "name": "hierarchical",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddressComponents",
+        "docstring": "Parsed components of a domain address",
+        "fields": [
+          {
+            "name": "scheme",
+            "type": "string",
+            "description": "URI scheme (always 'ld')"
+          },
+          {
+            "name": "organization",
+            "type": "string",
+            "description": "Organization identifier"
+          },
+          {
+            "name": "stack",
+            "type": "string",
+            "description": "Stack or subsystem identifier"
+          },
+          {
+            "name": "domain_id",
+            "type": "string",
+            "description": "Unique domain identifier within stack"
+          }
+        ]
+      },
+      {
+        "name": "AddressRegistry",
+        "docstring": "Registry for domain address lookup and resolution",
+        "fields": [
+          {
+            "name": "entries",
+            "type": "map",
+            "description": "Map of addresses to registry entries"
+          },
+          {
+            "name": "index_by_org",
+            "type": "map",
+            "description": "Index by organization"
+          },
+          {
+            "name": "index_by_stack",
+            "type": "map",
+            "description": "Index by stack"
+          },
+          {
+            "name": "aliases",
+            "type": "map",
+            "description": "Alias to canonical address mapping"
+          }
+        ]
+      },
+      {
+        "name": "RegistryEntry",
+        "docstring": "Entry in domain address registry",
+        "fields": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "domain_handle",
+            "type": "DomainHandle"
+          },
+          {
+            "name": "metadata",
+            "type": "string"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          },
+          {
+            "name": "updated_at",
+            "type": "string"
+          },
+          {
+            "name": "ttl",
+            "type": "i64",
+            "description": "Time to live in seconds"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddressAlias",
+        "docstring": "Alternative name for a domain address",
+        "fields": [
+          {
+            "name": "alias",
+            "type": "string"
+          },
+          {
+            "name": "canonical_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddressRoute",
+        "docstring": "Route between domain addresses",
+        "fields": [
+          {
+            "name": "source",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "destination",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "path",
+            "type": "array",
+            "description": "Intermediate domains in route"
+          },
+          {
+            "name": "cost",
+            "type": "f64",
+            "description": "Routing cost metric"
+          },
+          {
+            "name": "latency_ms",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "CompressedAddress",
+        "docstring": "Compact representation of domain address",
+        "fields": [
+          {
+            "name": "compressed_data",
+            "type": "byte[]"
+          },
+          {
+            "name": "compression_scheme",
+            "type": "string"
+          },
+          {
+            "name": "original_length",
+            "type": "i64"
+          },
+          {
+            "name": "compressed_length",
+            "type": "i64"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "create_domain_address",
+        "doc": "Create a new domain address in ld:// format",
+        "params": [
+          {
+            "name": "organization",
+            "type": "string"
+          },
+          {
+            "name": "stack",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Address already exists",
+              "handling": "Return error with existing address",
+              "outcome": "Prevent duplicates"
+            },
+            {
+              "case": "Invalid characters",
+              "handling": "Return error with character requirements",
+              "outcome": "Enforce URI compliance"
+            },
+            {
+              "case": "Empty components",
+              "handling": "Return error",
+              "outcome": "Require all components"
+            },
+            {
+              "case": "Very long components",
+              "handling": "Enforce length limits",
+              "outcome": "Prevent abuse"
+            },
+            {
+              "case": "Reserved identifiers",
+              "handling": "Check against reserved list",
+              "outcome": "Protect system addresses"
+            }
+          ],
+          "preconditions": [
+            "Valid organization, stack, and domain_id",
+            "Address not already in use",
+            "Characters comply with URI RFC"
+          ]
+        }
+      },
+      {
+        "name": "parse_domain_address",
+        "doc": "Parse domain address into components",
+        "params": [
+          {
+            "name": "address",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Invalid format",
+              "handling": "Return valid=false with error",
+              "outcome": "Clear error message"
+            },
+            {
+              "case": "Missing scheme",
+              "handling": "Return error",
+              "outcome": "Require ld:// prefix"
+            },
+            {
+              "case": "Extra path components",
+              "handling": "Return error or ignore extras",
+              "outcome": "Strict format enforcement"
+            },
+            {
+              "case": "URL encoded characters",
+              "handling": "Decode and validate",
+              "outcome": "Handle encoding"
+            },
+            {
+              "case": "Null or empty string",
+              "handling": "Return error",
+              "outcome": "Require non-empty address"
+            }
+          ],
+          "preconditions": [
+            "Address string provided"
+          ]
+        }
+      },
+      {
+        "name": "resolve_domain_address",
+        "doc": "Resolve domain address to domain handle",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "use_cache",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Address not found",
+              "handling": "Return error with not_found",
+              "outcome": "Clear error message"
+            },
+            {
+              "case": "Cached entry expired",
+              "handling": "Refresh from registry",
+              "outcome": "Always return valid handle"
+            },
+            {
+              "case": "Registry unavailable",
+              "handling": "Use cache or return error",
+              "outcome": "Graceful degradation"
+            },
+            {
+              "case": "Invalid address format",
+              "handling": "Return error",
+              "outcome": "Validate before resolution"
+            },
+            {
+              "case": "Alias address",
+              "handling": "Follow alias to canonical address",
+              "outcome": "Transparent aliasing"
+            }
+          ],
+          "preconditions": [
+            "Valid domain address",
+            "Registry accessible"
+          ]
+        }
+      },
+      {
+        "name": "validate_domain_address",
+        "doc": "Validate domain address format and existence",
+        "params": [
+          {
+            "name": "address",
+            "type": "string"
+          },
+          {
+            "name": "check_existence",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Valid format, exists",
+              "handling": "Return valid=true, exists=true",
+              "outcome": "Success"
+            },
+            {
+              "case": "Valid format, does not exist",
+              "handling": "Return valid=true, exists=false",
+              "outcome": "Format valid but not registered"
+            },
+            {
+              "case": "Invalid format",
+              "handling": "Return valid=false with errors",
+              "outcome": "List all format issues"
+            },
+            {
+              "case": "Empty string",
+              "handling": "Return valid=false",
+              "outcome": "Require non-empty"
+            },
+            {
+              "case": "Multiple errors",
+              "handling": "Return all errors",
+              "outcome": "Comprehensive validation"
+            }
+          ],
+          "preconditions": [
+            "Address string provided"
+          ]
+        }
+      },
+      {
+        "name": "register_domain_address",
+        "doc": "Register domain address in registry",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "domain_handle",
+            "type": "DomainHandle"
+          },
+          {
+            "name": "metadata",
+            "type": "string"
+          },
+          {
+            "name": "ttl",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Address already registered",
+              "handling": "Return error or update",
+              "outcome": "Prevent duplicates"
+            },
+            {
+              "case": "Invalid address format",
+              "handling": "Return error",
+              "outcome": "Validate before registration"
+            },
+            {
+              "case": "Registry full",
+              "handling": "Return error with quota info",
+              "outcome": "Respect capacity"
+            },
+            {
+              "case": "TTL zero or negative",
+              "handling": "Reject or use default",
+              "outcome": "Require positive TTL"
+            },
+            {
+              "case": "Large metadata",
+              "handling": "Enforce size limit",
+              "outcome": "Prevent abuse"
+            }
+          ],
+          "preconditions": [
+            "Valid address",
+            "Address not already registered",
+            "Valid domain_id and handle",
+            "Write permission to registry"
+          ]
+        }
+      },
+      {
+        "name": "unregister_domain_address",
+        "doc": "Remove domain address from registry",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Address not found",
+              "handling": "Idempotent - return success",
+              "outcome": "Already unregistered"
+            },
+            {
+              "case": "Address has aliases",
+              "handling": "Remove aliases or reject",
+              "outcome": "Clean removal"
+            },
+            {
+              "case": "Address in use",
+              "handling": "Warn or prevent removal",
+              "outcome": "Protect active addresses"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Reserved address",
+              "handling": "Prevent removal",
+              "outcome": "Protect system addresses"
+            }
+          ],
+          "preconditions": [
+            "Address exists in registry",
+            "Write permission"
+          ]
+        }
+      },
+      {
+        "name": "create_domain_alias",
+        "doc": "Create alias for domain address",
+        "params": [
+          {
+            "name": "alias",
+            "type": "string"
+          },
+          {
+            "name": "canonical_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Alias already exists",
+              "handling": "Return error",
+              "outcome": "Prevent duplicate aliases"
+            },
+            {
+              "case": "Canonical address not found",
+              "handling": "Return error",
+              "outcome": "Cannot alias non-existent address"
+            },
+            {
+              "case": "Circular alias",
+              "handling": "Detect and prevent",
+              "outcome": "No alias loops"
+            },
+            {
+              "case": "Alias same as canonical",
+              "handling": "Reject or allow",
+              "outcome": "Redundant alias"
+            },
+            {
+              "case": "Reserved alias name",
+              "handling": "Reject",
+              "outcome": "Protect system aliases"
+            }
+          ],
+          "preconditions": [
+            "Canonical address exists",
+            "Alias not already in use",
+            "Valid alias name"
+          ]
+        }
+      },
+      {
+        "name": "resolve_domain_alias",
+        "doc": "Resolve alias to canonical domain address",
+        "params": [
+          {
+            "name": "alias",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Alias not found",
+              "handling": "Return error",
+              "outcome": "Unknown alias"
+            },
+            {
+              "case": "Single-level alias",
+              "handling": "Direct resolution",
+              "outcome": "Simple case"
+            },
+            {
+              "case": "Multi-level alias",
+              "handling": "Follow chain",
+              "outcome": "Resolve all levels"
+            },
+            {
+              "case": "Circular alias (corruption)",
+              "handling": "Detect and return error",
+              "outcome": "Prevent infinite loop"
+            },
+            {
+              "case": "Canonical address no longer exists",
+              "handling": "Return error or stale warning",
+              "outcome": "Broken alias"
+            }
+          ],
+          "preconditions": [
+            "Alias exists"
+          ]
+        }
+      },
+      {
+        "name": "list_domain_addresses",
+        "doc": "List domain addresses with filtering",
+        "params": [
+          {
+            "name": "filter",
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "type": "i64"
+          },
+          {
+            "name": "offset",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "No matches",
+              "handling": "Return empty array",
+              "outcome": "Valid empty result"
+            },
+            {
+              "case": "No filter",
+              "handling": "Return all addresses (paginated)",
+              "outcome": "Full list"
+            },
+            {
+              "case": "Multiple filters",
+              "handling": "AND logic between filters",
+              "outcome": "Narrow results"
+            },
+            {
+              "case": "Invalid filter",
+              "handling": "Return error",
+              "outcome": "Validate filters"
+            },
+            {
+              "case": "Offset beyond results",
+              "handling": "Return empty array, has_more=false",
+              "outcome": "Handle pagination edge"
+            }
+          ],
+          "preconditions": [
+            "Registry accessible"
+          ]
+        }
+      },
+      {
+        "name": "compute_address_distance",
+        "doc": "Compute hierarchical distance between addresses",
+        "params": [
+          {
+            "name": "address1",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "address2",
+            "type": "DomainAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Same address",
+              "handling": "Return distance=0",
+              "outcome": "Trivial case"
+            },
+            {
+              "case": "Same organization, different stack",
+              "handling": "Compute stack-level distance",
+              "outcome": "Moderate distance"
+            },
+            {
+              "case": "Different organizations",
+              "handling": "Maximum distance",
+              "outcome": "Far apart"
+            },
+            {
+              "case": "Invalid address",
+              "handling": "Return error",
+              "outcome": "Validate inputs"
+            },
+            {
+              "case": "No common ancestor",
+              "handling": "Return max distance",
+              "outcome": "Completely separate"
+            }
+          ],
+          "preconditions": [
+            "Both addresses valid"
+          ]
+        }
+      },
+      {
+        "name": "route_to_domain",
+        "doc": "Compute routing path to domain address",
+        "params": [
+          {
+            "name": "source",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "destination",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "optimize_for",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Source equals destination",
+              "handling": "Return empty path",
+              "outcome": "No routing needed"
+            },
+            {
+              "case": "Direct connection available",
+              "handling": "Return direct route",
+              "outcome": "Single hop"
+            },
+            {
+              "case": "No route exists",
+              "handling": "Return error",
+              "outcome": "Unreachable"
+            },
+            {
+              "case": "Multiple routes available",
+              "handling": "Select based on optimization goal",
+              "outcome": "Optimal route"
+            },
+            {
+              "case": "Security barrier crossed",
+              "handling": "Include in route cost",
+              "outcome": "Higher cost for isolation crossing"
+            }
+          ],
+          "preconditions": [
+            "Source and destination valid",
+            "Route exists (reachable)"
+          ]
+        }
+      },
+      {
+        "name": "translate_address",
+        "doc": "Translate address between formats",
+        "params": [
+          {
+            "name": "address",
+            "type": "string"
+          },
+          {
+            "name": "source_format",
+            "type": "string"
+          },
+          {
+            "name": "target_format",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Source equals target format",
+              "handling": "Return original address",
+              "outcome": "No-op"
+            },
+            {
+              "case": "Unsupported translation",
+              "handling": "Return error",
+              "outcome": "Not all pairs supported"
+            },
+            {
+              "case": "Lossy translation",
+              "handling": "Warn user",
+              "outcome": "Information may be lost"
+            },
+            {
+              "case": "Invalid source format",
+              "handling": "Return error",
+              "outcome": "Cannot parse"
+            },
+            {
+              "case": "Ambiguous translation",
+              "handling": "Request clarification or use default",
+              "outcome": "Deterministic translation"
+            }
+          ],
+          "preconditions": [
+            "Valid source format",
+            "Valid target format",
+            "Translation supported"
+          ]
+        }
+      },
+      {
+        "name": "compress_address",
+        "doc": "Compress domain address for bandwidth optimization",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "scheme",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Address already compressed",
+              "handling": "Return error or re-compress",
+              "outcome": "Idempotency check"
+            },
+            {
+              "case": "Negative compression",
+              "handling": "Return original address",
+              "outcome": "No benefit from compression"
+            },
+            {
+              "case": "Invalid scheme",
+              "handling": "Return error",
+              "outcome": "Require valid scheme"
+            },
+            {
+              "case": "Very short address",
+              "handling": "May not compress well",
+              "outcome": "Low or negative compression ratio"
+            },
+            {
+              "case": "Dictionary not initialized",
+              "handling": "Build dictionary or use default",
+              "outcome": "Ensure dictionary available"
+            }
+          ],
+          "preconditions": [
+            "Valid address",
+            "Compression scheme available"
+          ]
+        }
+      },
+      {
+        "name": "expand_address",
+        "doc": "Expand compressed address to full format",
+        "params": [
+          {
+            "name": "compressed",
+            "type": "CompressedAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Already expanded",
+              "handling": "Return error",
+              "outcome": "Cannot expand uncompressed"
+            },
+            {
+              "case": "Corrupted compressed data",
+              "handling": "Return error with checksum mismatch",
+              "outcome": "Detect corruption"
+            },
+            {
+              "case": "Unknown compression scheme",
+              "handling": "Return error",
+              "outcome": "Cannot decompress"
+            },
+            {
+              "case": "Dictionary mismatch",
+              "handling": "Return error or partial expansion",
+              "outcome": "Require correct dictionary"
+            },
+            {
+              "case": "Invalid compressed format",
+              "handling": "Return error",
+              "outcome": "Validation failure"
+            }
+          ],
+          "preconditions": [
+            "Valid compressed address",
+            "Compression scheme available"
+          ]
+        }
+      },
+      {
+        "name": "audit_address_usage",
+        "doc": "Audit domain address usage patterns",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "time_range",
+            "type": "string"
+          },
+          {
+            "name": "metrics",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "No address specified",
+              "handling": "Audit all addresses",
+              "outcome": "System-wide audit"
+            },
+            {
+              "case": "No data in time range",
+              "handling": "Return empty report",
+              "outcome": "Valid empty result"
+            },
+            {
+              "case": "Very large time range",
+              "handling": "Aggregate or sample data",
+              "outcome": "Prevent resource exhaustion"
+            },
+            {
+              "case": "Audit logs unavailable",
+              "handling": "Return error",
+              "outcome": "Cannot audit without logs"
+            },
+            {
+              "case": "High error rate detected",
+              "handling": "Flag in recommendations",
+              "outcome": "Actionable insights"
+            }
+          ],
+          "preconditions": [
+            "Audit logs available",
+            "Valid time range"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "stunir_version": "3.0",
+        "category": "networking",
+        "tags": [
+          "addressing",
+          "routing",
+          "resolution",
+          "registry",
+          "ld-uri"
+        ],
+        "dependencies": [
+          "domain_architecture"
+        ],
+        "priority": "critical",
+        "implementation_status": "required",
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      }
+    }
+  }
+}

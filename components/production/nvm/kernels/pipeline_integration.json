@@ -1,0 +1,697 @@
+{
+  "schema": "nvm.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "integration",
+  "description": "Pipeline integration kernels - HVS and offline integration workflows for NVM",
+  "kernels": [
+    {
+      "kernel_id": "pipe_integration_hvs_full_sync",
+      "name": "integration_hvs_full_sync",
+      "description": "Complete synchronization pipeline with HVS master index",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = total entries",
+      "inputs": [
+        {
+          "name": "sync_mode",
+          "type": "enum",
+          "values": [
+            "full",
+            "incremental",
+            "delta"
+          ],
+          "default": "incremental",
+          "description": "Synchronization mode"
+        },
+        {
+          "name": "conflict_resolution",
+          "type": "enum",
+          "values": [
+            "hvs_wins",
+            "nvm_wins",
+            "newest_wins",
+            "manual"
+          ],
+          "default": "newest_wins",
+          "description": "Conflict resolution strategy"
+        },
+        {
+          "name": "validate_after",
+          "type": "boolean",
+          "default": true,
+          "description": "Validate consistency after sync"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "entries_synced",
+          "type": "integer",
+          "description": "Number of entries synchronized"
+        },
+        {
+          "name": "conflicts_resolved",
+          "type": "integer",
+          "description": "Number of conflicts resolved"
+        },
+        {
+          "name": "sync_timestamp",
+          "type": "string",
+          "description": "New synchronization timestamp"
+        },
+        {
+          "name": "validation_status",
+          "type": "enum",
+          "values": [
+            "valid",
+            "warnings",
+            "errors"
+          ],
+          "optional": true,
+          "description": "Post-sync validation status"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Verify sync consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_index_hvs_sync",
+          "description": "Execute HVS synchronization"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_index_deduplicate_entries",
+          "description": "Clean up duplicates"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_storage_health_check",
+          "description": "Validate storage consistency",
+          "optional": true
+        }
+      ],
+      "dependencies": [
+        "algo_index_hvs_sync",
+        "algo_index_deduplicate_entries"
+      ],
+      "hvs_integration": {
+        "requires_hvs": true,
+        "hvs_kernel": "hvs_index_reconcile"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_offline_pack_create",
+      "name": "integration_offline_pack_create",
+      "description": "Create offline pack for disconnected operation",
+      "storage_tier": [
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = pack size",
+      "inputs": [
+        {
+          "name": "pack_scope",
+          "type": "object",
+          "description": "Scope of offline pack (blocks, indices, metadata)"
+        },
+        {
+          "name": "pack_config",
+          "type": "object",
+          "description": "Pack configuration (compression, encryption)"
+        },
+        {
+          "name": "include_embeddings",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to include embeddings for offline search"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pack_id",
+          "type": "string",
+          "description": "Unique pack identifier"
+        },
+        {
+          "name": "pack_size_bytes",
+          "type": "integer",
+          "description": "Total pack size"
+        },
+        {
+          "name": "blocks_included",
+          "type": "integer",
+          "description": "Number of blocks in pack"
+        },
+        {
+          "name": "pack_checksum",
+          "type": "string",
+          "description": "Pack integrity checksum"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_offline_pack_gate",
+          "description": "Verify pack creation permission"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_block_snapshot_create",
+          "description": "Create snapshot of blocks"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_algo_index_export",
+          "description": "Export index for offline search"
+        },
+        {
+          "stage": 4,
+          "kernel": "prim_block_compress",
+          "description": "Compress pack data"
+        },
+        {
+          "stage": 5,
+          "kernel": "prim_block_checksum_compute",
+          "description": "Compute pack checksum"
+        }
+      ],
+      "dependencies": [
+        "prim_offline_pack_gate",
+        "algo_block_snapshot_create",
+        "nvm_algo_index_export"
+      ],
+      "offline_integration": {
+        "pack_format": "offline_pack_format.v1"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_offline_pack_initialize",
+      "name": "integration_offline_pack_initialize",
+      "description": "Initialize offline pack for disconnected operation",
+      "storage_tier": [
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = pack size",
+      "inputs": [
+        {
+          "name": "pack_id",
+          "type": "string",
+          "description": "Pack to initialize"
+        },
+        {
+          "name": "initialization_context",
+          "type": "object",
+          "description": "Context for offline initialization"
+        },
+        {
+          "name": "verify_integrity",
+          "type": "boolean",
+          "default": true,
+          "description": "Verify pack integrity before initialization"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "initialization_status",
+          "type": "enum",
+          "values": [
+            "success",
+            "partial",
+            "failed"
+          ],
+          "description": "Initialization status"
+        },
+        {
+          "name": "blocks_available",
+          "type": "integer",
+          "description": "Number of blocks available offline"
+        },
+        {
+          "name": "search_capability",
+          "type": "boolean",
+          "description": "Whether offline search is available"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_offline_pack_gate",
+          "description": "Verify pack access permission"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_block_checksum_compute",
+          "description": "Verify pack integrity",
+          "optional": true
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_decompress",
+          "description": "Decompress pack data"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_block_snapshot_restore",
+          "description": "Restore blocks to local storage"
+        }
+      ],
+      "dependencies": [
+        "prim_offline_pack_gate",
+        "prim_block_decompress",
+        "algo_block_snapshot_restore"
+      ],
+      "offline_integration": {
+        "pack_format": "offline_pack_format.v1"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_offline_sync_reconcile",
+      "name": "integration_offline_sync_reconcile",
+      "description": "Reconcile offline changes with online system",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = number of changes",
+      "inputs": [
+        {
+          "name": "offline_changes",
+          "type": "array",
+          "element_type": "object",
+          "description": "Changes made while offline"
+        },
+        {
+          "name": "reconciliation_strategy",
+          "type": "enum",
+          "values": [
+            "online_wins",
+            "offline_wins",
+            "newest_wins",
+            "merge"
+          ],
+          "default": "newest_wins",
+          "description": "How to resolve conflicts"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "changes_applied",
+          "type": "integer",
+          "description": "Number of changes applied"
+        },
+        {
+          "name": "conflicts",
+          "type": "array",
+          "element_type": "object",
+          "description": "Unresolved conflicts"
+        },
+        {
+          "name": "reconciliation_report",
+          "type": "object",
+          "description": "Detailed reconciliation report"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Verify sync consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_policy_rule_check",
+          "description": "Check policy compliance for changes"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_algo_index_batch_update",
+          "description": "Apply reconciled changes"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_index_hvs_sync",
+          "description": "Sync with HVS"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_policy_rule_check",
+        "nvm_algo_index_batch_update",
+        "algo_index_hvs_sync"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_agua_bridge",
+      "name": "integration_agua_bridge",
+      "description": "Establish and maintain bridge to AGUA manifold",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "bridge_config",
+          "type": "object",
+          "description": "AGUA bridge configuration"
+        },
+        {
+          "name": "sync_embeddings",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to sync embeddings"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bridge_id",
+          "type": "string",
+          "description": "Bridge identifier"
+        },
+        {
+          "name": "manifold_factors",
+          "type": "array",
+          "element_type": "string",
+          "description": "Available AGUA manifold factors"
+        },
+        {
+          "name": "connection_status",
+          "type": "enum",
+          "values": [
+            "connected",
+            "degraded",
+            "disconnected"
+          ],
+          "description": "Bridge connection status"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_manifold_bridge_create",
+          "description": "Create manifold bridge"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_embedding_align",
+          "description": "Align embeddings",
+          "optional": true
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_sync_status",
+          "description": "Verify bridge status"
+        }
+      ],
+      "dependencies": [
+        "algo_manifold_bridge_create",
+        "algo_manifold_embedding_align"
+      ],
+      "manifold_integration": {
+        "agua_kernel": "agua_manifold_tunnel_create",
+        "agua_factors": [
+          "H4",
+          "S3",
+          "E5",
+          "Product"
+        ]
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_cross_system_query",
+      "name": "integration_cross_system_query",
+      "description": "Execute query across NVM, HVS, and AGUA systems",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "object",
+          "description": "Cross-system query specification"
+        },
+        {
+          "name": "target_systems",
+          "type": "array",
+          "element_type": "string",
+          "default": [
+            "nvm",
+            "hvs",
+            "agua"
+          ],
+          "description": "Systems to query"
+        },
+        {
+          "name": "merge_strategy",
+          "type": "enum",
+          "values": [
+            "union",
+            "intersection",
+            "ranked_merge"
+          ],
+          "default": "ranked_merge",
+          "description": "How to merge results"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "element_type": "object",
+          "description": "Merged query results"
+        },
+        {
+          "name": "results_by_system",
+          "type": "object",
+          "description": "Results grouped by source system"
+        },
+        {
+          "name": "query_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Total query time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Check cross-system access"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_index_semantic_search",
+          "description": "Search NVM index"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_embedding_align",
+          "description": "Align query for AGUA"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_manifold_coordinate_transform",
+          "description": "Transform results to common space"
+        }
+      ],
+      "dependencies": [
+        "algo_index_semantic_search",
+        "algo_manifold_embedding_align"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_telemetry_collect",
+      "name": "integration_telemetry_collect",
+      "description": "Collect and report telemetry across integration points",
+      "storage_tier": [
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "telemetry_scope",
+          "type": "enum",
+          "values": [
+            "performance",
+            "usage",
+            "errors",
+            "all"
+          ],
+          "default": "all",
+          "description": "Scope of telemetry collection"
+        },
+        {
+          "name": "time_range",
+          "type": "object",
+          "description": "Time range for collection"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "telemetry_report",
+          "type": "object",
+          "description": "Collected telemetry data"
+        },
+        {
+          "name": "anomalies",
+          "type": "array",
+          "element_type": "object",
+          "description": "Detected anomalies"
+        },
+        {
+          "name": "recommendations",
+          "type": "array",
+          "element_type": "string",
+          "description": "Optimization recommendations"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_telemetry_consent_check",
+          "description": "Verify telemetry consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_storage_stats_get",
+          "description": "Collect storage metrics"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_index_stats_get",
+          "description": "Collect index metrics"
+        }
+      ],
+      "dependencies": [
+        "prim_telemetry_consent_check",
+        "prim_storage_stats_get",
+        "nvm_prim_index_stats_get"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_integration_health_dashboard",
+      "name": "integration_health_dashboard",
+      "description": "Generate comprehensive health dashboard for all integrations",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(m) where m = number of integration points",
+      "inputs": [
+        {
+          "name": "dashboard_scope",
+          "type": "enum",
+          "values": [
+            "summary",
+            "detailed",
+            "diagnostic"
+          ],
+          "default": "summary",
+          "description": "Level of detail"
+        },
+        {
+          "name": "include_history",
+          "type": "boolean",
+          "default": false,
+          "description": "Include historical data"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "dashboard_data",
+          "type": "object",
+          "description": "Dashboard data structure"
+        },
+        {
+          "name": "alerts",
+          "type": "array",
+          "element_type": "object",
+          "description": "Active alerts"
+        },
+        {
+          "name": "overall_health_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Overall system health score (0-1)"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_storage_health_check",
+          "description": "Check storage health"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_sync_status",
+          "description": "Check manifold sync status"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_index_stats_get",
+          "description": "Get index statistics"
+        }
+      ],
+      "dependencies": [
+        "algo_storage_health_check",
+        "algo_manifold_sync_status"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 8
+}

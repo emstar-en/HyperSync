@@ -1,0 +1,318 @@
+{
+  "schema": "nvm.kernel.registry.v1",
+  "version": "1.0.0",
+  "component": "nvm",
+  "component_name": "Non-Volatile Memory",
+  "description": "NVM Microkernel Registry - Persistent semantic storage with HVS indexing",
+  "created": "2026-02-25",
+  
+  "dev_language": {
+    "description": "Intermediate development language tag for evaluation - production will be assembly",
+    "allowed_tags": ["futhark", "lean4", "common-lisp", "petalisp", "clojure", "prolog"],
+    "usage": "Non-binding hint for dev evaluation; specs remain language-agnostic"
+  },
+  
+  "kernel_layers": {
+    "primitive": {
+      "description": "Atomic storage operations - block read/write, index updates",
+      "target_complexity": "O(1)",
+      "fusion_eligible": true
+    },
+    "algorithmic": {
+      "description": "Composite storage operations - block retrieval, index queries",
+      "target_complexity": "O(log n) to O(n)",
+      "fusion_eligible": true
+    },
+    "pipeline": {
+      "description": "Batched storage operations - bulk operations, migrations, synchronization",
+      "target_complexity": "O(n) to O(n log n)",
+      "fusion_eligible": false
+    }
+  },
+  
+  "storage_tiers": {
+    "nvme": {
+      "name": "NVMe SSD",
+      "latency_range": "10-50 microseconds",
+      "description": "Fast persistent storage for hot semantic blocks"
+    },
+    "ssd": {
+      "name": "SSD",
+      "latency_range": "50-500 microseconds",
+      "description": "Standard persistent storage for warm semantic blocks"
+    },
+    "disk": {
+      "name": "HDD/Disk",
+      "latency_range": "10-100 milliseconds",
+      "description": "Cold storage for archival semantic blocks"
+    }
+  },
+  
+  "block_classes": {
+    "documentation": {
+      "description": "Read-only HyperSync documentation blocks",
+      "read_only": true,
+      "shared": true,
+      "tier": "ssd"
+    },
+    "program_state": {
+      "description": "Persistent program state blocks",
+      "read_only": false,
+      "shared": false,
+      "tier": "nvme"
+    },
+    "knowledge_graph": {
+      "description": "Structured knowledge graph blocks",
+      "read_only": false,
+      "shared": true,
+      "tier": "ssd"
+    },
+    "cache": {
+      "description": "Persistent cache storage blocks",
+      "read_only": false,
+      "shared": false,
+      "tier": "nvme"
+    },
+    "offline_pack": {
+      "description": "Prebuilt offline initialization packs",
+      "read_only": true,
+      "shared": true,
+      "tier": "disk"
+    }
+  },
+  
+  "determinism_tiers": {
+    "D0": {
+      "name": "Full Determinism",
+      "description": "Exact reproducible results - block read/write operations",
+      "examples": ["block_read", "block_write", "index_lookup"]
+    },
+    "D1": {
+      "name": "Storage Determinism",
+      "description": "Deterministic within storage constraints - queries with eventual consistency",
+      "examples": ["semantic_query", "block_migration", "index_rebuild"]
+    },
+    "D2": {
+      "name": "Statistical Determinism",
+      "description": "Deterministic in distribution - approximate queries, sampling",
+      "examples": ["approximate_search", "block_sampling"]
+    }
+  },
+  
+  "kernel_usage": {
+    "version": "1.0.0",
+    "last_updated": "2026-02-27",
+    "usage_docs": [
+      "docs/04_COMPONENTS/NVM_KERNEL_USAGE.md"
+    ],
+    "naming_conventions": {
+      "kernel_id_prefixes": ["prim_", "algo_", "pipe_"],
+      "name_uniqueness": "Kernel names must be component-prefixed and unique across all components.",
+      "component_prefix": "nvm_"
+    },
+    "layering_rules": {
+      "primitive": "Atomic block/index/policy operations only; no batch or migration behavior.",
+      "algorithmic": "Compose primitives within storage/indexing bounds.",
+      "pipeline": "Batch/migration workflows must list pipeline_steps and dependencies."
+    },
+    "determinism_rules": {
+      "D0": "Required for policy and core storage integrity operations.",
+      "D1": "Allowed for storage/indexing with eventual consistency constraints.",
+      "D2": "Approximate query operations only when explicitly documented."
+    },
+    "dependency_rules": {
+      "declare_direct_dependencies": true,
+      "pipeline_steps_must_be_dependencies": true,
+      "cross_component_dependencies": ["hvs", "sdl", "vnes"],
+      "interop_note": "HVS indexing kernels are authoritative for vector search semantics."
+    },
+    "runtime_guidance": {
+      "input_validation": "Validate block_class and storage_tier before execution.",
+      "error_handling": "On storage tier mismatch, return explicit error; do not fallback silently.",
+      "receipts": "Emit receipts for D0 policy and integrity operations when required."
+    }
+  },
+  
+  "domains": {
+    "storage": {
+      "description": "Core storage operations - block CRUD, persistence, tiering",
+      "layers": ["primitive", "algorithmic", "pipeline"],
+      "kernel_prefix": ["prim_", "algo_", "pipe_"]
+    },
+    "indexing": {
+      "description": "HVS index integration - semantic search, vector indexing",
+      "layers": ["primitive", "algorithmic", "pipeline"],
+      "kernel_prefix": ["prim_", "algo_", "pipe_"]
+    },
+    "manifold": {
+      "description": "Manifold hosting and cross-manifold bridge operations",
+      "layers": ["algorithmic", "pipeline"],
+      "kernel_prefix": ["algo_", "pipe_"]
+    },
+    "integration": {
+      "description": "External system integration - databases, streaming, orchestration",
+      "layers": ["pipeline"],
+      "kernel_prefix": ["pipe_"]
+    },
+    "policy": {
+      "description": "Policy enforcement, consent gates, and governance constraints",
+      "layers": ["primitive", "pipeline"],
+      "kernel_prefix": ["prim_", "pipe_"]
+    }
+  },
+  
+  "kernel_index": {
+    "primitive_storage": {
+      "file": "primitive_storage.json",
+      "layer": "primitive",
+      "domain": "storage",
+      "count": 12,
+      "description": "Atomic storage primitives - block read/write, tier management"
+    },
+    "primitive_indexing": {
+      "file": "primitive_indexing.json",
+      "layer": "primitive",
+      "domain": "indexing",
+      "count": 8,
+      "description": "Atomic indexing primitives - index updates, vector operations"
+    },
+    "primitive_policy": {
+      "file": "primitive_policy.json",
+      "layer": "primitive",
+      "domain": "policy",
+      "count": 6,
+      "description": "Policy enforcement primitives - consent checks, access gates"
+    },
+    "algorithmic_storage": {
+      "file": "algorithmic_storage.json",
+      "layer": "algorithmic",
+      "domain": "storage",
+      "count": 10,
+      "description": "Composite storage operations - block retrieval, migration"
+    },
+    "algorithmic_indexing": {
+      "file": "algorithmic_indexing.json",
+      "layer": "algorithmic",
+      "domain": "indexing",
+      "count": 8,
+      "description": "Composite indexing operations - semantic queries, HVS integration"
+    },
+    "algorithmic_manifold": {
+      "file": "algorithmic_manifold.json",
+      "layer": "algorithmic",
+      "domain": "manifold",
+      "count": 6,
+      "description": "Manifold hosting operations - cross-manifold bridge"
+    },
+    "pipeline_storage": {
+      "file": "pipeline_storage.json",
+      "layer": "pipeline",
+      "domain": "storage",
+      "count": 8,
+      "description": "Batched storage operations - bulk operations, migrations"
+    },
+    "pipeline_indexing": {
+      "file": "pipeline_indexing.json",
+      "layer": "pipeline",
+      "domain": "indexing",
+      "count": 6,
+      "description": "Batched indexing operations - index rebuilds, synchronization"
+    },
+    "pipeline_manifold": {
+      "file": "pipeline_manifold.json",
+      "layer": "pipeline",
+      "domain": "manifold",
+      "count": 6,
+      "description": "Batched manifold operations - multi-manifold coordination"
+    },
+    "pipeline_integration": {
+      "file": "pipeline_integration.json",
+      "layer": "pipeline",
+      "domain": "integration",
+      "count": 8,
+      "description": "External integration pipelines - database, streaming, orchestration"
+    },
+    "pipeline_policy": {
+      "file": "pipeline_policy.json",
+      "layer": "pipeline",
+      "domain": "policy",
+      "count": 6,
+      "description": "Policy enforcement pipelines - governance, consent workflows"
+    }
+  },
+  
+  "total_kernels": 84,
+  
+  "statistics": {
+    "by_layer": {
+      "primitive": 26,
+      "algorithmic": 24,
+      "pipeline": 34
+    },
+    "by_domain": {
+      "storage": 30,
+      "indexing": 22,
+      "manifold": 12,
+      "integration": 8,
+      "policy": 12
+    }
+  },
+  
+  "hvs_integration": {
+    "reference": "components/production/hvs/kernels/REGISTRY.json",
+    "index_dependency": "NVM uses HVS for semantic indexing",
+    "shared_operations": [
+      "semantic_search",
+      "vector_indexing",
+      "geometric_queries"
+    ],
+    "latency_target": "50-200ms for semantic queries via HVS index"
+  },
+  
+  "offline_integration": {
+    "pack_format": "specs_stunir/offline_pack_format.json",
+    "prebuilt_index": "Prebuilt HVS index for offline initialization",
+    "policy_gating": "Policy gates for offline pack access",
+    "initialization": "Offline-first NVM bootstrapping"
+  },
+  
+  "dependency_graph": {
+    "storage": {
+      "depends_on": [],
+      "provides": ["block_storage", "persistence", "tiering"]
+    },
+    "indexing": {
+      "depends_on": ["storage", "hvs"],
+      "provides": ["semantic_search", "vector_indexing"]
+    },
+    "manifold": {
+      "depends_on": ["storage", "indexing"],
+      "provides": ["cross_manifold_bridge", "manifold_hosting"]
+    },
+    "integration": {
+      "depends_on": ["storage", "indexing"],
+      "provides": ["external_sync", "database_mapping"]
+    },
+    "policy": {
+      "depends_on": ["storage"],
+      "provides": ["consent_gates", "governance", "access_control"]
+    }
+  },
+  
+  "stunir_integration": {
+    "handoff_file": "STUNIR_HANDOFF.json",
+    "spec_sources": [
+      "specs_stunir/database_manifold_mapping.json",
+      "specs_stunir/streaming_data_system.json",
+      "specs_stunir/bootstrap_integration_spec.json",
+      "specs_stunir/geometric_query_dsl.json"
+    ],
+    "codegen_phases": [
+      "spec_validation",
+      "kernel_extraction",
+      "type_mapping",
+      "constraint_injection",
+      "target_generation"
+    ]
+  }
+}

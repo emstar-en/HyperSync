@@ -16,7 +16,8 @@ Enable community-driven development of transparent, ethical, and locally-executa
 - **SDL** (Stochastic Decision Logic) - Probabilistic reasoning under uncertainty
 
 ### Memory & State
-- **HVS-NVM** (Hierarchical Vector Store with Non-Volatile Memory) - Persistent memory architecture
+- **HVS** (Hyper Vector System) - Vector operations and communication
+- **NVM** (Non-Volatile Memory) - Persistent memory architecture
 - **VNES** (Vector-based Natural Evolution System) - Adaptive state evolution
 
 ### Orchestration & Ethics
@@ -52,7 +53,7 @@ cd HyperSync
 
 ```
 HyperSync/
-├── components/         # 9 production components + experimental framework
+├── components/         # 10 production components + experimental framework
 │   ├── production/    # Stable, battle-tested components
 │   └── experimental/  # Component development template
 ├── specifications/    # STUNIR specs and tier definitions

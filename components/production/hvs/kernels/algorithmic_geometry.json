@@ -1,0 +1,1673 @@
+{
+  "schema": "hvs.kernel.algorithmic.v1",
+  "layer": "algorithmic",
+  "domain": "geometry",
+  "description": "Algorithmic geometry kernels - composite operations built from primitives",
+  "kernels": [
+    {
+      "kernel_id": "algo_euclidean_distance",
+      "name": "euclidean_distance",
+      "description": "Euclidean L2 distance between two vectors",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First vector"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "||x - y||\u2082"
+        }
+      ],
+      "dependencies": [
+        "prim_subtract_vectors",
+        "prim_norm"
+      ],
+      "numerical_constraints": {
+        "dimension_match": "x.shape == y.shape"
+      },
+      "formula": "sqrt(\u03a3\u1d62(x\u1d62 - y\u1d62)\u00b2)",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hyperbolic_distance_poincare",
+      "name": "hyperbolic_distance_poincare",
+      "description": "Geodesic distance in Poincar\u00e9 ball model",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First point in Poincar\u00e9 ball"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second point in Poincar\u00e9 ball"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance d_P(x, y)"
+        }
+      ],
+      "dependencies": [
+        "prim_dot",
+        "prim_norm",
+        "prim_arcosh"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||x|| < 1, ||y|| < 1"
+      },
+      "formula": "arcosh(1 + 2||x-y||\u00b2 / ((1-||x||\u00b2)(1-||y||\u00b2)))",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hyperbolic_distance_hyperboloid",
+      "name": "hyperbolic_distance_hyperboloid",
+      "description": "Geodesic distance in hyperboloid model",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "First point on H^n"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Second point on H^n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance d_H(x, y)"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_arcosh"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "\u27e8x,x\u27e9_L = \u27e8y,y\u27e9_L = -1"
+      },
+      "formula": "arcosh(-\u27e8x,y\u27e9_L)",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_spherical_distance",
+      "name": "spherical_distance",
+      "description": "Great circle distance on unit sphere",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First point on S^n (unit vector)"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second point on S^n (unit vector)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Great circle distance"
+        }
+      ],
+      "dependencies": [
+        "prim_dot",
+        "prim_norm"
+      ],
+      "numerical_constraints": {
+        "unit_vectors": "||x|| = ||y|| = 1"
+      },
+      "formula": "arccos(\u27e8x,y\u27e9)",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_exp_map_poincare",
+      "name": "exponential_map_poincare",
+      "description": "Exponential map: tangent space \u2192 Poincar\u00e9 ball manifold",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Base point in Poincar\u00e9 ball"
+        },
+        {
+          "name": "v",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Tangent vector at x"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Point on manifold: exp_x(v)"
+        }
+      ],
+      "dependencies": [
+        "prim_norm",
+        "prim_tanh",
+        "prim_mobius_add",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||x|| < 1"
+      },
+      "formula": "x \u2295 tanh(||v||/2) \u00b7 v/||v||",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_log_map_poincare",
+      "name": "logarithmic_map_poincare",
+      "description": "Logarithmic map: Poincar\u00e9 ball manifold \u2192 tangent space",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Base point in Poincar\u00e9 ball"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Target point in Poincar\u00e9 ball"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Tangent vector: log_x(y)"
+        }
+      ],
+      "dependencies": [
+        "prim_norm",
+        "prim_arctanh",
+        "prim_mobius_add",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||x|| < 1, ||y|| < 1"
+      },
+      "formula": "2 \u00b7 arctanh(||x\u2296y||) \u00b7 (x\u2296y)/||x\u2296y||",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_exp_map_hyperboloid",
+      "name": "exponential_map_hyperboloid",
+      "description": "Exponential map: tangent space \u2192 hyperboloid manifold",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Base point on H^n"
+        },
+        {
+          "name": "v",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Tangent vector at x"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on H^n: exp_x(v)"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "numerical_constraints": {
+        "tangent_constraint": "\u27e8x,v\u27e9_L = 0"
+      },
+      "formula": "cosh(||v||_L)\u00b7x + sinh(||v||_L)\u00b7v/||v||_L",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_log_map_hyperboloid",
+      "name": "logarithmic_map_hyperboloid",
+      "description": "Logarithmic map: hyperboloid manifold \u2192 tangent space",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Base point on H^n"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Target point on H^n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Tangent vector: log_x(y)"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_arcosh",
+        "prim_sinh",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "\u27e8x,x\u27e9_L = \u27e8y,y\u27e9_L = -1"
+      },
+      "formula": "d_H(x,y) \u00b7 (y + \u27e8x,y\u27e9_L\u00b7x) / sinh(d_H(x,y))",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_euclidean_centroid",
+      "name": "euclidean_centroid",
+      "description": "Arithmetic mean of points in Euclidean space",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Array of n points"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "centroid",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Mean point"
+        }
+      ],
+      "dependencies": [
+        "prim_add_vectors",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "nonempty": "n > 0"
+      },
+      "formula": "(1/n) \u03a3\u1d62 points[i]",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hyperbolic_barycenter",
+      "name": "hyperbolic_barycenter",
+      "description": "Fr\u00e9chet mean (Karcher mean) on hyperboloid - iterative computation",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n\u00b7k) where k = iterations",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Array of n points on H^n"
+        },
+        {
+          "name": "max_iterations",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Maximum iterations"
+        },
+        {
+          "name": "tolerance",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 1e-06,
+          "description": "Convergence tolerance"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "barycenter",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Fr\u00e9chet mean on H^n"
+        }
+      ],
+      "dependencies": [
+        "algo_log_map_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "prim_project_hyperboloid",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "All points satisfy \u27e8p,p\u27e9_L = -1"
+      },
+      "algorithm": "Iterative tangent space averaging with projection",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_spherical_barycenter",
+      "name": "spherical_barycenter",
+      "description": "Fr\u00e9chet mean on unit sphere - normalized Euclidean mean",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Array of n points on S^n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "barycenter",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Fr\u00e9chet mean on S^n"
+        }
+      ],
+      "dependencies": [
+        "prim_add_vectors",
+        "prim_project_sphere"
+      ],
+      "numerical_constraints": {
+        "unit_vectors": "All points have ||p|| = 1",
+        "non_antipodal": "Points not concentrated at antipodes"
+      },
+      "formula": "normalize(\u03a3\u1d62 points[i])",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_lorentzian_cost_distance",
+      "name": "lorentzian_cost_distance",
+      "description": "Lorentzian interval for cost vectors (\u03c4, \u03bc, \u03b5, $)",
+      "geometry_regime": [
+        "lorentzian"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "c1",
+          "type": "tensor",
+          "shape": [
+            4
+          ],
+          "description": "First cost vector (\u03c4, \u03bc, \u03b5, $)"
+        },
+        {
+          "name": "c2",
+          "type": "tensor",
+          "shape": [
+            4
+          ],
+          "description": "Second cost vector (\u03c4, \u03bc, \u03b5, $)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "interval",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Lorentzian interval"
+        },
+        {
+          "name": "causal_type",
+          "type": "enum",
+          "values": [
+            "timelike",
+            "spacelike",
+            "lightlike"
+          ],
+          "description": "Causal classification"
+        }
+      ],
+      "dependencies": [
+        "prim_subtract_vectors",
+        "prim_dot"
+      ],
+      "numerical_constraints": {},
+      "formula": "interval = -\u0394\u03c4\u00b2 + \u0394\u03bc\u00b2 + \u0394\u03b5\u00b2 + \u0394$\u00b2",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_parallel_transport_poincare",
+      "name": "parallel_transport_poincare",
+      "description": "Parallel transport of tangent vector along geodesic in Poincar\u00e9 ball",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Source point"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Target point"
+        },
+        {
+          "name": "v",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Tangent vector at x"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transported",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Transported vector at y"
+        }
+      ],
+      "dependencies": [
+        "algo_log_map_poincare",
+        "algo_exp_map_poincare",
+        "prim_norm"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||x|| < 1, ||y|| < 1"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_parallel_transport_hyperboloid",
+      "name": "parallel_transport_hyperboloid",
+      "description": "Parallel transport of tangent vector along geodesic on hyperboloid",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Source point on H^n"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Target point on H^n"
+        },
+        {
+          "name": "v",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Tangent vector at x"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transported",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Transported vector at y"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "prim_lorentz_inner",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "numerical_constraints": {
+        "tangent_constraint": "\u27e8x,v\u27e9_L = 0"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_holonomy_compute",
+      "name": "holonomy_compute",
+      "description": "Compute holonomy around a closed geodesic path - measures geometric twist",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = path length",
+      "inputs": [
+        {
+          "name": "path",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Closed geodesic path (first and last points equal)"
+        },
+        {
+          "name": "initial_vector",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Initial tangent vector to transport"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "holonomy_matrix",
+          "type": "tensor",
+          "shape": [
+            "d+1",
+            "d+1"
+          ],
+          "description": "Holonomy transformation matrix"
+        },
+        {
+          "name": "holonomy_angle",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Net rotation angle from holonomy"
+        }
+      ],
+      "dependencies": [
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "closed_path": "path[0] == path[-1]"
+      },
+      "security_relevance": "Detects geometric manipulation via holonomy inconsistencies",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_holonomy_inconsistency_score",
+      "name": "holonomy_inconsistency_score",
+      "description": "Measure geometric integrity via holonomy deviation from expected identity",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "holonomy_matrices",
+          "type": "tensor",
+          "shape": [
+            "m",
+            "d+1",
+            "d+1"
+          ],
+          "description": "Array of computed holonomy matrices"
+        },
+        {
+          "name": "baseline_holonomy",
+          "type": "tensor",
+          "shape": [
+            "d+1",
+            "d+1"
+          ],
+          "description": "Expected baseline holonomy (typically identity)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inconsistency_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Deviation from baseline (0 = perfect consistency)"
+        },
+        {
+          "name": "anomaly_mask",
+          "type": "tensor",
+          "shape": [
+            "m"
+          ],
+          "dtype": "bool",
+          "description": "True for paths with anomalous holonomy"
+        }
+      ],
+      "dependencies": [
+        "algo_holonomy_compute",
+        "prim_norm"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Core intrusion detection via geometric inconsistency",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_geodesic_drift_measure",
+      "name": "geodesic_drift_measure",
+      "description": "Measure geodesic drift from baseline anchor for security gate evaluation",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "current_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Current anchor position on hyperboloid"
+        },
+        {
+          "name": "baseline_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Baseline/reference anchor position"
+        },
+        {
+          "name": "policy_radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Maximum allowed drift distance"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "drift_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance from baseline"
+        },
+        {
+          "name": "within_policy",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if drift <= policy_radius"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "Both anchors satisfy Lorentz constraint"
+      },
+      "security_relevance": "Drift gate evaluation for geometric access control",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_curvature_sectional_compute",
+      "name": "curvature_sectional_compute",
+      "description": "Compute sectional curvature at a point for access control",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on manifold"
+        },
+        {
+          "name": "tangent_plane",
+          "type": "tensor",
+          "shape": [
+            "2",
+            "d+1"
+          ],
+          "description": "Two orthonormal tangent vectors defining the plane"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sectional_curvature",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "K = -1 for hyperboloid, +1 for sphere, 0 for Euclidean"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "numerical_constraints": {
+        "tangent_orthonormal": "Tangent vectors are orthonormal"
+      },
+      "security_relevance": "Curvature-based access control validation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_density_gradient_compute",
+      "name": "density_gradient_compute",
+      "description": "Compute semantic density gradient for black hole attack detection",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "anchors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Array of anchor points"
+        },
+        {
+          "name": "window_size",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 1000,
+          "description": "Window size for density estimation"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "density_gradients",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "description": "Density gradient at each anchor"
+        },
+        {
+          "name": "max_gradient",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Maximum density gradient (black hole indicator)"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_hyperbolic_barycenter"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Black hole attack detection via density analysis",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_kappa_channel_transport",
+      "name": "kappa_channel_transport",
+      "description": "Transport semantic content through kappa channel with curvature-native operations",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "semantic_content",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Semantic content on hyperboloid"
+        },
+        {
+          "name": "kappa_level",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Curvature level (κ < -1 dense, -1 < κ < 0 rarified)"
+        },
+        {
+          "name": "operation",
+          "type": "string",
+          "description": "Operation type: transport, consensus, privacy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Operation result on hyperboloid"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "kappa_valid": "kappa != 0 for transport operations"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_kappa_transition",
+      "name": "kappa_transition",
+      "description": "Perform ontological transition between kappa curvature strata",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "from_kappa",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Source curvature level"
+        },
+        {
+          "name": "to_kappa",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Target curvature level"
+        },
+        {
+          "name": "semantic_content",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Content to transition"
+        },
+        {
+          "name": "respect_level",
+          "type": "string",
+          "default": "full",
+          "description": "Geometric respect level: full, partial, minimal"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transported",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Transported content at new curvature"
+        },
+        {
+          "name": "ontological_integrity",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if semantic being preserved"
+        }
+      ],
+      "dependencies": [
+        "algo_kappa_channel_transport",
+        "prim_lorentz_inner"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_lie_bracket",
+      "name": "lie_bracket",
+      "description": "Compute Lie bracket [X, Y] = XY - YX for Lie algebra elements",
+      "geometry_regime": [
+        "hyperboloid",
+        "lorentzian"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n³)",
+      "inputs": [
+        {
+          "name": "X",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "First Lie algebra element"
+        },
+        {
+          "name": "Y",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "Second Lie algebra element"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bracket",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "Lie bracket [X, Y]"
+        }
+      ],
+      "dependencies": [
+        "prim_dot",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "numerical_constraints": {
+        "square_matrices": "X.shape == Y.shape"
+      },
+      "formula": "[X, Y] = X @ Y - Y @ X",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_lie_exponential",
+      "name": "lie_exponential_map",
+      "description": "Exponential map from Lie algebra to Lie group SO(1,n)",
+      "geometry_regime": [
+        "hyperboloid",
+        "lorentzian"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n³)",
+      "inputs": [
+        {
+          "name": "X",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "Lie algebra element"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "g",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "Lie group element"
+        }
+      ],
+      "dependencies": [
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "antisymmetric": "X^T = -X for so(1,n)"
+      },
+      "method": "Matrix exponential via Padé approximation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_gauge_connection",
+      "name": "gauge_connection_compute",
+      "description": "Compute gauge connection 1-form at given point on manifold",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n³)",
+      "inputs": [
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Point on hyperboloid"
+        },
+        {
+          "name": "tangent_frame",
+          "type": "tensor",
+          "shape": ["d", "d+1"],
+          "description": "Local Lorentz frame"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "connection",
+          "type": "tensor",
+          "shape": ["d", "d", "d+1"],
+          "description": "Connection 1-form A^a_bμ"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "⟨point, point⟩_L = -1"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_symplectic_form",
+      "name": "symplectic_form_initialize",
+      "description": "Initialize canonical symplectic form ω = dp_i ∧ dq^i",
+      "geometry_regime": [
+        "euclidean",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n²)",
+      "inputs": [
+        {
+          "name": "dimension",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Phase space dimension (2n)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "omega",
+          "type": "tensor",
+          "shape": ["2n", "2n"],
+          "description": "Symplectic form matrix"
+        }
+      ],
+      "dependencies": [
+        "prim_dot"
+      ],
+      "numerical_constraints": {},
+      "formula": "Ω = [[0, I_n], [-I_n, 0]]",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_poisson_bracket",
+      "name": "poisson_bracket_compute",
+      "description": "Compute Poisson bracket {f, g} for semantic observables",
+      "geometry_regime": [
+        "euclidean",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "f_grad_q",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Gradient of f w.r.t. position q"
+        },
+        {
+          "name": "f_grad_p",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Gradient of f w.r.t. momentum p"
+        },
+        {
+          "name": "g_grad_q",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Gradient of g w.r.t. position q"
+        },
+        {
+          "name": "g_grad_p",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Gradient of g w.r.t. momentum p"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bracket",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Poisson bracket {f, g}"
+        }
+      ],
+      "dependencies": [
+        "prim_dot"
+      ],
+      "numerical_constraints": {},
+      "formula": "{f, g} = Σ_i (f_grad_q[i] * g_grad_p[i] - f_grad_p[i] * g_grad_q[i])",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_hamiltonian_flow",
+      "name": "hamiltonian_flow_step",
+      "description": "Single step of Hamiltonian flow preserving symplectic structure",
+      "geometry_regime": [
+        "euclidean",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "q",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Position coordinates"
+        },
+        {
+          "name": "p",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Momentum coordinates"
+        },
+        {
+          "name": "H_grad",
+          "type": "tensor",
+          "shape": ["2n"],
+          "description": "Hamiltonian gradient [∂H/∂q, ∂H/∂p]"
+        },
+        {
+          "name": "dt",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Time step"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "q_new",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Updated position"
+        },
+        {
+          "name": "p_new",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Updated momentum"
+        }
+      ],
+      "dependencies": [
+        "algo_symplectic_form",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "numerical_constraints": {},
+      "method": "Symplectic Euler integration",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_christoffel_symbols",
+      "name": "christoffel_symbols_compute",
+      "description": "Compute Christoffel symbols Γ^k_ij for geodesic navigation",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n³)",
+      "inputs": [
+        {
+          "name": "metric_tensor",
+          "type": "tensor",
+          "shape": ["d+1", "d+1"],
+          "description": "Metric tensor at point"
+        },
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Point on hyperboloid"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "christoffel",
+          "type": "tensor",
+          "shape": ["d+1", "d+1", "d+1"],
+          "description": "Christoffel symbols Γ^k_ij"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "numerical_constraints": {
+        "metric_invertible": "det(metric_tensor) != 0"
+      },
+      "formula": "Γ^k_ij = (1/2) g^kl (∂_i g_jl + ∂_j g_il - ∂_l g_ij)",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_riemann_tensor",
+      "name": "riemann_tensor_compute",
+      "description": "Compute Riemann curvature tensor R^l_ijk revealing semantic stress patterns",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n⁴)",
+      "inputs": [
+        {
+          "name": "christoffel",
+          "type": "tensor",
+          "shape": ["d+1", "d+1", "d+1"],
+          "description": "Christoffel symbols"
+        },
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Point on hyperboloid"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "riemann",
+          "type": "tensor",
+          "shape": ["d+1", "d+1", "d+1", "d+1"],
+          "description": "Riemann tensor R^l_ijk"
+        }
+      ],
+      "dependencies": [
+        "algo_christoffel_symbols"
+      ],
+      "numerical_constraints": {},
+      "formula": "R^l_ijk = ∂_j Γ^l_ik - ∂_k Γ^l_ij + Γ^m_ik Γ^l_mj - Γ^m_ij Γ^l_mk",
+      "security_relevance": "High curvature indicates high semantic tension = security risk",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_tensor_parallel_transport",
+      "name": "tensor_parallel_transport",
+      "description": "Parallel transport tensor along geodesic path preserving geometric relationships",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n² · m)",
+      "inputs": [
+        {
+          "name": "tensor_components",
+          "type": "tensor",
+          "shape": ["..."],
+          "description": "Tensor components to transport"
+        },
+        {
+          "name": "base_point",
+          "type": "tensor",
+          "shape": ["d+1"],
+          "description": "Anchor point on hyperboloid"
+        },
+        {
+          "name": "path",
+          "type": "tensor",
+          "shape": ["m", "d+1"],
+          "description": "Geodesic path"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transported",
+          "type": "tensor",
+          "shape": ["..."],
+          "description": "Transported tensor components"
+        }
+      ],
+      "dependencies": [
+        "algo_christoffel_symbols",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "tensor_anchored": "Tensor must be anchored to base_point"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 30,
+  "dependency_graph": {
+    "algo_euclidean_distance": [
+      "prim_subtract_vectors",
+      "prim_norm"
+    ],
+    "algo_hyperbolic_distance_poincare": [
+      "prim_dot",
+      "prim_norm",
+      "prim_arcosh"
+    ],
+    "algo_hyperbolic_distance_hyperboloid": [
+      "prim_lorentz_inner",
+      "prim_arcosh"
+    ],
+    "algo_spherical_distance": [
+      "prim_dot",
+      "prim_norm"
+    ],
+    "algo_exp_map_poincare": [
+      "prim_norm",
+      "prim_tanh",
+      "prim_mobius_add",
+      "prim_scale_vector"
+    ],
+    "algo_log_map_poincare": [
+      "prim_norm",
+      "prim_arctanh",
+      "prim_mobius_add",
+      "prim_scale_vector"
+    ],
+    "algo_exp_map_hyperboloid": [
+      "prim_lorentz_inner",
+      "prim_sinh",
+      "prim_cosh",
+      "prim_scale_vector",
+      "prim_add_vectors"
+    ],
+    "algo_log_map_hyperboloid": [
+      "prim_lorentz_inner",
+      "prim_arcosh",
+      "prim_sinh",
+      "prim_scale_vector",
+      "prim_add_vectors"
+    ],
+    "algo_euclidean_centroid": [
+      "prim_add_vectors",
+      "prim_scale_vector"
+    ],
+    "algo_hyperbolic_barycenter": [
+      "algo_log_map_hyperboloid",
+      "algo_exp_map_hyperboloid",
+      "prim_project_hyperboloid",
+      "prim_scale_vector"
+    ],
+    "algo_spherical_barycenter": [
+      "prim_add_vectors",
+      "prim_project_sphere"
+    ],
+    "algo_lorentzian_cost_distance": [
+      "prim_subtract_vectors",
+      "prim_dot"
+    ],
+    "algo_parallel_transport_poincare": [
+      "algo_log_map_poincare",
+      "algo_exp_map_poincare",
+      "prim_norm"
+    ],
+    "algo_parallel_transport_hyperboloid": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "prim_lorentz_inner",
+      "prim_scale_vector",
+      "prim_add_vectors"
+    ],
+    "algo_holonomy_compute": [
+      "algo_parallel_transport_hyperboloid"
+    ],
+    "algo_holonomy_inconsistency_score": [
+      "algo_holonomy_compute",
+      "prim_norm"
+    ],
+    "algo_geodesic_drift_measure": [
+      "algo_hyperbolic_distance_hyperboloid"
+    ],
+    "algo_curvature_sectional_compute": [
+      "prim_lorentz_inner",
+      "prim_dot"
+    ],
+    "algo_density_gradient_compute": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_hyperbolic_barycenter"
+    ],
+    "algo_kappa_channel_transport": [
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_exp_map_hyperboloid",
+      "algo_log_map_hyperboloid"
+    ],
+    "algo_kappa_transition": [
+      "algo_kappa_channel_transport",
+      "prim_lorentz_inner"
+    ],
+    "algo_lie_bracket": [
+      "prim_dot",
+      "prim_scale_vector",
+      "prim_add_vectors"
+    ],
+    "algo_lie_exponential": [
+      "prim_sinh",
+      "prim_cosh",
+      "prim_scale_vector"
+    ],
+    "algo_gauge_connection": [
+      "prim_lorentz_inner",
+      "prim_dot"
+    ],
+    "algo_symplectic_form": [
+      "prim_dot"
+    ],
+    "algo_poisson_bracket": [
+      "prim_dot"
+    ],
+    "algo_hamiltonian_flow": [
+      "algo_symplectic_form",
+      "prim_scale_vector",
+      "prim_add_vectors"
+    ],
+    "algo_christoffel_symbols": [
+      "prim_lorentz_inner",
+      "prim_dot"
+    ],
+    "algo_riemann_tensor": [
+      "algo_christoffel_symbols"
+    ],
+    "algo_tensor_parallel_transport": [
+      "algo_christoffel_symbols",
+      "algo_parallel_transport_hyperboloid"
+    ]
+  }
+}

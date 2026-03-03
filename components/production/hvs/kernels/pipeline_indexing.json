@@ -1,0 +1,576 @@
+{
+  "schema": "hvs.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "indexing",
+  "description": "Pipeline kernels for vector indexing and search operations",
+  "kernels": [
+    {
+      "kernel_id": "hvs_pipe_batch_distances",
+      "name": "batch_geodesic_distances",
+      "description": "Compute geodesic distances from query to all vectors in batch",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare",
+        "euclidean",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query vector"
+        },
+        {
+          "name": "vectors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Batch of n vectors"
+        },
+        {
+          "name": "geometry",
+          "type": "enum",
+          "values": [
+            "hyperboloid",
+            "poincare",
+            "euclidean",
+            "spherical"
+          ],
+          "description": "Geometry regime"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "float64",
+          "description": "Geodesic distances"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_hyperbolic_distance_poincare",
+        "algo_euclidean_distance",
+        "algo_spherical_distance"
+      ],
+      "numerical_constraints": {},
+      "fusion_hints": {
+        "parallelizable": true,
+        "vectorized": true
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_top_k_selection",
+      "name": "top_k_selection",
+      "description": "Select k smallest distances with indices",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n log k)",
+      "inputs": [
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "float64",
+          "description": "Distance array"
+        },
+        {
+          "name": "k",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of results"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "indices",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "dtype": "int64",
+          "description": "Indices of k nearest"
+        },
+        {
+          "name": "values",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "dtype": "float64",
+          "description": "k smallest distances"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "k_valid": "k <= n"
+      },
+      "algorithm": "Partial heap sort",
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_semantic_search",
+      "name": "semantic_search",
+      "description": "Full semantic search pipeline: distance computation + top-k selection",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare",
+        "euclidean",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log k)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query vector"
+        },
+        {
+          "name": "vectors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Vector database"
+        },
+        {
+          "name": "k",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of results"
+        },
+        {
+          "name": "geometry",
+          "type": "enum",
+          "values": [
+            "hyperboloid",
+            "poincare",
+            "euclidean",
+            "spherical"
+          ],
+          "default": "hyperboloid",
+          "description": "Geometry regime"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "indices",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "dtype": "int64",
+          "description": "Indices of k nearest"
+        },
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "dtype": "float64",
+          "description": "Geodesic distances"
+        }
+      ],
+      "dependencies": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_range_filter",
+      "name": "range_filter",
+      "description": "Filter vectors within geodesic radius",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare",
+        "euclidean",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "float64",
+          "description": "Precomputed distances"
+        },
+        {
+          "name": "radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Search radius"
+        },
+        {
+          "name": "max_results",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Maximum results to return"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "indices",
+          "type": "tensor",
+          "shape": [
+            "m"
+          ],
+          "dtype": "int64",
+          "description": "Indices within radius (m <= max_results)"
+        },
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "m"
+          ],
+          "dtype": "float64",
+          "description": "Distances within radius"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "radius_positive": "radius > 0"
+      },
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_hnsw_layer_search",
+      "name": "hnsw_layer_search",
+      "description": "Single layer search in HNSW index",
+      "geometry_regime": [
+        "hyperboloid",
+        "euclidean"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(log n)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query vector"
+        },
+        {
+          "name": "layer_vectors",
+          "type": "tensor",
+          "shape": [
+            "m",
+            "d"
+          ],
+          "description": "Vectors at this layer"
+        },
+        {
+          "name": "adjacency",
+          "type": "tensor",
+          "shape": [
+            "m",
+            "max_m"
+          ],
+          "dtype": "int64",
+          "description": "Adjacency list"
+        },
+        {
+          "name": "entry_point",
+          "type": "scalar",
+          "dtype": "int64",
+          "description": "Entry point index"
+        },
+        {
+          "name": "ef",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "ef parameter for search width"
+        },
+        {
+          "name": "geometry",
+          "type": "enum",
+          "values": [
+            "hyperboloid",
+            "euclidean"
+          ],
+          "description": "Geometry regime"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "candidates",
+          "type": "tensor",
+          "shape": [
+            "ef"
+          ],
+          "dtype": "int64",
+          "description": "Candidate indices"
+        },
+        {
+          "name": "distances",
+          "type": "tensor",
+          "shape": [
+            "ef"
+          ],
+          "dtype": "float64",
+          "description": "Candidate distances"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_euclidean_distance"
+      ],
+      "numerical_constraints": {},
+      "algorithm": "Greedy search with priority queue",
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_ivf_cluster_assignment",
+      "name": "ivf_cluster_assignment",
+      "description": "Assign query to nearest cluster centroids (IVF first stage)",
+      "geometry_regime": [
+        "hyperboloid",
+        "euclidean"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n_clusters)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query vector"
+        },
+        {
+          "name": "centroids",
+          "type": "tensor",
+          "shape": [
+            "n_clusters",
+            "d"
+          ],
+          "description": "Cluster centroids"
+        },
+        {
+          "name": "n_probe",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 1,
+          "description": "Number of clusters to probe"
+        },
+        {
+          "name": "geometry",
+          "type": "enum",
+          "values": [
+            "hyperboloid",
+            "euclidean"
+          ],
+          "description": "Geometry regime"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cluster_ids",
+          "type": "tensor",
+          "shape": [
+            "n_probe"
+          ],
+          "dtype": "int64",
+          "description": "Nearest cluster IDs"
+        }
+      ],
+      "dependencies": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ],
+      "numerical_constraints": {
+        "n_probe_valid": "n_probe <= n_clusters"
+      },
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_metadata_filter",
+      "name": "metadata_filter",
+      "description": "Filter results by metadata predicates",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "indices",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "int64",
+          "description": "Candidate indices"
+        },
+        {
+          "name": "metadata",
+          "type": "array",
+          "element_type": "object",
+          "description": "Metadata array indexed by vector ID"
+        },
+        {
+          "name": "predicates",
+          "type": "array",
+          "element_type": "object",
+          "description": "Filter predicates [{field, op, value}]"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "filtered_indices",
+          "type": "tensor",
+          "shape": [
+            "m"
+          ],
+          "dtype": "int64",
+          "description": "Indices passing filter"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_vector_normalize_batch",
+      "name": "vector_normalize_batch",
+      "description": "Normalize batch of vectors for storage",
+      "geometry_regime": [
+        "euclidean",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n\u00b7d)",
+      "inputs": [
+        {
+          "name": "vectors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Batch of vectors"
+        },
+        {
+          "name": "target_geometry",
+          "type": "enum",
+          "values": [
+            "euclidean",
+            "spherical",
+            "hyperboloid"
+          ],
+          "description": "Target geometry"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "normalized",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Normalized vectors"
+        }
+      ],
+      "dependencies": [
+        "prim_norm",
+        "prim_scale_vector",
+        "prim_project_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "common-lisp"
+      ]
+    }
+  ],
+  "total_kernels": 8,
+  "search_pipelines": {
+    "brute_force_search": {
+      "description": "Linear scan with geodesic distances",
+      "complexity": "O(n\u00b7d)",
+      "kernel_sequence": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ]
+    },
+    "hnsw_search": {
+      "description": "Hierarchical navigable small world graph search",
+      "complexity": "O(log n)",
+      "kernel_sequence": [
+        "pipe_hnsw_layer_search",
+        "pipe_top_k_selection"
+      ]
+    },
+    "ivf_search": {
+      "description": "Inverted file index search",
+      "complexity": "O(n/n_clusters)",
+      "kernel_sequence": [
+        "pipe_ivf_cluster_assignment",
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ]
+    },
+    "filtered_search": {
+      "description": "Search with metadata filtering",
+      "complexity": "O(n\u00b7d + n)",
+      "kernel_sequence": [
+        "hvs_pipe_batch_distances",
+        "pipe_metadata_filter",
+        "pipe_top_k_selection"
+      ]
+    }
+  }
+}

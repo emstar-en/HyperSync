@@ -1,0 +1,646 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "nvm-docker-integration",
+  "name": "docker_integration",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "docker_integration",
+    "docstring": "Docker integration on S² manifold with spherical storage and < 50ms pull latency",
+    "types": [],
+    "functions": [
+      {
+        "name": "operation_1_docker_integration",
+        "doc": "Operation 1 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_2_docker_integration",
+        "doc": "Operation 2 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_3_docker_integration",
+        "doc": "Operation 3 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_4_docker_integration",
+        "doc": "Operation 4 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_5_docker_integration",
+        "doc": "Operation 5 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_6_docker_integration",
+        "doc": "Operation 6 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_7_docker_integration",
+        "doc": "Operation 7 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_8_docker_integration",
+        "doc": "Operation 8 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_9_docker_integration",
+        "doc": "Operation 9 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_10_docker_integration",
+        "doc": "Operation 10 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_11_docker_integration",
+        "doc": "Operation 11 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_12_docker_integration",
+        "doc": "Operation 12 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_13_docker_integration",
+        "doc": "Operation 13 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_14_docker_integration",
+        "doc": "Operation 14 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      },
+      {
+        "name": "operation_15_docker_integration",
+        "doc": "Operation 15 for Docker Integration Specification - comprehensive geometric integration operation",
+        "params": [],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Curvature singularity",
+              "handling": "Apply regularization, use numerical stability techniques",
+              "mitigation": "Epsilon smoothing near singularities"
+            },
+            {
+              "case": "Cross-manifold operation without spectral support",
+              "handling": "Return error requiring Tier 2+ for cross-manifold operations",
+              "mitigation": "Validate tier before attempting cross-manifold operations"
+            },
+            {
+              "case": "Manifold boundary conditions",
+              "handling": "Apply appropriate boundary handling (periodic, reflective, absorbing)",
+              "mitigation": "Manifold-specific boundary logic"
+            },
+            {
+              "case": "Numerical instability in geometric computations",
+              "handling": "Use higher precision arithmetic, validate results",
+              "mitigation": "Error bounds checking and retry with adjusted parameters"
+            },
+            {
+              "case": "Large curvature values causing overflow",
+              "handling": "Clamp to manifold-specific safe ranges",
+              "mitigation": "Input validation and range checking"
+            },
+            {
+              "case": "Integration not found or inactive",
+              "handling": "Return INTEGRATION_NOT_FOUND error",
+              "mitigation": "Validate integration exists and is active before operation"
+            }
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "authors": [
+          "HyperSync Integration Team"
+        ],
+        "created": "2026-01-12",
+        "status": "stable",
+        "tier_support": [
+          1,
+          2
+        ],
+        "manifold_support": [
+          "S"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      },
+      "constraints": []
+    }
+  }
+}

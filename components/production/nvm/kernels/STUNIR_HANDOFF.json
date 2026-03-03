@@ -1,0 +1,146 @@
+{
+  "schema": "nvm.kernel.handoff.v1",
+  "version": "1.0.0",
+  "component": "nvm",
+  "component_name": "Non-Volatile Memory Manager",
+  "description": "STUNIR handoff mapping for NVM microkernel code generation",
+  "created": "2026-02-27",
+  "language_policy": {
+    "version": "1.0.0",
+    "last_updated": "2026-02-27",
+    "default_targets": {
+      "primitive": "common-lisp",
+      "algorithmic": "futhark",
+      "pipeline": "futhark",
+      "validation": "lean4"
+    },
+    "component_override": null,
+    "validation_policy": {
+      "all_tiers": "lean4",
+      "D0": "formal_proof",
+      "D1": "numerical_analysis",
+      "D2": "statistical_test"
+    },
+    "embedding_rules": {
+      "determinism_tier": "function.metadata.determinism",
+      "dependencies": "function.metadata.dependencies",
+      "pipeline_steps": "function.metadata.pipeline_steps",
+      "persistence_regime": "function.metadata.persistence_regime",
+      "consistency_model": "function.metadata.consistency_model"
+    }
+  },
+  "field_mappings": {
+    "kernel_id": {
+      "stunir_field": "function.name",
+      "description": "Unique kernel identifier",
+      "format": "{layer_prefix}_{domain}_{operation}"
+    },
+    "name": {
+      "stunir_field": "function.metadata.display_name",
+      "description": "Human-readable kernel name"
+    },
+    "description": {
+      "stunir_field": "function.docstring",
+      "description": "Kernel description"
+    },
+    "determinism_tier": {
+      "stunir_field": "function.metadata.determinism",
+      "description": "Determinism classification",
+      "values": ["D0", "D1", "D2"]
+    },
+    "dependencies": {
+      "stunir_field": "function.metadata.dependencies",
+      "description": "Kernel dependencies"
+    },
+    "dev_language": {
+      "stunir_field": "function.metadata.targets",
+      "description": "Target language for code generation",
+      "values": ["common-lisp", "futhark", "lean4"]
+    }
+  },
+  "generation_groups": {
+    "persistence_primitives": {
+      "description": "Persistence primitives",
+      "kernels": [
+        "prim_persist_write",
+        "prim_persist_read",
+        "prim_persist_flush",
+        "prim_persist_sync"
+      ],
+      "target": "common-lisp",
+      "priority": 1
+    },
+    "transaction_primitives": {
+      "description": "Transaction primitives",
+      "kernels": [
+        "prim_tx_begin",
+        "prim_tx_commit",
+        "prim_tx_abort",
+        "prim_tx_checkpoint"
+      ],
+      "target": "common-lisp",
+      "priority": 1
+    },
+    "recovery_primitives": {
+      "description": "Recovery primitives",
+      "kernels": [
+        "prim_recover_scan",
+        "prim_recover_replay",
+        "prim_recover_rollback",
+        "prim_recover_verify"
+      ],
+      "target": "common-lisp",
+      "priority": 1
+    },
+    "consistency_algorithmic": {
+      "description": "Consistency algorithms",
+      "kernels": [
+        "algo_consistency_check",
+        "algo_conflict_resolve",
+        "algo_wear_level"
+      ],
+      "target": "futhark",
+      "priority": 2
+    },
+    "persistence_pipeline": {
+      "description": "Persistence pipelines",
+      "kernels": [
+        "pipe_tx_lifecycle",
+        "pipe_recovery_pipeline",
+        "pipe_sync_pipeline"
+      ],
+      "target": "futhark",
+      "priority": 3
+    },
+    "validation": {
+      "description": "Validation and verification",
+      "kernels": [
+        "validate_persistence",
+        "validate_transaction",
+        "validate_recovery"
+      ],
+      "target": "lean4",
+      "priority": 4
+    }
+  },
+  "verification_requirements": {
+    "D0_kernels": {
+      "description": "Persistence primitives require Lean 4 formal proof",
+      "verification": "lean4",
+      "method": "formal_proof",
+      "properties": ["determinism", "correctness", "durability"]
+    },
+    "D1_kernels": {
+      "description": "Consistency algorithms require Lean 4 numerical analysis",
+      "verification": "lean4",
+      "method": "numerical_analysis",
+      "properties": ["error_bounds", "stability"]
+    },
+    "D2_kernels": {
+      "description": "Exploratory kernels require Lean 4 statistical verification",
+      "verification": "lean4",
+      "method": "statistical_test",
+      "properties": ["distribution_correctness"]
+    }
+  }
+}

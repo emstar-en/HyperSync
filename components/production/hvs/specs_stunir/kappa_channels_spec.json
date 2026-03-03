@@ -1,0 +1,23 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-kappa-channels-spec",
+  "name": "kappa_channels_spec",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "kappa_channels_spec",
+    "types": [],
+    "functions": []
+  }
+}
