@@ -6,6 +6,44 @@ This guide helps AI assistants understand the HyperSync project structure, navig
 
 ---
 
+## 🌀 Understanding HyperSync's Geometric Principles
+
+**CRITICAL: Read this section to understand the foundational architecture**
+
+HyperSync is not a traditional distributed system. It reimagines computation as **geometric physics**.
+
+### Key Concepts
+
+1. **Geometry IS the Database**
+   - State is encoded as points on manifolds (H⁴ × S³ × E⁵)
+   - "If you move the point, you change the state"
+   - All operations are geometric transformations
+
+2. **Physics-Based Coordination**
+   - Agents are particles with position, momentum, mass
+   - Tasks are gravity wells that attract agents
+   - Consensus emerges from geometric equilibrium
+
+3. **Fractal (Holonic) Architecture**
+   - Self-similar at every scale
+   - Each Holon is a self-contained universe
+   - Recursive nesting enables autonomous coordination
+
+4. **Hierarchical Determinism (D0-D3)**
+   - D0: Bit-exact (financial, legal)
+   - D1: Replayable (ML training, science)
+   - D2: Statistical (exploration, Monte Carlo)
+   - D3: Best-effort (visualization)
+
+5. **AGUA: The Determinism Engine**
+   - Enforces determinism tiers
+   - Supervises PCT phases (Pathfinder → Cartographer → Trailblazer)
+   - Intercepts all requests for compliance
+
+**📖 For Complete Details**: See [`docs/GEOMETRIC_PRINCIPLES.md`](docs/GEOMETRIC_PRINCIPLES.md)
+
+---
+
 ## 📂 Project Structure Overview
 
 ```
@@ -32,18 +70,17 @@ HyperSync/build/current/
 ```
 components/
 ├── production/          # 10 stable, production-ready components
-│   ├── agua/           # Adaptive Unified Geometric Architecture
-│   ├── pct/            # Propositional Concept Theory
-│   ├── sdl/            # Stochastic Decision Logic
+│   ├── agua/           # Automated Geometric Universal Architecture
+│   ├── pct/            # Pathfinder → Cartographer → Trailblazer
+│   ├── sdl/            # Semantic Data Lake
 │   ├── hvs/            # Hyper Vector System
 │   ├── nvm/            # Non-Volatile Memory
-│   ├── vnes/           # Vector-based Natural Evolution System
+│   ├── vnes/           # Vector-Native Extension System
 │   ├── mom/            # Multi-Model Orchestration Manager
 │   ├── haw/            # Human-AI Workspace
 │   ├── ascif/          # Adaptive Safety Constraint Integration Framework
-│   └── mxfy/           # Maxify (Intent synthesis)
-└── experimental/
-    └── _template/      # Template for new components
+│   └── mxfy/           # Make X for Y (Intent synthesis)
+├── experimental/        # Template for new components
 ```
 
 **Each Component Directory Contains**:
