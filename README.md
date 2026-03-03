@@ -16,9 +16,9 @@ Enable community-driven development of transparent, ethical, and locally-executa
 - **SDL** (Semantic Data Lake) - Unified semantic data management
 
 ### Memory & State
-- **HVS** (HyperVector/Visual System) - High-performance vector operations
-- **NVS** (Non-Volatile Memory) - Persistent memory architecture
-- **VNES** (Vector Native Extension System) - Vector-based extensibility layer
+- **HVS** (Hyper Vector System) - Vector operations and communication
+- **NVM** (Non-Volatile Memory) - Persistent memory architecture
+- **VNES** (Vector-Native Extension System) - Runtime extensibility and capsule management
 
 ### Orchestration & Ethics
 - **MOM** (Machine Orchestration Management) - Multi-model coordination and resource management
@@ -53,7 +53,7 @@ cd HyperSync
 
 ```
 HyperSync/
-├── components/         # 9 production components + experimental framework
+├── components/         # 10 production components + experimental framework
 │   ├── production/    # Stable, battle-tested components
 │   └── experimental/  # Component development template
 ├── specifications/    # STUNIR specs and tier definitions
@@ -147,10 +147,7 @@ The documentation is organized into 11 categories:
 11. **VNES** - Extension system details
 
 **Navigation Tip:** Start with [Geometric Principles](docs/02_CORE_CONCEPTS/GEOMETRIC_PRINCIPLES.md) to understand HyperSync's unique approach, then explore the [Documentation Index](docs/INDEX.md) for complete navigation.
-
-## 🔮 Comparison to Commercial Platforms
-
-HyperSync Core enables capabilities comparable to commercial platforms like Abacus.AI DeepAgent:
+to commercial platforms like Abacus.AI DeepAgent:
 
 | Feature | HyperSync Core | Commercial Platforms |
 |---------|---------------|---------------------|

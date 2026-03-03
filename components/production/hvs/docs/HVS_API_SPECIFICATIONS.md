@@ -1,5 +1,5 @@
-# HVS-NVM API Specifications
-## Version 1.0.0 | Complete API Reference
+# HVS API Specifications
+## Version 1.0.0 | Hyper Vector System API Reference
 
 ---
 

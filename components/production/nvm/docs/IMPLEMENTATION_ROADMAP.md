@@ -1,4 +1,4 @@
-# HVS-NVM Implementation Roadmap
+# HVS & NVM Implementation Roadmap
 ## Version 1.0.0 | Phased Development Plan
 
 ---

@@ -69,19 +69,18 @@ HyperSync/build/current/
 **Structure**:
 ```
 components/
-├── production/          # 9 stable, production-ready components
+├── production/          # 10 stable, production-ready components
 │   ├── agua/           # Automated Geometric Universal Architecture
 │   ├── pct/            # Pathfinder → Cartographer → Trailblazer
 │   ├── sdl/            # Semantic Data Lake
-│   ├── hvs/            # HyperVector/Visual System
-│   ├── nvs/            # Non-Volatile Memory
-│   ├── vnes/           # Vector Native Extension System
-│   ├── mom/            # Machine Orchestration Management
+│   ├── hvs/            # Hyper Vector System
+│   ├── nvm/            # Non-Volatile Memory
+│   ├── vnes/           # Vector-Native Extension System
+│   ├── mom/            # Multi-Model Orchestration Manager
 │   ├── haw/            # Human-AI Workspace
-│   ├── ascif/          # Adaptive Social-Consciousness Integration Framework
-│   └── mxfy/           # Make X for Y
-└── experimental/
-    └── _template/      # Template for new components
+│   ├── ascif/          # Adaptive Safety Constraint Integration Framework
+│   └── mxfy/           # Make X for Y (Intent synthesis)
+├── experimental/        # Template for new components
 ```
 
 **Each Component Directory Contains**:

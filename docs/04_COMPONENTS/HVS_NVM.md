@@ -1,8 +1,81 @@
-# Hyperbolic Vector Storage (HVS) System
+# HVS + NVM Integration
 
-## Overview
+> **Note:** HVS and NVM are now documented separately. This file provides an integration overview.
 
-The HVS system provides persistent, geometry-aware vector storage that can be attached to models, stacks, trunks, or networks. It supports dimension-specific synchronization and network bridging capabilities.
+## Component Definitions
+
+| Component | Full Name | Purpose |
+|-----------|-----------|---------|
+| **HVS** | Hyper Vector System | Vector operations, communication, consensus |
+| **NVM** | Non-Volatile Memory | Persistent storage, checkpointing, recovery |
+
+> ⚠️ **Important:** HVS stands for **Hyper Vector System**, not "Hyperbolic Vector Storage". It is a communication and operations layer, not a storage layer.
+
+## Separate Documentation
+
+- **[HVS.md](./HVS.md)** - Hyper Vector System documentation
+- **[NVM.md](./NVM.md)** - Non-Volatile Memory documentation
+
+## Integration Overview
+
+HVS and NVM work together to provide a complete vector management solution:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Application Layer                       │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                    HVS (Hyper Vector System)          │   │
+│  │                                                      │   │
+│  │  • Vector operations (Möbius add, distance)          │   │
+│  │  • Inter-agent communication                         │   │
+│  │  • Geometric consensus                               │   │
+│  └────────────────────────┬─────────────────────────────┘   │
+│                           │                                  │
+│                           │ Vector persistence               │
+│                           ▼                                  │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                    NVM (Non-Volatile Memory)          │   │
+│  │                                                      │   │
+│  │  • Persistent storage backends                       │   │
+│  │  • Checkpointing and recovery                        │   │
+│  │  • Query DSL for data retrieval                      │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## How They Work Together
+
+### 1. Vector Lifecycle
+1. **HVS** creates/manages vectors in memory
+2. **NVM** persists vectors to storage backend
+3. **HVS** retrieves vectors from NVM on restart
+
+### 2. Communication Flow
+1. **HVS** handles inter-agent messaging
+2. **NVM** logs messages for durability
+3. **HVS** replays from NVM for recovery
+
+### 3. Consensus Integration
+1. **HVS** runs consensus protocols
+2. **NVM** stores consensus state
+3. **HVS** restores consensus from NVM after failure
+
+## Key Features
+
+### HVS (Hyper Vector System)
+- Flexible attachment to models, stacks, trunks, or networks
+- Geometry support: Euclidean, Spherical, Poincaré Ball, Hyperboloid
+- Dimension-specific synchronization
+- Network bridging capabilities
+
+### NVM (Non-Volatile Memory)
+- Multiple storage backends (in-memory, file, SQLite)
+- Automatic and manual checkpointing
+- Crash recovery and point-in-time restore
+- Query DSL for efficient data retrieval
 
 ## Key Features
 

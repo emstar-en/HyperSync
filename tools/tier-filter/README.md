@@ -85,7 +85,8 @@ core-tier-export/
 │   │   ├── agua/              # PARTIAL - core ops only
 │   │   ├── pct/               # PARTIAL - basic workflow only
 │   │   ├── sdl/               # PARTIAL - simple indexing only
-│   │   ├── hvs-nvm/           # FULL
+│   │   ├── hvs/               # FULL
+│   │   ├── nvm/               # FULL
 │   │   └── vnes/              # FULL
 │   └── experimental/
 ├── specifications/
@@ -152,7 +153,8 @@ git push -u origin main
 | **AGUA** | Partial | Core geometric primitives (O(n)) vs ML-enhanced (proprietary) |
 | **PCT** | Partial | Basic workflow (O(n)) vs distributed orchestration (proprietary) |
 | **SDL** | Partial | Simple indexing (O(n)) vs ML embeddings (proprietary) |
-| **HVS-NVM** | Full | Core runtime substrate - fully open source |
+| **HVS** | Full | Hyper Vector System - fully open source |
+| **NVM** | Full | Non-Volatile Memory - fully open source |
 | **VNES** | Full | Plugin architecture - fully open source |
 | **MOM** | None | Requires Basic tier or higher |
 | **HAW** | None | UI layer - requires Basic tier |

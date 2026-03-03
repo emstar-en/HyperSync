@@ -1,0 +1,1215 @@
+{
+  "schema": "hvs.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "bridging",
+  "description": "Pipeline kernels for domain addressing, routing, and cross-domain communication",
+  "kernels": [
+    {
+      "kernel_id": "pipe_address_parse",
+      "name": "address_parse",
+      "description": "Parse ld:// URI into components",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "address",
+          "type": "string",
+          "description": "ld:// URI string"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scheme",
+          "type": "string",
+          "description": "Always 'ld'"
+        },
+        {
+          "name": "organization",
+          "type": "string",
+          "description": "Organization identifier"
+        },
+        {
+          "name": "stack",
+          "type": "string",
+          "description": "Stack identifier"
+        },
+        {
+          "name": "domain_id",
+          "type": "string",
+          "description": "Domain identifier"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "pattern": "^ld://[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$"
+      },
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_address_validate",
+      "name": "address_validate",
+      "description": "Validate ld:// URI format and structure",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "address",
+          "type": "string",
+          "description": "ld:// URI string"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Validation result"
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "description": "Error message if invalid"
+        }
+      ],
+      "dependencies": [
+        "pipe_address_parse"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_address_normalize",
+      "name": "address_normalize",
+      "description": "Normalize address to canonical form",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "address",
+          "type": "string",
+          "description": "ld:// URI string"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "normalized",
+          "type": "string",
+          "description": "Canonical ld:// URI"
+        }
+      ],
+      "dependencies": [
+        "pipe_address_parse"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_route_compute",
+      "name": "route_compute",
+      "description": "Compute routing path between domains",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(log n) with routing table",
+      "inputs": [
+        {
+          "name": "source_address",
+          "type": "string",
+          "description": "Source ld:// URI"
+        },
+        {
+          "name": "target_address",
+          "type": "string",
+          "description": "Target ld:// URI"
+        },
+        {
+          "name": "routing_table",
+          "type": "object",
+          "description": "Domain routing table"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "path",
+          "type": "array",
+          "element_type": "string",
+          "description": "Ordered list of domain hops"
+        },
+        {
+          "name": "hops",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Number of hops"
+        }
+      ],
+      "dependencies": [
+        "pipe_address_parse"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_wildcard_match",
+      "name": "wildcard_match",
+      "description": "Match address against wildcard pattern",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "address",
+          "type": "string",
+          "description": "ld:// URI to match"
+        },
+        {
+          "name": "pattern",
+          "type": "string",
+          "description": "Wildcard pattern (e.g., ld://org/*/*)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "matches",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Match result"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "prolog",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_geometric_isolation_check",
+      "name": "geometric_isolation_check",
+      "description": "Verify geometric isolation between domains using curvature barriers",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "domain_a_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Domain A geometric embedding"
+        },
+        {
+          "name": "domain_b_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Domain B geometric embedding"
+        },
+        {
+          "name": "isolation_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Minimum geodesic distance for isolation"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "is_isolated",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if domains are geometrically isolated"
+        },
+        {
+          "name": "distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance between domains"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_spherical_distance"
+      ],
+      "numerical_constraints": {
+        "threshold_positive": "isolation_threshold > 0"
+      },
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_curvature_barrier_compute",
+      "name": "curvature_barrier_compute",
+      "description": "Compute curvature barrier for domain isolation",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "domain_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Domain geometric embedding"
+        },
+        {
+          "name": "security_level",
+          "type": "enum",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "description": "Security level"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "barrier_radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Radius of curvature barrier"
+        },
+        {
+          "name": "barrier_center",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Center point of barrier"
+        }
+      ],
+      "dependencies": [
+        "prim_norm"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_boundary_crossing_validate",
+      "name": "boundary_crossing_validate",
+      "description": "Validate cross-domain boundary crossing request",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "source_domain",
+          "type": "string",
+          "description": "Source domain address"
+        },
+        {
+          "name": "target_domain",
+          "type": "string",
+          "description": "Target domain address"
+        },
+        {
+          "name": "credentials",
+          "type": "object",
+          "description": "Security credentials"
+        },
+        {
+          "name": "policy",
+          "type": "object",
+          "description": "Cross-domain policy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "allowed",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Crossing allowed"
+        },
+        {
+          "name": "token",
+          "type": "string",
+          "description": "Geometric token if allowed"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "description": "Reason if denied"
+        }
+      ],
+      "dependencies": [
+        "pipe_geometric_isolation_check",
+        "pipe_address_validate"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_geometric_token_issue",
+      "name": "geometric_token_issue",
+      "description": "Issue geometric security token for domain access",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "domain_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Target domain embedding"
+        },
+        {
+          "name": "principal_id",
+          "type": "string",
+          "description": "Requesting principal ID"
+        },
+        {
+          "name": "expiry_seconds",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Token expiry time"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "token",
+          "type": "string",
+          "description": "Encoded geometric token"
+        },
+        {
+          "name": "token_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Token geometric position"
+        }
+      ],
+      "dependencies": [
+        "prim_project_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_geometric_token_validate",
+      "name": "geometric_token_validate",
+      "description": "Validate geometric security token",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "string",
+          "description": "Geometric token to validate"
+        },
+        {
+          "name": "domain_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Expected domain embedding"
+        },
+        {
+          "name": "max_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Maximum token-domain distance"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "Token validity"
+        },
+        {
+          "name": "principal_id",
+          "type": "string",
+          "description": "Principal ID from token"
+        },
+        {
+          "name": "expired",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if token expired"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_channel_open",
+      "name": "channel_open",
+      "description": "Open communication channel between domains",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "source_domain",
+          "type": "string",
+          "description": "Source domain address"
+        },
+        {
+          "name": "target_domain",
+          "type": "string",
+          "description": "Target domain address"
+        },
+        {
+          "name": "channel_config",
+          "type": "object",
+          "description": "Channel configuration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "channel_id",
+          "type": "string",
+          "description": "Unique channel identifier"
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "open",
+            "pending",
+            "rejected"
+          ],
+          "description": "Channel status"
+        }
+      ],
+      "dependencies": [
+        "pipe_boundary_crossing_validate"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_message_route",
+      "name": "hvs_message_route",
+      "description": "Route message through domain topology",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(hops)",
+      "inputs": [
+        {
+          "name": "message",
+          "type": "object",
+          "description": "Message to route"
+        },
+        {
+          "name": "route",
+          "type": "array",
+          "element_type": "string",
+          "description": "Computed route path"
+        },
+        {
+          "name": "current_hop",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Current position in route"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "next_hop",
+          "type": "string",
+          "description": "Next domain address"
+        },
+        {
+          "name": "delivered",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if final destination"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_sync_conflict_resolve",
+      "name": "sync_conflict_resolve",
+      "description": "Resolve synchronization conflict between domain replicas",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "conflicting_values",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d"
+          ],
+          "description": "Conflicting vector values"
+        },
+        {
+          "name": "timestamps",
+          "type": "tensor",
+          "shape": [
+            "n"
+          ],
+          "dtype": "int64",
+          "description": "Vector timestamps"
+        },
+        {
+          "name": "strategy",
+          "type": "enum",
+          "values": [
+            "last_write_wins",
+            "geometric_merge",
+            "barycenter"
+          ],
+          "description": "Resolution strategy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resolved_value",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Resolved vector value"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_barycenter"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "common-lisp",
+        "petalisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_route_flap_detect",
+      "name": "route_flap_detect",
+      "description": "Detect unstable routing patterns indicating temporal tugging attacks or system instability",
+      "geometry_regime": [
+        "hyperboloid",
+        "euclidean"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "routing_history",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Historical routing anchor positions"
+        },
+        {
+          "name": "window_size",
+          "type": "scalar",
+          "dtype": "int32",
+          "default": 100,
+          "description": "Window size for flap rate computation"
+        },
+        {
+          "name": "flap_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.3,
+          "description": "Threshold for flap detection"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "flap_detected",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if route flapping detected"
+        },
+        {
+          "name": "flap_rate",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Computed route flap rate"
+        },
+        {
+          "name": "affected_routes",
+          "type": "array",
+          "element_type": "string",
+          "description": "IDs of routes exhibiting flapping"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Detects temporal tugging attacks and routing instability",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_hysteresis_protection_apply",
+      "name": "hysteresis_protection_apply",
+      "description": "Apply hysteresis protection to prevent route flapping propagation",
+      "geometry_regime": [
+        "hyperboloid",
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "current_route",
+          "type": "object",
+          "description": "Current routing state"
+        },
+        {
+          "name": "proposed_route",
+          "type": "object",
+          "description": "Proposed new route"
+        },
+        {
+          "name": "hysteresis_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.1,
+          "description": "Minimum improvement required to switch routes"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "accepted",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if route change accepted"
+        },
+        {
+          "name": "effective_route",
+          "type": "object",
+          "description": "Route to use (current or proposed)"
+        }
+      ],
+      "dependencies": [
+        "pipe_route_flap_detect"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Prevents route flapping attacks from affecting system stability",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "hvs_pipe_geodesic_tunnel_create",
+      "name": "geodesic_tunnel_create",
+      "description": "Create secure communication tunnel using geodesic properties",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "endpoint_a",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "First endpoint anchor on hyperboloid"
+        },
+        {
+          "name": "endpoint_b",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Second endpoint anchor on hyperboloid"
+        },
+        {
+          "name": "shared_secret",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "description": "Shared secret for tunnel encryption"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tunnel_id",
+          "type": "string",
+          "description": "Unique tunnel identifier"
+        },
+        {
+          "name": "geodesic_path",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Geodesic between endpoints"
+        },
+        {
+          "name": "tunnel_metadata",
+          "type": "object",
+          "description": "Tunnel configuration and security parameters"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "Both endpoints satisfy Lorentz constraint"
+      },
+      "security_relevance": "Secure communication invisible to Euclidean observers",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "hvs_pipe_geodesic_tunnel_transmit",
+      "name": "geodesic_tunnel_transmit",
+      "description": "Transmit message through geodesic tunnel via parallel transport",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "tunnel_id",
+          "type": "string",
+          "description": "Tunnel identifier"
+        },
+        {
+          "name": "message",
+          "type": "tensor",
+          "shape": [
+            "m"
+          ],
+          "description": "Message to transmit"
+        },
+        {
+          "name": "from_endpoint",
+          "type": "string",
+          "description": "Source endpoint identifier"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transmitted",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if transmission successful"
+        },
+        {
+          "name": "encoded_tangent",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Message encoded as transported tangent vector"
+        }
+      ],
+      "dependencies": [
+        "hvs_pipe_geodesic_tunnel_create",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Secure message transport resistant to geometric attacks",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "hvs_pipe_shadow_containment_validate",
+      "name": "shadow_containment_validate",
+      "description": "Validate shadow operations are contained within geometric boundaries",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "shadow_bundle",
+          "type": "object",
+          "description": "Shadow bundle with base points and fibers"
+        },
+        {
+          "name": "canonical_anchors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Canonical anchor positions"
+        },
+        {
+          "name": "isolation_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.5,
+          "description": "Minimum distance from canonical state"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contained",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if shadow operations properly contained"
+        },
+        {
+          "name": "containment_violations",
+          "type": "array",
+          "element_type": "string",
+          "description": "IDs of shadow points violating containment"
+        },
+        {
+          "name": "min_canonical_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Minimum distance to canonical anchors"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Ensures shadow operations cannot affect canonical state",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_shadow_isolation_enforce",
+      "name": "shadow_isolation_enforce",
+      "description": "Enforce geometric separation between shadow and canonical operations",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "shadow_points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Shadow operation anchor positions"
+        },
+        {
+          "name": "canonical_points",
+          "type": "tensor",
+          "shape": [
+            "m",
+            "d+1"
+          ],
+          "description": "Canonical anchor positions"
+        },
+        {
+          "name": "enforcement_action",
+          "type": "enum",
+          "values": [
+            "reject",
+            "relocate",
+            "quarantine"
+          ],
+          "description": "Action to take on violation"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "enforced_points",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "Shadow points after enforcement"
+        },
+        {
+          "name": "actions_taken",
+          "type": "array",
+          "element_type": "string",
+          "description": "Actions taken for each point"
+        }
+      ],
+      "dependencies": [
+        "hvs_pipe_shadow_containment_validate",
+        "prim_project_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Prevents shadow channel abuse via geometric separation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "hvs_pipe_kill_switch_region_compute",
+      "name": "kill_switch_region_compute",
+      "description": "Compute affected region for geometric kill switch activation",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "trigger_anchor",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Anchor that triggered kill switch"
+        },
+        {
+          "name": "radius",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic radius for containment"
+        },
+        {
+          "name": "all_anchors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "All anchor positions in system"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "affected_region",
+          "type": "object",
+          "description": "Geodesic ball defining affected region"
+        },
+        {
+          "name": "anchors_in_region",
+          "type": "tensor",
+          "shape": [
+            "k"
+          ],
+          "dtype": "int32",
+          "description": "Indices of anchors within affected region"
+        },
+        {
+          "name": "isolation_boundary",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Boundary points for isolation"
+        }
+      ],
+      "dependencies": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Defines containment boundaries for security incidents",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "hvs_pipe_quarantine_boundary_validate",
+      "name": "quarantine_boundary_validate",
+      "description": "Validate quarantine boundaries maintain geometric integrity",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "quarantine_region",
+          "type": "object",
+          "description": "Quarantine region definition"
+        },
+        {
+          "name": "system_anchors",
+          "type": "tensor",
+          "shape": [
+            "n",
+            "d+1"
+          ],
+          "description": "All system anchor positions"
+        },
+        {
+          "name": "integrity_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.95,
+          "description": "Minimum geometric integrity score"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "valid",
+          "type": "scalar",
+          "dtype": "bool",
+          "description": "True if quarantine maintains geometric integrity"
+        },
+        {
+          "name": "integrity_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geometric integrity score"
+        },
+        {
+          "name": "leakage_points",
+          "type": "array",
+          "element_type": "string",
+          "description": "Points where quarantine may leak"
+        }
+      ],
+      "dependencies": [
+        "hvs_pipe_kill_switch_region_compute",
+        "algo_holonomy_inconsistency_score"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Ensures containment boundaries follow geometric reality",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 21,
+  "bridging_pipelines": {
+    "cross_domain_message": {
+      "description": "Full cross-domain message pipeline",
+      "kernel_sequence": [
+        "pipe_address_validate",
+        "pipe_route_compute",
+        "pipe_boundary_crossing_validate",
+        "pipe_channel_open",
+        "pipe_message_route"
+      ]
+    },
+    "security_validation": {
+      "description": "Geometric security validation pipeline",
+      "kernel_sequence": [
+        "pipe_geometric_isolation_check",
+        "pipe_curvature_barrier_compute",
+        "pipe_geometric_token_issue",
+        "pipe_geometric_token_validate"
+      ]
+    },
+    "domain_sync": {
+      "description": "Domain synchronization pipeline",
+      "kernel_sequence": [
+        "pipe_address_validate",
+        "pipe_sync_conflict_resolve"
+      ]
+    },
+    "route_stability": {
+      "description": "Route stability and flap detection pipeline",
+      "kernel_sequence": [
+        "pipe_route_flap_detect",
+        "pipe_hysteresis_protection_apply"
+      ]
+    },
+    "secure_tunnel": {
+      "description": "Secure geodesic tunnel communication pipeline",
+      "kernel_sequence": [
+        "hvs_pipe_geodesic_tunnel_create",
+        "hvs_pipe_geodesic_tunnel_transmit"
+      ]
+    },
+    "shadow_containment": {
+      "description": "Shadow operation containment and isolation pipeline",
+      "kernel_sequence": [
+        "hvs_pipe_shadow_containment_validate",
+        "pipe_shadow_isolation_enforce"
+      ]
+    },
+    "kill_switch_containment": {
+      "description": "Geometric kill switch containment pipeline",
+      "kernel_sequence": [
+        "hvs_pipe_kill_switch_region_compute",
+        "hvs_pipe_quarantine_boundary_validate"
+      ]
+    }
+  }
+}

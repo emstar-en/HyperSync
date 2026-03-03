@@ -1,0 +1,419 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-tensor-calculus-spec",
+  "name": "tensor_calculus_spec",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "tensor_calculus_spec",
+    "types": [],
+    "functions": [],
+    "metadata": {
+      "components": [
+        {
+          "id": "geometric_tensor",
+          "name": "Geometric Tensor Entity",
+          "tier": "Core",
+          "complexity": "O(1)",
+          "description": "Create a geometric tensor anchored to a manifold point",
+          "mathematical_foundation": {
+            "principle": "Tensors must be anchored to specific manifold points",
+            "constraint": "Validate Lorentz constraint after every operation"
+          },
+          "algorithm": {
+            "name": "create_geometric_tensor",
+            "inputs": [
+              {
+                "name": "components",
+                "type": "tensor",
+                "shape": [
+                  "..."
+                ],
+                "description": "Tensor components"
+              },
+              {
+                "name": "base_point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Manifold anchor point"
+              },
+              {
+                "name": "tensor_type",
+                "type": "string",
+                "description": "(r, s) type specification"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "geometric_tensor",
+                "type": "object",
+                "description": "Geometric tensor with components and anchor"
+              }
+            ],
+            "validation": "validate_lorentz_constraint(components, base_point)"
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "lorentz_metric_tensor",
+          "name": "Lorentz Metric Tensor",
+          "tier": "Core",
+          "complexity": "O(1)",
+          "description": "The metric tensor g_μν defining the semantic geometry itself",
+          "mathematical_foundation": {
+            "signature": "(-, +, +, +, +)",
+            "matrix_form": "η = diag(-1, 1, 1, 1, 1)",
+            "purpose": "Defines the semantic substrate"
+          },
+          "algorithm": {
+            "name": "lorentz_metric",
+            "inputs": [
+              {
+                "name": "point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Point on hyperboloid"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "metric",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Metric tensor at point"
+              }
+            ],
+            "formula": "η = diag(-1, 1, 1, ..., 1)"
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "christoffel_symbols",
+          "name": "Christoffel Symbols",
+          "tier": "Core",
+          "complexity": "O(n³)",
+          "description": "Christoffel symbols Γ^k_ij encoding how tangent spaces twist across the manifold",
+          "mathematical_foundation": {
+            "formula": "Γ^k_ij = (1/2) g^kl (∂_i g_jl + ∂_j g_il - ∂_l g_ij)",
+            "purpose": "Guide semantic transport between anchors"
+          },
+          "algorithm": {
+            "name": "compute_christoffel_symbols",
+            "inputs": [
+              {
+                "name": "metric_tensor",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Metric tensor"
+              },
+              {
+                "name": "point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Point on hyperboloid"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "christoffel",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Γ^k_ij"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Compute metric derivatives"
+              },
+              {
+                "step": 2,
+                "action": "Compute inverse metric"
+              },
+              {
+                "step": 3,
+                "action": "Apply Christoffel formula"
+              }
+            ]
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "riemann_tensor",
+          "name": "Riemann Curvature Tensor",
+          "tier": "Basic",
+          "complexity": "O(n⁴)",
+          "description": "Riemann tensor R^l_ijk revealing semantic stress patterns in the substrate",
+          "mathematical_foundation": {
+            "formula": "R^l_ijk = ∂_j Γ^l_ik - ∂_k Γ^l_ij + Γ^m_ik Γ^l_mj - Γ^m_ij Γ^l_mk",
+            "purpose": "High curvature = high semantic tension = security risk"
+          },
+          "algorithm": {
+            "name": "compute_riemann_tensor",
+            "inputs": [
+              {
+                "name": "christoffel",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "Christoffel symbols"
+              },
+              {
+                "name": "point",
+                "type": "tensor",
+                "shape": [
+                  "d+1"
+                ],
+                "description": "Point on hyperboloid"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "riemann",
+                "type": "tensor",
+                "shape": [
+                  "d+1",
+                  "d+1",
+                  "d+1",
+                  "d+1"
+                ],
+                "description": "R^l_ijk"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Compute Christoffel derivatives"
+              },
+              {
+                "step": 2,
+                "action": "Apply Riemann formula"
+              },
+              {
+                "step": 3,
+                "action": "Compute curvature scalar if needed"
+              }
+            ],
+            "dependencies": [
+              "christoffel_symbols"
+            ]
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "parallel_transport_tensor",
+          "name": "Parallel Transport for Tensors",
+          "tier": "Basic",
+          "complexity": "O(n² · m)",
+          "description": "Transport tensor along geodesic path preserving geometric relationships",
+          "mathematical_foundation": {
+            "equation": "∇_γ̇ T = 0 (covariant derivative along path is zero)",
+            "purpose": "Preserve semantic relationships during anchor movement"
+          },
+          "algorithm": {
+            "name": "parallel_transport_tensor",
+            "inputs": [
+              {
+                "name": "tensor",
+                "type": "GeometricTensor",
+                "description": "Tensor to transport"
+              },
+              {
+                "name": "path",
+                "type": "tensor",
+                "shape": [
+                  "m",
+                  "d+1"
+                ],
+                "description": "Geodesic path"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "transported",
+                "type": "GeometricTensor",
+                "description": "Transported tensor"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "For each path segment, compute Christoffel symbols"
+              },
+              {
+                "step": 2,
+                "action": "Apply transport correction: dT^k = -Γ^k_ij T^i dx^j"
+              },
+              {
+                "step": 3,
+                "action": "Project to maintain tensor type"
+              },
+              {
+                "step": 4,
+                "action": "Ensure remains on hyperboloid"
+              }
+            ],
+            "dependencies": [
+              "christoffel_symbols"
+            ]
+          },
+          "determinism_tier": "D1"
+        },
+        {
+          "id": "tensor_addition",
+          "name": "Geometric Tensor Addition",
+          "tier": "Core",
+          "complexity": "O(n)",
+          "description": "Add tensors only if they exist at the same manifold point",
+          "mathematical_foundation": {
+            "constraint": "Tensors must coexist at same manifold point",
+            "semantic_meaning": "Combining observations at same anchor location"
+          },
+          "algorithm": {
+            "name": "add_tensors_at_same_point",
+            "inputs": [
+              {
+                "name": "tensor1",
+                "type": "GeometricTensor",
+                "description": "First tensor"
+              },
+              {
+                "name": "tensor2",
+                "type": "GeometricTensor",
+                "description": "Second tensor"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "result",
+                "type": "GeometricTensor",
+                "description": "Sum tensor"
+              }
+            ],
+            "validation": "points_are_close(tensor1.base_point, tensor2.base_point)",
+            "error": "GeometricViolation if tensors at different points"
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "tensor_contraction",
+          "name": "Tensor Contraction",
+          "tier": "Basic",
+          "complexity": "O(n)",
+          "description": "Contract tensor indices to integrate semantic information",
+          "mathematical_foundation": {
+            "purpose": "Reduces tensor rank while preserving geometric meaning",
+            "method": "Use metric tensor for index raising/lowering"
+          },
+          "algorithm": {
+            "name": "contract_tensor",
+            "inputs": [
+              {
+                "name": "tensor",
+                "type": "GeometricTensor",
+                "description": "Tensor to contract"
+              },
+              {
+                "name": "indices",
+                "type": "tuple",
+                "description": "Indices to contract (i, j)"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "contracted",
+                "type": "GeometricTensor",
+                "description": "Contracted tensor"
+              }
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "action": "Get metric tensor at base point"
+              },
+              {
+                "step": 2,
+                "action": "Perform contraction using metric"
+              },
+              {
+                "step": 3,
+                "action": "Return new geometric tensor"
+              }
+            ]
+          },
+          "determinism_tier": "D0"
+        },
+        {
+          "id": "tensor_invariants",
+          "name": "Geometric Tensor Invariants",
+          "tier": "Pro",
+          "complexity": "O(n³)",
+          "description": "Compute scalar invariants that characterize tensor geometrically",
+          "mathematical_foundation": {
+            "purpose": "Semantic fingerprints - unchanged under isometries",
+            "invariants": [
+              "Trace",
+              "Determinant",
+              "Norm",
+              "Eigenvalue spectrum"
+            ]
+          },
+          "algorithm": {
+            "name": "compute_tensor_invariants",
+            "inputs": [
+              {
+                "name": "tensor",
+                "type": "GeometricTensor",
+                "description": "Tensor to analyze"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "invariants",
+                "type": "dict",
+                "description": "Dictionary of invariant values"
+              }
+            ],
+            "invariants": {
+              "trace": "Contraction with metric",
+              "determinant": "det(tensor.components)",
+              "norm": "sqrt(tensor · tensor)",
+              "eigenvalues": "Sorted real eigenvalues"
+            }
+          },
+          "determinism_tier": "D1"
+        }
+      ]
+    }
+  }
+}

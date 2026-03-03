@@ -1,0 +1,1950 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "nvm-geometric-query-dsl",
+  "name": "geometric_query_dsl",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "geometric_query_dsl",
+    "types": [
+      {
+        "name": "GeometricQuery",
+        "docstring": "Complete geometric query specification",
+        "fields": [
+          {
+            "name": "query_id",
+            "type": "string"
+          },
+          {
+            "name": "query_type",
+            "type": "string"
+          },
+          {
+            "name": "select_clause",
+            "type": "SelectClause"
+          },
+          {
+            "name": "from_clause",
+            "type": "FromClause"
+          },
+          {
+            "name": "where_clause",
+            "type": "WhereClause"
+          },
+          {
+            "name": "join_clauses",
+            "type": "array"
+          },
+          {
+            "name": "group_by",
+            "type": "GroupByClause"
+          },
+          {
+            "name": "having",
+            "type": "HavingClause"
+          },
+          {
+            "name": "order_by",
+            "type": "OrderByClause"
+          },
+          {
+            "name": "limit",
+            "type": "i64"
+          },
+          {
+            "name": "offset",
+            "type": "i64"
+          },
+          {
+            "name": "hints",
+            "type": "QueryHints"
+          }
+        ]
+      },
+      {
+        "name": "SelectClause",
+        "docstring": "SELECT clause with geometric expressions",
+        "fields": [
+          {
+            "name": "distinct",
+            "type": "bool"
+          },
+          {
+            "name": "expressions",
+            "type": "array"
+          },
+          {
+            "name": "into",
+            "type": "string",
+            "description": "Target for query results"
+          }
+        ]
+      },
+      {
+        "name": "SelectExpression",
+        "docstring": "Expression in SELECT clause",
+        "fields": [
+          {
+            "name": "expression",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "alias",
+            "type": "string"
+          },
+          {
+            "name": "aggregate",
+            "type": "AggregateFunction"
+          }
+        ]
+      },
+      {
+        "name": "GeometricExpression",
+        "docstring": "Expression involving geometric operations",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "field_ref",
+            "type": "FieldReference"
+          },
+          {
+            "name": "function",
+            "type": "GeometricFunction"
+          },
+          {
+            "name": "literal",
+            "type": "GeometricLiteral"
+          },
+          {
+            "name": "subquery",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "case_expr",
+            "type": "CaseExpression"
+          }
+        ]
+      },
+      {
+        "name": "FieldReference",
+        "docstring": "Reference to a field in a geometric entity",
+        "fields": [
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "field",
+            "type": "string"
+          },
+          {
+            "name": "component",
+            "type": "string",
+            "description": "For vector fields: x, y, z, t, or index"
+          }
+        ]
+      },
+      {
+        "name": "GeometricFunction",
+        "docstring": "Geometric function call",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "arguments",
+            "type": "array"
+          },
+          {
+            "name": "options",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "GeometricLiteral",
+        "docstring": "Literal geometric value",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "coordinates",
+            "type": "array"
+          },
+          {
+            "name": "manifold",
+            "type": "string"
+          },
+          {
+            "name": "curvature",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "CaseExpression",
+        "docstring": "CASE expression for conditional logic",
+        "fields": [
+          {
+            "name": "when_clauses",
+            "type": "array"
+          },
+          {
+            "name": "else_result",
+            "type": "GeometricExpression"
+          }
+        ]
+      },
+      {
+        "name": "WhenClause",
+        "docstring": "WHEN clause in CASE expression",
+        "fields": [
+          {
+            "name": "condition",
+            "type": "GeometricPredicate"
+          },
+          {
+            "name": "result",
+            "type": "GeometricExpression"
+          }
+        ]
+      },
+      {
+        "name": "AggregateFunction",
+        "docstring": "Aggregate function for geometric data",
+        "fields": [
+          {
+            "name": "function",
+            "type": "string"
+          },
+          {
+            "name": "distinct",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "FromClause",
+        "docstring": "FROM clause specifying data sources",
+        "fields": [
+          {
+            "name": "sources",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "DataSource",
+        "docstring": "Data source in FROM clause",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "alias",
+            "type": "string"
+          },
+          {
+            "name": "subquery",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "function_call",
+            "type": "TableFunction"
+          },
+          {
+            "name": "index_hint",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "TableFunction",
+        "docstring": "Table-valued function",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "arguments",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "WhereClause",
+        "docstring": "WHERE clause with geometric predicates",
+        "fields": [
+          {
+            "name": "predicate",
+            "type": "GeometricPredicate"
+          }
+        ]
+      },
+      {
+        "name": "GeometricPredicate",
+        "docstring": "Predicate for filtering geometric data",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "comparison",
+            "type": "ComparisonPredicate"
+          },
+          {
+            "name": "spatial",
+            "type": "SpatialPredicate"
+          },
+          {
+            "name": "logical",
+            "type": "LogicalPredicate"
+          },
+          {
+            "name": "exists",
+            "type": "ExistsPredicate"
+          },
+          {
+            "name": "in_predicate",
+            "type": "InPredicate"
+          },
+          {
+            "name": "between",
+            "type": "BetweenPredicate"
+          }
+        ]
+      },
+      {
+        "name": "ComparisonPredicate",
+        "docstring": "Comparison predicate",
+        "fields": [
+          {
+            "name": "left",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "operator",
+            "type": "string"
+          },
+          {
+            "name": "right",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "tolerance",
+            "type": "f64",
+            "description": "For approximate equality"
+          }
+        ]
+      },
+      {
+        "name": "SpatialPredicate",
+        "docstring": "Spatial predicate for geometric filtering",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "subject",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "reference",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "LogicalPredicate",
+        "docstring": "Logical combination of predicates",
+        "fields": [
+          {
+            "name": "operator",
+            "type": "string"
+          },
+          {
+            "name": "operands",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "ExistsPredicate",
+        "docstring": "EXISTS subquery predicate",
+        "fields": [
+          {
+            "name": "subquery",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "negated",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "InPredicate",
+        "docstring": "IN predicate",
+        "fields": [
+          {
+            "name": "expression",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "values",
+            "type": "array"
+          },
+          {
+            "name": "subquery",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "negated",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "BetweenPredicate",
+        "docstring": "BETWEEN predicate for ranges",
+        "fields": [
+          {
+            "name": "expression",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "lower",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "upper",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "negated",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "JoinClause",
+        "docstring": "JOIN clause for geometric joins",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "type": "DataSource"
+          },
+          {
+            "name": "condition",
+            "type": "JoinCondition"
+          },
+          {
+            "name": "spatial_join",
+            "type": "SpatialJoinSpec"
+          }
+        ]
+      },
+      {
+        "name": "JoinCondition",
+        "docstring": "Condition for join",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "predicate",
+            "type": "GeometricPredicate"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "SpatialJoinSpec",
+        "docstring": "Specification for spatial join",
+        "fields": [
+          {
+            "name": "join_type",
+            "type": "string"
+          },
+          {
+            "name": "left_geometry",
+            "type": "FieldReference"
+          },
+          {
+            "name": "right_geometry",
+            "type": "FieldReference"
+          },
+          {
+            "name": "threshold",
+            "type": "f64"
+          },
+          {
+            "name": "k",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "GroupByClause",
+        "docstring": "GROUP BY clause",
+        "fields": [
+          {
+            "name": "expressions",
+            "type": "array"
+          },
+          {
+            "name": "rollup",
+            "type": "bool"
+          },
+          {
+            "name": "cube",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "HavingClause",
+        "docstring": "HAVING clause for group filtering",
+        "fields": [
+          {
+            "name": "predicate",
+            "type": "GeometricPredicate"
+          }
+        ]
+      },
+      {
+        "name": "OrderByClause",
+        "docstring": "ORDER BY clause",
+        "fields": [
+          {
+            "name": "items",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "OrderByItem",
+        "docstring": "Item in ORDER BY clause",
+        "fields": [
+          {
+            "name": "expression",
+            "type": "GeometricExpression"
+          },
+          {
+            "name": "direction",
+            "type": "string"
+          },
+          {
+            "name": "nulls",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "QueryHints",
+        "docstring": "Hints for query optimizer",
+        "fields": [
+          {
+            "name": "use_index",
+            "type": "array"
+          },
+          {
+            "name": "force_scan",
+            "type": "bool"
+          },
+          {
+            "name": "parallel_degree",
+            "type": "i64"
+          },
+          {
+            "name": "max_memory_mb",
+            "type": "i64"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          },
+          {
+            "name": "approximate",
+            "type": "bool"
+          },
+          {
+            "name": "approximation_factor",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "QueryPlan",
+        "docstring": "Execution plan for a query",
+        "fields": [
+          {
+            "name": "plan_id",
+            "type": "string"
+          },
+          {
+            "name": "query_id",
+            "type": "string"
+          },
+          {
+            "name": "root_operator",
+            "type": "PlanOperator"
+          },
+          {
+            "name": "estimated_cost",
+            "type": "CostEstimate"
+          },
+          {
+            "name": "statistics",
+            "type": "PlanStatistics"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "PlanOperator",
+        "docstring": "Operator in query plan",
+        "fields": [
+          {
+            "name": "operator_id",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "children",
+            "type": "array"
+          },
+          {
+            "name": "properties",
+            "type": "string"
+          },
+          {
+            "name": "estimated_rows",
+            "type": "i64"
+          },
+          {
+            "name": "estimated_cost",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "CostEstimate",
+        "docstring": "Cost estimate for query execution",
+        "fields": [
+          {
+            "name": "cpu_cost",
+            "type": "f64"
+          },
+          {
+            "name": "io_cost",
+            "type": "f64"
+          },
+          {
+            "name": "memory_cost",
+            "type": "f64"
+          },
+          {
+            "name": "network_cost",
+            "type": "f64"
+          },
+          {
+            "name": "total_cost",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "PlanStatistics",
+        "docstring": "Statistics for query plan",
+        "fields": [
+          {
+            "name": "estimated_rows",
+            "type": "i64"
+          },
+          {
+            "name": "estimated_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "distinct_values",
+            "type": "i64"
+          },
+          {
+            "name": "null_fraction",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "GeometricIndex",
+        "docstring": "Index structure for geometric data",
+        "fields": [
+          {
+            "name": "index_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          },
+          {
+            "name": "parameters",
+            "type": "IndexParameters"
+          },
+          {
+            "name": "statistics",
+            "type": "IndexStatistics"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "IndexParameters",
+        "docstring": "Parameters for index construction",
+        "fields": [
+          {
+            "name": "manifold",
+            "type": "string"
+          },
+          {
+            "name": "curvature",
+            "type": "f64"
+          },
+          {
+            "name": "dimension",
+            "type": "i64"
+          },
+          {
+            "name": "fanout",
+            "type": "i64"
+          },
+          {
+            "name": "fill_factor",
+            "type": "f64"
+          },
+          {
+            "name": "split_strategy",
+            "type": "string"
+          },
+          {
+            "name": "distance_function",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "IndexStatistics",
+        "docstring": "Statistics for a geometric index",
+        "fields": [
+          {
+            "name": "entry_count",
+            "type": "i64"
+          },
+          {
+            "name": "height",
+            "type": "i64"
+          },
+          {
+            "name": "leaf_pages",
+            "type": "i64"
+          },
+          {
+            "name": "internal_pages",
+            "type": "i64"
+          },
+          {
+            "name": "average_fill",
+            "type": "f64"
+          },
+          {
+            "name": "last_rebuild",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "QueryResult",
+        "docstring": "Result of query execution",
+        "fields": [
+          {
+            "name": "result_id",
+            "type": "string"
+          },
+          {
+            "name": "query_id",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          },
+          {
+            "name": "rows",
+            "type": "array"
+          },
+          {
+            "name": "row_count",
+            "type": "i64"
+          },
+          {
+            "name": "has_more",
+            "type": "bool"
+          },
+          {
+            "name": "continuation_token",
+            "type": "string"
+          },
+          {
+            "name": "execution_stats",
+            "type": "ExecutionStats"
+          },
+          {
+            "name": "validation_result",
+            "type": "ValidationResult"
+          }
+        ]
+      },
+      {
+        "name": "ResultColumn",
+        "docstring": "Column in query result",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "geometric_type",
+            "type": "string"
+          },
+          {
+            "name": "nullable",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "ExecutionStats",
+        "docstring": "Statistics from query execution",
+        "fields": [
+          {
+            "name": "elapsed_ms",
+            "type": "i64"
+          },
+          {
+            "name": "cpu_time_ms",
+            "type": "i64"
+          },
+          {
+            "name": "rows_scanned",
+            "type": "i64"
+          },
+          {
+            "name": "rows_returned",
+            "type": "i64"
+          },
+          {
+            "name": "index_seeks",
+            "type": "i64"
+          },
+          {
+            "name": "index_scans",
+            "type": "i64"
+          },
+          {
+            "name": "memory_used_mb",
+            "type": "f64"
+          },
+          {
+            "name": "geometric_ops",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "ValidationResult",
+        "docstring": "Result of geometric validation on query results",
+        "fields": [
+          {
+            "name": "valid",
+            "type": "bool"
+          },
+          {
+            "name": "checks_performed",
+            "type": "array"
+          },
+          {
+            "name": "violations",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "ValidationViolation",
+        "docstring": "Violation detected during validation",
+        "fields": [
+          {
+            "name": "check",
+            "type": "string"
+          },
+          {
+            "name": "row_index",
+            "type": "i64"
+          },
+          {
+            "name": "column",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "severity",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "parse_query",
+        "doc": "Parse a geometric query string into AST",
+        "params": [
+          {
+            "name": "query_string",
+            "type": "string"
+          },
+          {
+            "name": "options",
+            "type": "ParseOptions"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "query_string is not empty",
+            "query_string uses valid GQDSL syntax"
+          ]
+        }
+      },
+      {
+        "name": "optimize_query",
+        "doc": "Optimize query and generate execution plan",
+        "params": [
+          {
+            "name": "query",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "optimization_level",
+            "type": "string"
+          },
+          {
+            "name": "statistics",
+            "type": "TableStatistics"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "query is semantically valid",
+            "referenced tables have statistics"
+          ]
+        }
+      },
+      {
+        "name": "execute_query",
+        "doc": "Execute a query plan and return results",
+        "params": [
+          {
+            "name": "plan",
+            "type": "QueryPlan"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          },
+          {
+            "name": "fetch_size",
+            "type": "i64"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "plan is valid and not expired",
+            "required resources are available"
+          ]
+        }
+      },
+      {
+        "name": "create_index",
+        "doc": "Create a geometric index on a table",
+        "params": [
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          },
+          {
+            "name": "index_type",
+            "type": "string"
+          },
+          {
+            "name": "parameters",
+            "type": "IndexParameters"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "table exists",
+            "columns are geometric types",
+            "no conflicting index exists"
+          ]
+        }
+      },
+      {
+        "name": "drop_index",
+        "doc": "Drop a geometric index",
+        "params": [
+          {
+            "name": "index_name",
+            "type": "string"
+          },
+          {
+            "name": "if_exists",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "index exists or if_exists is true"
+          ]
+        }
+      },
+      {
+        "name": "rebuild_index",
+        "doc": "Rebuild a geometric index for better performance",
+        "params": [
+          {
+            "name": "index_name",
+            "type": "string"
+          },
+          {
+            "name": "online",
+            "type": "bool"
+          },
+          {
+            "name": "new_parameters",
+            "type": "IndexParameters"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "index exists",
+            "if online, table is not locked"
+          ]
+        }
+      },
+      {
+        "name": "analyze_table",
+        "doc": "Analyze table and update statistics for query optimization",
+        "params": [
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "array"
+          },
+          {
+            "name": "sample_rate",
+            "type": "f64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "table exists"
+          ]
+        }
+      },
+      {
+        "name": "explain_query",
+        "doc": "Explain query execution plan",
+        "params": [
+          {
+            "name": "query",
+            "type": "GeometricQuery"
+          },
+          {
+            "name": "format",
+            "type": "string"
+          },
+          {
+            "name": "analyze",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "query is valid"
+          ]
+        }
+      },
+      {
+        "name": "validate_result",
+        "doc": "Validate geometric consistency of query results",
+        "params": [
+          {
+            "name": "result",
+            "type": "QueryResult"
+          },
+          {
+            "name": "validation_level",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "result contains geometric data"
+          ]
+        }
+      },
+      {
+        "name": "nearest_neighbor_query",
+        "doc": "Execute optimized k-nearest neighbor query",
+        "params": [
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "column",
+            "type": "string"
+          },
+          {
+            "name": "query_point",
+            "type": "GeometricLiteral"
+          },
+          {
+            "name": "k",
+            "type": "i64"
+          },
+          {
+            "name": "filter",
+            "type": "GeometricPredicate"
+          },
+          {
+            "name": "max_distance",
+            "type": "f64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "table and column exist",
+            "query_point is on same manifold as data"
+          ]
+        }
+      },
+      {
+        "name": "range_query",
+        "doc": "Execute range query within hyperbolic ball",
+        "params": [
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "column",
+            "type": "string"
+          },
+          {
+            "name": "center",
+            "type": "GeometricLiteral"
+          },
+          {
+            "name": "radius",
+            "type": "f64"
+          },
+          {
+            "name": "filter",
+            "type": "GeometricPredicate"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "table and column exist",
+            "radius is positive"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "geometric_query_dsl",
+        "version": "1.0.0",
+        "description": "Geometric Query DSL for HyperSync - SQL-like query language for hyperbolic space operations including SELECT, WHERE, JOIN on geometric properties, with query optimization and hyperbolic space indexing",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16T00:00:00Z",
+        "updated": "2026-01-16T00:00:00Z",
+        "stunir_version": "1.0",
+        "domain": "hypersync.query.geometric_dsl",
+        "conformance_level": 2,
+        "dependencies": [
+          "hyperbolic_core",
+          "manifold_operations",
+          "index_structures"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        },
+        "authors": [
+          "HyperSync Query Team"
+        ],
+        "operational_model": {
+          "query_paradigm": "Declarative SQL-like syntax for hyperbolic geometry",
+          "optimization": "Cost-based query optimization with geometric awareness",
+          "indexing": "Hyperbolic-adapted R-tree and KD-tree structures",
+          "validation": "Query result geometric consistency validation"
+        },
+        "tags": [
+          "query-language",
+          "dsl",
+          "geometric-indexing",
+          "hyperbolic-search",
+          "geometric"
+        ]
+      },
+      "tests": {
+        "conformance_blocks": [
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "gqdsl.parse.basic",
+            "metadata": {
+              "title": "GQDSL Basic Parsing Conformance",
+              "description": "Validates parsing of basic geometric queries",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Query Team"
+              ],
+              "tags": [
+                "parsing",
+                "dsl",
+                "basic"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/basic_queries.json",
+                  "sha256": "abcdef0123456789012345678901234567890123456789012345678901234567",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "bcdef01234567890123456789012345678901234567890123456789012345678",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "query_parser"
+                ],
+                "edges": []
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "none"
+              },
+              "time_model": {
+                "clock": "physical"
+              },
+              "crypto_capabilities": {
+                "enc": "none",
+                "auth": "none",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "basic",
+                "export": "stdout"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "query_request",
+                  "sensitivity": "public"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "query.parse",
+                  "intent": "custom",
+                  "qos": "at_most_once",
+                  "ordering": "none"
+                }
+              ],
+              "headers": {
+                "causality": "lamport",
+                "trace": "disabled",
+                "clearance_levels": [
+                  "public"
+                ],
+                "required_headers": [
+                  "msg_id"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 10.0,
+                  "delta": 0.001,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.0
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "parse_select",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "query_parser",
+                  "to": "query_parser",
+                  "request": {
+                    "action": "parse",
+                    "query": "SELECT embedding, hyperbolic_distance(embedding, POINT(1,0,0)) AS dist FROM embeddings WHERE dist < 5.0"
+                  },
+                  "timeout_ms": 1000
+                },
+                "save_as": "parse_result"
+              }
+            ],
+            "checks": {
+              "invariants": [
+                {
+                  "id": "INV.DIST.CORRECTNESS",
+                  "metric": "lorentz"
+                }
+              ],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$parse_result",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 1000,
+                "max_memory_mb": 128
+              }
+            },
+            "coverage": {
+              "claims": [
+                "GQDSL-001",
+                "GQDSL-002"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "GQDSL-001",
+                  "step": "parse_select",
+                  "check": "routing.success"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "gqdsl.index.hyperbolic_rtree",
+            "metadata": {
+              "title": "Hyperbolic R-tree Index Conformance",
+              "description": "Validates hyperbolic R-tree index operations",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Query Team"
+              ],
+              "tags": [
+                "index",
+                "rtree",
+                "hyperbolic"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/index_data.json",
+                  "sha256": "cdef012345678901234567890123456789012345678901234567890123456789",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "def0123456789012345678901234567890123456789012345678901234567890",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "index_manager"
+                ],
+                "edges": []
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "none"
+              },
+              "time_model": {
+                "clock": "physical"
+              },
+              "crypto_capabilities": {
+                "enc": "none",
+                "auth": "none",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "basic",
+                "export": "stdout"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "index_request",
+                  "sensitivity": "internal"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "index.operations",
+                  "intent": "control",
+                  "qos": "at_least_once",
+                  "ordering": "per_key"
+                }
+              ],
+              "headers": {
+                "causality": "lamport",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "internal"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "table_name"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 10.0,
+                  "delta": 0.001,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.1
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.1
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "create_rtree",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "index_manager",
+                  "to": "index_manager",
+                  "request": {
+                    "action": "create_index",
+                    "table": "embeddings",
+                    "columns": [
+                      "embedding"
+                    ],
+                    "type": "hyperbolic_rtree"
+                  },
+                  "timeout_ms": 30000
+                },
+                "save_as": "index_result"
+              },
+              {
+                "name": "query_nearest",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "index_manager",
+                  "to": "index_manager",
+                  "request": {
+                    "action": "knn_query",
+                    "query_point": [
+                      1.0,
+                      0.05,
+                      0.05
+                    ],
+                    "k": 2
+                  },
+                  "timeout_ms": 5000
+                },
+                "save_as": "knn_result"
+              }
+            ],
+            "checks": {
+              "invariants": [
+                {
+                  "id": "INV.DIST.CORRECTNESS",
+                  "metric": "lorentz"
+                }
+              ],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$index_result",
+                  "expected": {
+                    "success": true
+                  }
+                },
+                {
+                  "kind": "routing.success",
+                  "target": "$knn_result",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "index.operations",
+                  "expected": {
+                    "satisfied": true
+                  }
+                }
+              ],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 60000,
+                "max_memory_mb": 512
+              }
+            },
+            "coverage": {
+              "claims": [
+                "GQDSL-003",
+                "GQDSL-004",
+                "GQDSL-005"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "GQDSL-003",
+                  "step": "create_rtree",
+                  "check": "routing.success"
+                },
+                {
+                  "claim_id": "GQDSL-004",
+                  "step": "query_nearest",
+                  "check": "INV.DIST.CORRECTNESS"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "gqdsl.optimization.cost_based",
+            "metadata": {
+              "title": "Cost-Based Query Optimization",
+              "description": "Validates cost-based query optimizer generates efficient plans",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Query Team"
+              ],
+              "tags": [
+                "optimization",
+                "cost-based",
+                "planning"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/optimization_queries.json",
+                  "sha256": "ef01234567890123456789012345678901234567890123456789012345678901",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "f012345678901234567890123456789012345678901234567890123456789012",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "optimizer"
+                ],
+                "edges": []
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "none"
+              },
+              "time_model": {
+                "clock": "physical"
+              },
+              "crypto_capabilities": {
+                "enc": "none",
+                "auth": "none",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "basic",
+                "export": "stdout"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "optimize_request",
+                  "sensitivity": "public"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "query.optimize",
+                  "intent": "custom",
+                  "qos": "at_most_once",
+                  "ordering": "none"
+                }
+              ],
+              "headers": {
+                "causality": "lamport",
+                "trace": "disabled",
+                "clearance_levels": [
+                  "public"
+                ],
+                "required_headers": [
+                  "msg_id"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 10.0,
+                  "delta": 0.001,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "optimize_join",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "optimizer",
+                  "to": "optimizer",
+                  "request": {
+                    "action": "optimize",
+                    "query": "$fixtures.join_query"
+                  },
+                  "timeout_ms": 5000
+                },
+                "save_as": "plan"
+              }
+            ],
+            "checks": {
+              "invariants": [],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$plan",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 5000,
+                "max_memory_mb": 256
+              }
+            },
+            "coverage": {
+              "claims": [
+                "GQDSL-006",
+                "GQDSL-007"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "GQDSL-006",
+                  "step": "optimize_join",
+                  "check": "routing.success"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

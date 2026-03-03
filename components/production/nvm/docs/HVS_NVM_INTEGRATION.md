@@ -1,4 +1,4 @@
-# HVS-NVM Integration Specification
+# HVS & NVM Integration Specification
 ## Version 1.0.0 | HyperSync Integration Layer
 
 ---

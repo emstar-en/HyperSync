@@ -1,0 +1,459 @@
+{
+  "schema": "nvm.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "indexing",
+  "description": "Pipeline indexing kernels - orchestrated indexing workflows for NVM",
+  "kernels": [
+    {
+      "kernel_id": "pipe_index_search_pipeline",
+      "name": "nvm_index_search_pipeline",
+      "description": "Complete search pipeline with access control and result ranking",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "object",
+          "description": "Search query (text or embedding)"
+        },
+        {
+          "name": "filters",
+          "type": "object",
+          "optional": true,
+          "description": "Metadata filters"
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "default": 10,
+          "description": "Number of results"
+        },
+        {
+          "name": "requestor_id",
+          "type": "string",
+          "description": "Requesting entity ID"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "element_type": "object",
+          "description": "Search results with data and metadata"
+        },
+        {
+          "name": "total_matches",
+          "type": "integer",
+          "description": "Total matching documents"
+        },
+        {
+          "name": "search_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Search execution time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_index_semantic_search",
+          "description": "Execute semantic search"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_index_metadata_query",
+          "description": "Apply metadata filters",
+          "optional": true
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Filter by access permissions"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_block_batch_retrieve",
+          "description": "Retrieve result blocks"
+        }
+      ],
+      "dependencies": [
+        "algo_index_semantic_search",
+        "algo_index_hybrid_search",
+        "algo_block_batch_retrieve"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_pipe_index_update_pipeline",
+      "name": "nvm_index_update_pipeline",
+      "description": "Complete pipeline for updating index entries",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(k) where k = number of updates",
+      "inputs": [
+        {
+          "name": "updates",
+          "type": "array",
+          "element_type": "object",
+          "description": "Index updates to apply"
+        },
+        {
+          "name": "sync_to_hvs",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to sync changes to HVS"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "updated_count",
+          "type": "integer",
+          "description": "Number of entries updated"
+        },
+        {
+          "name": "hvs_sync_status",
+          "type": "object",
+          "optional": true,
+          "description": "HVS synchronization status"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_algo_index_batch_update",
+          "description": "Apply batch updates"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_index_hvs_sync",
+          "description": "Sync to HVS master index",
+          "optional": true
+        }
+      ],
+      "dependencies": [
+        "nvm_algo_index_batch_update",
+        "algo_index_hvs_sync"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_index_rebuild_pipeline",
+      "name": "nvm_index_rebuild_pipeline",
+      "description": "Complete pipeline for rebuilding index from storage",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "rebuild_scope",
+          "type": "enum",
+          "values": [
+            "full",
+            "block_class",
+            "incremental"
+          ],
+          "default": "incremental",
+          "description": "Scope of rebuild"
+        },
+        {
+          "name": "embedding_model",
+          "type": "string",
+          "description": "Model for embedding generation"
+        },
+        {
+          "name": "validate_after",
+          "type": "boolean",
+          "default": true,
+          "description": "Validate index after rebuild"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "entries_created",
+          "type": "integer",
+          "description": "Number of index entries created"
+        },
+        {
+          "name": "validation_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "optional": true,
+          "description": "Index validation score"
+        },
+        {
+          "name": "rebuild_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Total rebuild time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_storage_stats_get",
+          "description": "Get blocks to index"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_algo_index_rebuild",
+          "description": "Rebuild index entries"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_index_deduplicate_entries",
+          "description": "Remove duplicate entries"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_index_hvs_sync",
+          "description": "Sync with HVS"
+        }
+      ],
+      "dependencies": [
+        "nvm_algo_index_rebuild",
+        "algo_index_deduplicate_entries",
+        "algo_index_hvs_sync"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_pipe_index_export_pipeline",
+      "name": "nvm_index_export_pipeline",
+      "description": "Complete pipeline for exporting index for offline use",
+      "storage_tier": [
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "export_format",
+          "type": "string",
+          "default": "binary",
+          "description": "Export format"
+        },
+        {
+          "name": "include_blocks",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to include block data"
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "description": "Export destination path"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "export_path",
+          "type": "string",
+          "description": "Path to exported index"
+        },
+        {
+          "name": "entries_exported",
+          "type": "integer",
+          "description": "Number of entries exported"
+        },
+        {
+          "name": "export_size_bytes",
+          "type": "integer",
+          "description": "Total export size"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_algo_index_export",
+          "description": "Export index data"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_block_compress",
+          "description": "Compress export"
+        }
+      ],
+      "dependencies": [
+        "nvm_algo_index_export",
+        "prim_block_compress"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_index_cluster_pipeline",
+      "name": "nvm_index_cluster_pipeline",
+      "description": "Complete pipeline for clustering and organizing index",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "clustering_config",
+          "type": "object",
+          "description": "Clustering configuration"
+        },
+        {
+          "name": "update_metadata",
+          "type": "boolean",
+          "default": true,
+          "description": "Update block metadata with cluster assignments"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clusters",
+          "type": "array",
+          "element_type": "object",
+          "description": "Cluster assignments"
+        },
+        {
+          "name": "quality_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Clustering quality score"
+        },
+        {
+          "name": "blocks_updated",
+          "type": "integer",
+          "description": "Blocks with updated metadata"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_index_cluster_blocks",
+          "description": "Cluster blocks by similarity"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_block_metadata_update",
+          "description": "Update metadata with cluster IDs",
+          "optional": true
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_index_entry_update",
+          "description": "Update index entries with cluster info"
+        }
+      ],
+      "dependencies": [
+        "algo_index_cluster_blocks",
+        "prim_block_metadata_update"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_index_sync_pipeline",
+      "name": "nvm_index_sync_pipeline",
+      "description": "Complete pipeline for synchronizing index with HVS",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = number of changes",
+      "inputs": [
+        {
+          "name": "sync_direction",
+          "type": "enum",
+          "values": [
+            "push",
+            "pull",
+            "bidirectional"
+          ],
+          "default": "bidirectional",
+          "description": "Sync direction"
+        },
+        {
+          "name": "conflict_resolution",
+          "type": "enum",
+          "values": [
+            "local_wins",
+            "remote_wins",
+            "newest_wins",
+            "manual"
+          ],
+          "default": "newest_wins",
+          "description": "Conflict resolution strategy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "entries_synced",
+          "type": "integer",
+          "description": "Number of entries synchronized"
+        },
+        {
+          "name": "conflicts",
+          "type": "array",
+          "element_type": "object",
+          "description": "Conflicts encountered"
+        },
+        {
+          "name": "sync_timestamp",
+          "type": "string",
+          "description": "New sync timestamp"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_index_hvs_sync",
+          "description": "Sync with HVS master index"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_index_deduplicate_entries",
+          "description": "Clean up duplicates after sync"
+        }
+      ],
+      "dependencies": [
+        "algo_index_hvs_sync",
+        "algo_index_deduplicate_entries"
+      ],
+      "hvs_integration": {
+        "requires_hvs": true
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 6
+}

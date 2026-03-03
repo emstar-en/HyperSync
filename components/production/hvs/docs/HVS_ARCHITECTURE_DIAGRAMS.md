@@ -1,5 +1,5 @@
-# HVS-NVM Architecture Diagrams
-## Version 1.0.0 | Visual System Reference
+# HVS Architecture Diagrams
+## Version 1.0.0 | Hyper Vector System Reference
 
 ---
 

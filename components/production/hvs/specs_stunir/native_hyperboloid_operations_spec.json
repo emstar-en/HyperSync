@@ -1,0 +1,155 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-native-hyperboloid-operations-spec",
+  "name": "native_hyperboloid_operations_spec",
+  "version": "1.1.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "native_hyperboloid_operations_spec",
+    "docstring": "Native hyperboloid geometry operations for Lorentz model H^n with deterministic numerics",
+    "types": [
+      {
+        "name": "HyperboloidPoint",
+        "docstring": "Point on unit hyperboloid H^n (upper sheet, x_0 > 0)",
+        "fields": [
+          { "name": "coords", "type": "array", "description": "Coordinates (x_0, x_1, ..., x_n) with Lorentz inner product -1" }
+        ]
+      },
+      {
+        "name": "TangentVector",
+        "docstring": "Tangent vector at a point on H^n",
+        "fields": [
+          { "name": "base_point", "type": "HyperboloidPoint" },
+          { "name": "components", "type": "array", "description": "Tangent space components" }
+        ]
+      },
+      {
+        "name": "GeometryTolerances",
+        "docstring": "Numeric tolerances for geometry operations",
+        "fields": [
+          { "name": "distance_tol", "type": "f64", "description": "Tolerance for distance comparisons" },
+          { "name": "holonomy_tol", "type": "f64", "description": "Bound for holonomy angle defect" },
+          { "name": "small_norm_eps", "type": "f64", "description": "Threshold for small-norm series guards" }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "Lorentz_Distance",
+        "doc": "Geodesic distance on H^n: d(x,y) = arcosh(-⟨x,y⟩_L)",
+        "params": [
+          { "name": "x", "type": "HyperboloidPoint" },
+          { "name": "y", "type": "HyperboloidPoint" },
+          { "name": "tol", "type": "GeometryTolerances" }
+        ],
+        "returns": "f64",
+        "metadata": {
+          "complexity": "O(1)",
+          "determinism": "D1",
+          "formula": "arcosh(-⟨x,y⟩_L) where ⟨x,y⟩_L = -x_0*y_0 + Σ x_i*y_i",
+          "numerics": "acosh_stable for inner product near 1; clamp to [-1-ε, -1+ε]"
+        }
+      },
+      {
+        "name": "Native_Exponential_Map",
+        "doc": "Exponential map on hyperboloid: Exp_x(v) = cosh(‖v‖_L) x + sinh(‖v‖_L) v/‖v‖_L",
+        "params": [
+          { "name": "x", "type": "HyperboloidPoint" },
+          { "name": "v", "type": "TangentVector" },
+          { "name": "tol", "type": "GeometryTolerances" }
+        ],
+        "returns": "HyperboloidPoint",
+        "metadata": {
+          "complexity": "O(1)",
+          "determinism": "D1",
+          "small_norm_guard": "series expansion for ‖v‖_L < ε"
+        }
+      },
+      {
+        "name": "Native_Logarithm_Map",
+        "doc": "Logarithm map on hyperboloid: Log_x(y) = d * w / sqrt(α^2 - 1) where α = -⟨x,y⟩_L, d = arcosh(α), w = y + α*x",
+        "params": [
+          { "name": "x", "type": "HyperboloidPoint" },
+          { "name": "y", "type": "HyperboloidPoint" },
+          { "name": "tol", "type": "GeometryTolerances" }
+        ],
+        "returns": "TangentVector",
+        "metadata": {
+          "complexity": "O(1)",
+          "determinism": "D1",
+          "inverse_property": "Log_x(Exp_x(v)) = v within tolerance"
+        }
+      },
+      {
+        "name": "Native_Semantic_Transport",
+        "doc": "Parallel transport on H^n: PT_{x→y}(v) = v + ⟨y,v⟩_L/(1+α) (x+y) where α = -⟨x,y⟩_L",
+        "params": [
+          { "name": "x", "type": "HyperboloidPoint" },
+          { "name": "y", "type": "HyperboloidPoint" },
+          { "name": "v", "type": "TangentVector" },
+          { "name": "tol", "type": "GeometryTolerances" }
+        ],
+        "returns": "TangentVector",
+        "metadata": {
+          "complexity": "O(1)",
+          "determinism": "D1",
+          "invariant": "preserves Lorentz inner product: ⟨PT(v),PT(w)⟩_L = ⟨v,w⟩_L"
+        }
+      },
+      {
+        "name": "Hyperbolic_Barycenter_Consensus",
+        "doc": "Karcher mean / barycenter on H^n: minimizer of Σ w_i d(x, x_i)^2",
+        "params": [
+          { "name": "points", "type": "array", "description": "Array of HyperboloidPoint" },
+          { "name": "weights", "type": "array", "description": "Optional weights (default uniform)" },
+          { "name": "tol", "type": "GeometryTolerances" },
+          { "name": "max_iterations", "type": "i32" }
+        ],
+        "returns": "HyperboloidPoint",
+        "metadata": {
+          "complexity": "O(n log n)",
+          "determinism": "D1",
+          "convergence": "unique minimizer (Hadamard guarantee); fixed step size with backtracking"
+        }
+      },
+      {
+        "name": "Native_Shadow_Region_Operations",
+        "doc": "Creates native shadow region by modifying local curvature for special operations",
+        "params": [
+          { "name": "center", "type": "HyperboloidPoint" },
+          { "name": "radius", "type": "f64" }
+        ],
+        "returns": "void",
+        "metadata": {
+          "complexity": "O(1)"
+        }
+      },
+      {
+        "name": "Holonomy_Tracking",
+        "doc": "Track holonomy around closed loops: angle defect θ = angle(v_initial, v_final) after parallel transport",
+        "params": [
+          { "name": "loop", "type": "array", "description": "Closed loop as array of HyperboloidPoint" },
+          { "name": "v", "type": "TangentVector" },
+          { "name": "tol", "type": "GeometryTolerances" }
+        ],
+        "returns": "f64",
+        "metadata": {
+          "complexity": "O(n)",
+          "determinism": "D1",
+          "bound": "|θ| < holonomy_tol for consistency validation"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1752 @@
+{
+  "schema": "hvs.kernel.registry.v1",
+  "version": "1.1.0",
+  "component": "hvs",
+  "component_name": "Hyper Vector System",
+  "description": "HVS Microkernel Registry - MLIR-aligned decomposition for universal spec generation - extended with policy geometry, identity/receipts, and consensus kernels",
+  "created": "2026-02-25",
+  "updated": "2026-03-02",
+  "dev_language": {
+    "description": "Intermediate development language tag for evaluation - production will be assembly",
+    "allowed_tags": [
+      "futhark",
+      "lean4",
+      "common-lisp",
+      "petalisp",
+      "clojure",
+      "prolog"
+    ],
+    "usage": "Non-binding hint for dev evaluation; specs remain language-agnostic"
+  },
+  "kernel_layers": {
+    "primitive": {
+      "description": "Atomic math/geometry units - minimal computational steps",
+      "target_complexity": "O(1)",
+      "fusion_eligible": true
+    },
+    "algorithmic": {
+      "description": "Composite math operations built from primitives",
+      "target_complexity": "O(n) to O(n log n)",
+      "fusion_eligible": true
+    },
+    "pipeline": {
+      "description": "Batched/compound operations for search, consensus, bridging",
+      "target_complexity": "O(n) to O(n log n)",
+      "fusion_eligible": false
+    }
+  },
+  "geometry_regimes": {
+    "poincare": {
+      "description": "Poincar\u00e9 Ball model (bounded hyperbolic)",
+      "curvature": -1,
+      "notation": "B^n",
+      "preferred_for": [
+        "visualization",
+        "hierarchical_data"
+      ]
+    },
+    "hyperboloid": {
+      "description": "Hyperboloid/Lorentz model (unbounded hyperbolic)",
+      "curvature": -1,
+      "notation": "H^n",
+      "preferred_for": [
+        "training",
+        "synchronization",
+        "production"
+      ]
+    },
+    "euclidean": {
+      "description": "Flat Euclidean space",
+      "curvature": 0,
+      "notation": "E^n",
+      "preferred_for": [
+        "compatibility",
+        "fallback"
+      ]
+    },
+    "spherical": {
+      "description": "Spherical space (positive curvature)",
+      "curvature": 1,
+      "notation": "S^n",
+      "preferred_for": [
+        "consensus",
+        "bft"
+      ]
+    },
+    "lorentzian": {
+      "description": "Lorentzian/de Sitter space (causal structure)",
+      "curvature": 1,
+      "notation": "dS^n",
+      "preferred_for": [
+        "cost_optimization",
+        "temporal_ordering"
+      ]
+    }
+  },
+  "determinism_tiers": {
+    "D0": "Full determinism - identical outputs for identical inputs, no floating-point ambiguity",
+    "D1": "Geometric determinism - deterministic within geometry regime, bounded numerical error",
+    "D2": "Statistical determinism - deterministic in distribution, allows sampling variance"
+  },
+  "kernel_usage": {
+    "version": "1.1.0",
+    "last_updated": "2026-03-02",
+    "usage_docs": [
+      "docs/04_COMPONENTS/HVS_KERNEL_USAGE.md"
+    ],
+    "naming_conventions": {
+      "kernel_id_prefixes": ["prim_", "algo_", "pipe_"],
+      "name_uniqueness": "Kernel names must be component-prefixed and unique across all components.",
+      "component_prefix": "hvs_"
+    },
+    "layering_rules": {
+      "primitive": "Atomic geometry or consensus operations only; no cross-domain side effects.",
+      "algorithmic": "Compose primitives within a single domain and geometry_regime.",
+      "pipeline": "Batch operations for indexing/bridging; pipeline_steps and dependencies required."
+    },
+    "determinism_rules": {
+      "D0": "Required for consensus and integrity-critical geometry.",
+      "D1": "Allowed for regime-bound geometry computations.",
+      "D2": "Sampling/approximation only when explicitly documented."
+    },
+    "dependency_rules": {
+      "declare_direct_dependencies": true,
+      "pipeline_steps_must_be_dependencies": true,
+      "cross_component_dependencies": ["agua", "nvm", "sdl"],
+      "spec_alignment": "Spec files listed per domain are authoritative for kernel use."
+    },
+    "runtime_guidance": {
+      "input_validation": "Validate geometry_regime compatibility for all inputs.",
+      "error_handling": "Return explicit errors on regime mismatch or singularity.",
+      "receipts": "Emit receipts for consensus and D0 geometry operations when required."
+    }
+  },
+  "domains": {
+    "geometry": {
+      "description": "Core geometric operations across all regimes",
+      "spec_files": [
+        "specs_stunir/native_hyperboloid_operations_spec.json",
+        "specs_stunir/kappa_channels_spec.json",
+        "specs_stunir/lie_group_gauge_spec.json",
+        "specs_stunir/symplectic_hamiltonian_spec.json",
+        "specs_stunir/tensor_calculus_spec.json"
+      ],
+      "kernel_count": 59,
+      "layers": {
+        "primitive": 20,
+        "algorithmic": 31,
+        "pipeline": 8
+      }
+    },
+    "consensus": {
+      "description": "Byzantine fault tolerance and consensus mechanisms",
+      "spec_files": [
+        "specs_stunir/geometric_bft_mechanisms_spec.json"
+      ],
+      "kernel_count": 21,
+      "layers": {
+        "primitive": 0,
+        "algorithmic": 17,
+        "pipeline": 4
+      }
+    },
+    "indexing": {
+      "description": "Vector indexing and search primitives",
+      "spec_files": [
+        "specs_stunir/domain_operations.json"
+      ],
+      "kernel_count": 8,
+      "layers": {
+        "primitive": 0,
+        "algorithmic": 0,
+        "pipeline": 8
+      }
+    },
+    "bridging": {
+      "description": "Domain addressing, routing, cross-domain communication, policy geometry, identity/receipts",
+      "spec_files": [
+        "specs_stunir/domain_addressing.json",
+        "specs_stunir/domain_addressing_system(1).json",
+        "specs_stunir/domain_architecture.json",
+        "specs_stunir/domain_architecture(1).json",
+        "specs_stunir/domain_security.json",
+        "specs_stunir/domain_security_model.json",
+        "specs_stunir/domain_security_model(1).json"
+      ],
+      "kernel_count": 28,
+      "layers": {
+        "primitive": 0,
+        "algorithmic": 0,
+        "pipeline": 28
+      }
+    }
+  },
+  "kernel_index": {
+    "primitive": [
+      {
+        "kernel_id": "prim_dot",
+        "name": "dot_product",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "prim_norm",
+        "name": "euclidean_norm",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "prim_lorentz_inner",
+        "name": "lorentz_inner_product",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "lorentzian"
+        ]
+      },
+      {
+        "kernel_id": "prim_arcosh",
+        "name": "inverse_hyperbolic_cosine",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare",
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "prim_arctanh",
+        "name": "inverse_hyperbolic_tangent",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "prim_mobius_add",
+        "name": "mobius_addition",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "prim_project_hyperboloid",
+        "name": "project_to_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "prim_project_sphere",
+        "name": "project_to_sphere",
+        "domain": "geometry",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "prim_poincare_to_hyperboloid",
+        "name": "poincare_to_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare",
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "prim_hyperboloid_to_poincare",
+        "name": "hyperboloid_to_poincare",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "prim_sinh",
+        "name": "hyperbolic_sine",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare",
+          "hyperboloid",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "prim_cosh",
+        "name": "hyperbolic_cosine",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare",
+          "hyperboloid",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "prim_tanh",
+        "name": "hyperbolic_tangent",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare",
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "prim_scale_vector",
+        "name": "scale_vector",
+        "domain": "geometry",
+        "geometry_regime": [
+          "all"
+        ]
+      },
+      {
+        "kernel_id": "prim_add_vectors",
+        "name": "add_vectors",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "prim_subtract_vectors",
+        "name": "subtract_vectors",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "prim_sample_tangent_noise",
+        "name": "sample_tangent_noise",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "poincare"
+        ],
+        "security": "privacy"
+      },
+      {
+        "kernel_id": "prim_lorentz_exp_map",
+        "name": "lorentz_exponential_map",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "privacy"
+      },
+      {
+        "kernel_id": "prim_geodesic_noise_add",
+        "name": "geodesic_noise_add",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "privacy"
+      },
+      {
+        "kernel_id": "prim_connection_coefficient",
+        "name": "connection_coefficient",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "foundation"
+      }
+    ],
+    "algorithmic": [
+      {
+        "kernel_id": "algo_euclidean_distance",
+        "name": "euclidean_distance",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_hyperbolic_distance_poincare",
+        "name": "hyperbolic_distance_poincare",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "algo_hyperbolic_distance_hyperboloid",
+        "name": "hyperbolic_distance_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_spherical_distance",
+        "name": "spherical_distance",
+        "domain": "geometry",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "algo_exp_map_poincare",
+        "name": "exponential_map_poincare",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "algo_log_map_poincare",
+        "name": "logarithmic_map_poincare",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "algo_exp_map_hyperboloid",
+        "name": "exponential_map_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_log_map_hyperboloid",
+        "name": "logarithmic_map_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_euclidean_centroid",
+        "name": "euclidean_centroid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_hyperbolic_barycenter",
+        "name": "hyperbolic_barycenter",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_spherical_barycenter",
+        "name": "spherical_barycenter",
+        "domain": "geometry",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "algo_lorentzian_cost_distance",
+        "name": "lorentzian_cost_distance",
+        "domain": "geometry",
+        "geometry_regime": [
+          "lorentzian"
+        ]
+      },
+      {
+        "kernel_id": "algo_parallel_transport_poincare",
+        "name": "parallel_transport_poincare",
+        "domain": "geometry",
+        "geometry_regime": [
+          "poincare"
+        ]
+      },
+      {
+        "kernel_id": "algo_parallel_transport_hyperboloid",
+        "name": "parallel_transport_hyperboloid",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_holonomy_compute",
+        "name": "holonomy_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "integrity"
+      },
+      {
+        "kernel_id": "algo_holonomy_inconsistency_score",
+        "name": "holonomy_inconsistency_score",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "intrusion_detection"
+      },
+      {
+        "kernel_id": "algo_geodesic_drift_measure",
+        "name": "geodesic_drift_measure",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "poincare"
+        ],
+        "security": "access_control"
+      },
+      {
+        "kernel_id": "algo_curvature_sectional_compute",
+        "name": "curvature_sectional_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "access_control"
+      },
+      {
+        "kernel_id": "algo_density_gradient_compute",
+        "name": "density_gradient_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "attack_detection"
+      },
+      {
+        "kernel_id": "algo_spherical_projection",
+        "name": "spherical_projection",
+        "domain": "consensus",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "algo_spherical_pairwise_distances",
+        "name": "spherical_pairwise_distances",
+        "domain": "consensus",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "algo_median_absolute_deviation",
+        "name": "median_absolute_deviation",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_byzantine_outlier_detection",
+        "name": "byzantine_outlier_detection",
+        "domain": "consensus",
+        "geometry_regime": [
+          "spherical",
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_spherical_consensus",
+        "name": "spherical_consensus_o_n",
+        "domain": "consensus",
+        "geometry_regime": [
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "algo_hvs_embed",
+        "name": "hvs_embed",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_hyperbolic_bft_consensus",
+        "name": "hyperbolic_bft_consensus",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "algo_lambda_type_check",
+        "name": "lambda_type_check",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_lambda_normalize",
+        "name": "lambda_normalize",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_surreal_validate",
+        "name": "surreal_validate",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_surreal_compare",
+        "name": "surreal_compare",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_surreal_median",
+        "name": "surreal_median",
+        "domain": "consensus",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "algo_drift_gate_evaluate",
+        "name": "drift_gate_evaluate",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "gate"
+      },
+      {
+        "kernel_id": "algo_cohort_gate_evaluate",
+        "name": "cohort_gate_evaluate",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "gate"
+      },
+      {
+        "kernel_id": "algo_shadow_transfer_gate_evaluate",
+        "name": "shadow_transfer_gate_evaluate",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "gate"
+      },
+      {
+        "kernel_id": "algo_black_hole_score",
+        "name": "black_hole_score",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "attack_detection"
+      },
+      {
+        "kernel_id": "algo_geometric_kill_switch_trigger",
+        "name": "geometric_kill_switch_trigger",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "containment"
+      },
+      {
+        "kernel_id": "algo_kappa_channel_transport",
+        "name": "kappa_channel_transport",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "privacy"
+      },
+      {
+        "kernel_id": "algo_kappa_transition",
+        "name": "kappa_transition",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "ontology"
+      },
+      {
+        "kernel_id": "algo_lie_bracket",
+        "name": "lie_bracket",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "lorentzian"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_lie_exponential",
+        "name": "lie_exponential_map",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "lorentzian"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_gauge_connection",
+        "name": "gauge_connection_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_symplectic_form",
+        "name": "symplectic_form_initialize",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean",
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_poisson_bracket",
+        "name": "poisson_bracket_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean",
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_hamiltonian_flow",
+        "name": "hamiltonian_flow_step",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean",
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_christoffel_symbols",
+        "name": "christoffel_symbols_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "algo_riemann_tensor",
+        "name": "riemann_tensor_compute",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "attack_detection"
+      },
+      {
+        "kernel_id": "algo_tensor_parallel_transport",
+        "name": "tensor_parallel_transport",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "integrity"
+      }
+    ],
+    "pipeline": [
+      {
+        "kernel_id": "hvs_pipe_batch_distances",
+        "name": "batch_geodesic_distances",
+        "domain": "indexing",
+        "geometry_regime": [
+          "all"
+        ]
+      },
+      {
+        "kernel_id": "pipe_top_k_selection",
+        "name": "top_k_selection",
+        "domain": "indexing",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_semantic_search",
+        "name": "semantic_search",
+        "domain": "indexing",
+        "geometry_regime": [
+          "all"
+        ]
+      },
+      {
+        "kernel_id": "pipe_range_filter",
+        "name": "range_filter",
+        "domain": "indexing",
+        "geometry_regime": [
+          "all"
+        ]
+      },
+      {
+        "kernel_id": "pipe_hnsw_layer_search",
+        "name": "hnsw_layer_search",
+        "domain": "indexing",
+        "geometry_regime": [
+          "hyperboloid",
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_ivf_cluster_assignment",
+        "name": "ivf_cluster_assignment",
+        "domain": "indexing",
+        "geometry_regime": [
+          "hyperboloid",
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_metadata_filter",
+        "name": "metadata_filter",
+        "domain": "indexing",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_vector_normalize_batch",
+        "name": "vector_normalize_batch",
+        "domain": "indexing",
+        "geometry_regime": [
+          "euclidean",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "pipe_address_parse",
+        "name": "address_parse",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_address_validate",
+        "name": "address_validate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_address_normalize",
+        "name": "address_normalize",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_route_compute",
+        "name": "route_compute",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_wildcard_match",
+        "name": "wildcard_match",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_geometric_isolation_check",
+        "name": "geometric_isolation_check",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "pipe_curvature_barrier_compute",
+        "name": "curvature_barrier_compute",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "pipe_boundary_crossing_validate",
+        "name": "boundary_crossing_validate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ]
+      },
+      {
+        "kernel_id": "pipe_geometric_token_issue",
+        "name": "geometric_token_issue",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "pipe_geometric_token_validate",
+        "name": "geometric_token_validate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "pipe_channel_open",
+        "name": "channel_open",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_message_route",
+        "name": "message_route",
+        "domain": "bridging",
+        "geometry_regime": [
+          "euclidean"
+        ]
+      },
+      {
+        "kernel_id": "pipe_sync_conflict_resolve",
+        "name": "sync_conflict_resolve",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ]
+      },
+      {
+        "kernel_id": "pipe_route_flap_detect",
+        "name": "route_flap_detect",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "euclidean"
+        ],
+        "security": "attack_detection"
+      },
+      {
+        "kernel_id": "pipe_hysteresis_protection_apply",
+        "name": "hysteresis_protection_apply",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "euclidean"
+        ],
+        "security": "stability"
+      },
+      {
+        "kernel_id": "hvs_pipe_geodesic_tunnel_create",
+        "name": "geodesic_tunnel_create",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "secure_transport"
+      },
+      {
+        "kernel_id": "hvs_pipe_geodesic_tunnel_transmit",
+        "name": "geodesic_tunnel_transmit",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "secure_transport"
+      },
+      {
+        "kernel_id": "hvs_pipe_shadow_containment_validate",
+        "name": "shadow_containment_validate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "isolation"
+      },
+      {
+        "kernel_id": "pipe_shadow_isolation_enforce",
+        "name": "shadow_isolation_enforce",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "isolation"
+      },
+      {
+        "kernel_id": "hvs_pipe_kill_switch_region_compute",
+        "name": "kill_switch_region_compute",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "containment"
+      },
+      {
+        "kernel_id": "hvs_pipe_quarantine_boundary_validate",
+        "name": "quarantine_boundary_validate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid",
+          "spherical"
+        ],
+        "security": "containment"
+      },
+      {
+        "kernel_id": "pipe_batch_kappa_transport",
+        "name": "batch_kappa_channel_transport",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "privacy"
+      },
+      {
+        "kernel_id": "pipe_batch_lie_operations",
+        "name": "batch_lie_algebra_operations",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid",
+          "lorentzian"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "pipe_batch_symplectic_integrate",
+        "name": "batch_symplectic_integration",
+        "domain": "geometry",
+        "geometry_regime": [
+          "euclidean",
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "pipe_batch_tensor_transport",
+        "name": "batch_tensor_parallel_transport",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "integrity"
+      },
+      {
+        "kernel_id": "pipe_batch_curvature_analysis",
+        "name": "batch_curvature_analysis",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "attack_detection"
+      },
+      {
+        "kernel_id": "pipe_batch_gauge_transform",
+        "name": "batch_gauge_transformation",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "foundation"
+      },
+      {
+        "kernel_id": "pipe_kappa_stratum_partition",
+        "name": "kappa_stratum_partition",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "ontology"
+      },
+      {
+        "kernel_id": "pipe_ontological_transition_batch",
+        "name": "batch_ontological_transition",
+        "domain": "geometry",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "ontology"
+      },
+      {
+        "kernel_id": "pipe_policy_region_create",
+        "name": "create_policy_region",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "policy"
+      },
+      {
+        "kernel_id": "pipe_geodesic_projection",
+        "name": "geodesic_projection_to_region",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "policy"
+      },
+      {
+        "kernel_id": "pipe_policy_check",
+        "name": "policy_check_with_projection",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "policy"
+      },
+      {
+        "kernel_id": "pipe_deterministic_id_compute",
+        "name": "compute_deterministic_id",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "identity"
+      },
+      {
+        "kernel_id": "pipe_certificate_create",
+        "name": "create_certificate",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "identity"
+      },
+      {
+        "kernel_id": "pipe_receipt_chain_compute",
+        "name": "compute_receipt_chain",
+        "domain": "bridging",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "audit"
+      },
+      {
+        "kernel_id": "pipe_karcher_mean_compute",
+        "name": "compute_karcher_mean",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "consensus"
+      },
+      {
+        "kernel_id": "pipe_geometric_median_compute",
+        "name": "compute_geometric_median",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "consensus"
+      },
+      {
+        "kernel_id": "pipe_three_way_merge",
+        "name": "three_way_merge",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "consensus"
+      },
+      {
+        "kernel_id": "pipe_tie_break",
+        "name": "resolve_tie",
+        "domain": "consensus",
+        "geometry_regime": [
+          "hyperboloid"
+        ],
+        "security": "consensus"
+      }
+    ]
+  },
+  "statistics": {
+    "total_kernels": 116,
+    "by_layer": {
+      "primitive": 20,
+      "algorithmic": 48,
+      "pipeline": 48
+    },
+    "by_domain": {
+      "geometry": 59,
+      "consensus": 21,
+      "indexing": 8,
+      "bridging": 28
+    },
+    "by_geometry_regime": {
+      "euclidean": 37,
+      "hyperboloid": 58,
+      "poincare": 14,
+      "spherical": 18,
+      "lorentzian": 6
+    }
+  },
+  "megakernel": {
+    "description": "Optional pipeline-level execution mode for model forward fusion",
+    "enabled": true,
+    "mode": "optional",
+    "purpose": "Fuse entire model forward pass into single GPU kernel",
+    "benefits": [
+      "Eliminate kernel launch overhead",
+      "Remove inter-kernel stalls",
+      "Enable compute/memory overlap",
+      "Reduce global memory traffic",
+      "Retain shared memory across operations"
+    ],
+    "constraints": {
+      "geometry_regime": [
+        "hyperboloid",
+        "euclidean"
+      ],
+      "determinism_tier": [
+        "D0",
+        "D1"
+      ],
+      "fusion_eligible_layers": [
+        "primitive",
+        "algorithmic"
+      ],
+      "max_fused_operations": 50,
+      "requires_explicit_opt_in": true
+    },
+    "fallback": {
+      "strategy": "sequential_kernel_launch",
+      "description": "Fall back to standard sequential kernel execution if megakernel not available or opted out"
+    },
+    "security_considerations": {
+      "holonomy_preservation": "Megakernel must preserve holonomy semantics of sequential execution",
+      "geometric_integrity": "All geometric constraints must be validated within fused kernel",
+      "audit_trail": "Megakernel execution must maintain same audit trail as sequential"
+    },
+    "example_sequence": {
+      "description": "Example megakernel fusion for hyperbolic distance computation",
+      "kernels": [
+        "prim_lorentz_inner",
+        "prim_arcosh"
+      ],
+      "fused_output": "algo_hyperbolic_distance_hyperboloid"
+    }
+  },
+  "dependency_graph": {
+    "description": "Kernel dependency adjacency list",
+    "nodes": [
+      "prim_dot",
+      "prim_norm",
+      "prim_lorentz_inner",
+      "prim_arcosh",
+      "prim_arctanh",
+      "prim_mobius_add",
+      "prim_project_hyperboloid",
+      "prim_project_sphere",
+      "prim_poincare_to_hyperboloid",
+      "prim_hyperboloid_to_poincare",
+      "prim_sinh",
+      "prim_cosh",
+      "prim_tanh",
+      "prim_scale_vector",
+      "prim_add_vectors",
+      "prim_subtract_vectors",
+      "prim_sample_tangent_noise",
+      "prim_lorentz_exp_map",
+      "prim_geodesic_noise_add",
+      "prim_connection_coefficient",
+      "algo_euclidean_distance",
+      "algo_hyperbolic_distance_poincare",
+      "algo_hyperbolic_distance_hyperboloid",
+      "algo_spherical_distance",
+      "algo_exp_map_poincare",
+      "algo_log_map_poincare",
+      "algo_exp_map_hyperboloid",
+      "algo_log_map_hyperboloid",
+      "algo_euclidean_centroid",
+      "algo_hyperbolic_barycenter",
+      "algo_spherical_barycenter",
+      "algo_lorentzian_cost_distance",
+      "algo_parallel_transport_poincare",
+      "algo_parallel_transport_hyperboloid",
+      "algo_holonomy_compute",
+      "algo_holonomy_inconsistency_score",
+      "algo_geodesic_drift_measure",
+      "algo_curvature_sectional_compute",
+      "algo_density_gradient_compute",
+      "algo_spherical_projection",
+      "algo_spherical_pairwise_distances",
+      "algo_median_absolute_deviation",
+      "algo_byzantine_outlier_detection",
+      "algo_spherical_consensus",
+      "algo_hvs_embed",
+      "algo_hyperbolic_bft_consensus",
+      "algo_lambda_type_check",
+      "algo_lambda_normalize",
+      "algo_surreal_validate",
+      "algo_surreal_compare",
+      "algo_surreal_median",
+      "algo_drift_gate_evaluate",
+      "algo_cohort_gate_evaluate",
+      "algo_shadow_transfer_gate_evaluate",
+      "algo_black_hole_score",
+      "algo_geometric_kill_switch_trigger",
+      "algo_kappa_channel_transport",
+      "algo_kappa_transition",
+      "algo_lie_bracket",
+      "algo_lie_exponential",
+      "algo_gauge_connection",
+      "algo_symplectic_form",
+      "algo_poisson_bracket",
+      "algo_hamiltonian_flow",
+      "algo_christoffel_symbols",
+      "algo_riemann_tensor",
+      "algo_tensor_parallel_transport",
+      "hvs_pipe_batch_distances",
+      "pipe_top_k_selection",
+      "pipe_semantic_search",
+      "pipe_range_filter",
+      "pipe_hnsw_layer_search",
+      "pipe_ivf_cluster_assignment",
+      "pipe_metadata_filter",
+      "pipe_vector_normalize_batch",
+      "pipe_address_parse",
+      "pipe_address_validate",
+      "pipe_address_normalize",
+      "pipe_route_compute",
+      "pipe_wildcard_match",
+      "pipe_geometric_isolation_check",
+      "pipe_curvature_barrier_compute",
+      "pipe_boundary_crossing_validate",
+      "pipe_geometric_token_issue",
+      "pipe_geometric_token_validate",
+      "pipe_channel_open",
+      "pipe_message_route",
+      "pipe_sync_conflict_resolve",
+      "pipe_route_flap_detect",
+      "pipe_hysteresis_protection_apply",
+      "hvs_pipe_geodesic_tunnel_create",
+      "hvs_pipe_geodesic_tunnel_transmit",
+      "hvs_pipe_shadow_containment_validate",
+      "pipe_shadow_isolation_enforce",
+      "hvs_pipe_kill_switch_region_compute",
+      "hvs_pipe_quarantine_boundary_validate",
+      "pipe_batch_kappa_transport",
+      "pipe_batch_lie_operations",
+      "pipe_batch_symplectic_integrate",
+      "pipe_batch_tensor_transport",
+      "pipe_batch_curvature_analysis",
+      "pipe_batch_gauge_transform",
+      "pipe_kappa_stratum_partition",
+      "pipe_ontological_transition_batch",
+      "pipe_policy_region_create",
+      "pipe_geodesic_projection",
+      "pipe_policy_check",
+      "pipe_deterministic_id_compute",
+      "pipe_certificate_create",
+      "pipe_receipt_chain_compute",
+      "pipe_karcher_mean_compute",
+      "pipe_geometric_median_compute",
+      "pipe_three_way_merge",
+      "pipe_tie_break"
+    ],
+    "edges": {
+      "prim_mobius_add": [
+        "prim_dot"
+      ],
+      "prim_project_hyperboloid": [
+        "prim_norm"
+      ],
+      "prim_project_sphere": [
+        "prim_norm"
+      ],
+      "prim_poincare_to_hyperboloid": [
+        "prim_norm"
+      ],
+      "prim_lorentz_exp_map": [
+        "prim_lorentz_inner",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector"
+      ],
+      "prim_geodesic_noise_add": [
+        "prim_sample_tangent_noise",
+        "prim_lorentz_exp_map",
+        "prim_project_hyperboloid"
+      ],
+      "prim_connection_coefficient": [
+        "prim_lorentz_inner"
+      ],
+      "algo_euclidean_distance": [
+        "prim_subtract_vectors",
+        "prim_norm"
+      ],
+      "algo_hyperbolic_distance_poincare": [
+        "prim_dot",
+        "prim_norm",
+        "prim_arcosh"
+      ],
+      "algo_hyperbolic_distance_hyperboloid": [
+        "prim_lorentz_inner",
+        "prim_arcosh"
+      ],
+      "algo_spherical_distance": [
+        "prim_dot",
+        "prim_norm"
+      ],
+      "algo_exp_map_poincare": [
+        "prim_norm",
+        "prim_tanh",
+        "prim_mobius_add",
+        "prim_scale_vector"
+      ],
+      "algo_log_map_poincare": [
+        "prim_norm",
+        "prim_arctanh",
+        "prim_mobius_add",
+        "prim_scale_vector"
+      ],
+      "algo_exp_map_hyperboloid": [
+        "prim_lorentz_inner",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "algo_log_map_hyperboloid": [
+        "prim_lorentz_inner",
+        "prim_arcosh",
+        "prim_sinh",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "algo_euclidean_centroid": [
+        "prim_add_vectors",
+        "prim_scale_vector"
+      ],
+      "algo_hyperbolic_barycenter": [
+        "algo_log_map_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "prim_project_hyperboloid",
+        "prim_scale_vector"
+      ],
+      "algo_spherical_barycenter": [
+        "prim_add_vectors",
+        "prim_project_sphere"
+      ],
+      "algo_lorentzian_cost_distance": [
+        "prim_subtract_vectors",
+        "prim_dot"
+      ],
+      "algo_parallel_transport_poincare": [
+        "algo_log_map_poincare",
+        "algo_exp_map_poincare",
+        "prim_norm"
+      ],
+      "algo_parallel_transport_hyperboloid": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "prim_lorentz_inner",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "algo_holonomy_compute": [
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "algo_holonomy_inconsistency_score": [
+        "algo_holonomy_compute",
+        "prim_norm"
+      ],
+      "algo_geodesic_drift_measure": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "algo_curvature_sectional_compute": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "algo_density_gradient_compute": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_hyperbolic_barycenter"
+      ],
+      "algo_spherical_projection": [
+        "prim_project_sphere"
+      ],
+      "algo_spherical_pairwise_distances": [
+        "algo_spherical_distance"
+      ],
+      "algo_byzantine_outlier_detection": [
+        "algo_median_absolute_deviation"
+      ],
+      "algo_spherical_consensus": [
+        "algo_spherical_barycenter"
+      ],
+      "algo_hvs_embed": [
+        "prim_project_hyperboloid"
+      ],
+      "algo_hyperbolic_bft_consensus": [
+        "algo_hyperbolic_barycenter",
+        "algo_byzantine_outlier_detection"
+      ],
+      "algo_surreal_compare": [
+        "algo_surreal_validate"
+      ],
+      "algo_surreal_median": [
+        "algo_surreal_compare",
+        "algo_surreal_validate"
+      ],
+      "algo_drift_gate_evaluate": [
+        "algo_geodesic_drift_measure"
+      ],
+      "algo_cohort_gate_evaluate": [
+        "algo_density_gradient_compute",
+        "algo_byzantine_outlier_detection"
+      ],
+      "algo_shadow_transfer_gate_evaluate": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "algo_black_hole_score": [
+        "algo_density_gradient_compute",
+        "algo_hyperbolic_barycenter"
+      ],
+      "algo_geometric_kill_switch_trigger": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "algo_kappa_channel_transport": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "algo_kappa_transition": [
+        "algo_kappa_channel_transport",
+        "prim_lorentz_inner"
+      ],
+      "algo_lie_bracket": [
+        "prim_dot",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "algo_lie_exponential": [
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector"
+      ],
+      "algo_gauge_connection": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "algo_symplectic_form": [
+        "prim_dot"
+      ],
+      "algo_poisson_bracket": [
+        "prim_dot"
+      ],
+      "algo_hamiltonian_flow": [
+        "algo_symplectic_form",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "algo_christoffel_symbols": [
+        "prim_lorentz_inner",
+        "prim_dot"
+      ],
+      "algo_riemann_tensor": [
+        "algo_christoffel_symbols"
+      ],
+      "algo_tensor_parallel_transport": [
+        "algo_christoffel_symbols",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "pipe_batch_distances": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_hyperbolic_distance_poincare",
+        "algo_euclidean_distance",
+        "algo_spherical_distance"
+      ],
+      "pipe_top_k_selection": [],
+      "pipe_semantic_search": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ],
+      "pipe_range_filter": [],
+      "pipe_hnsw_layer_search": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_euclidean_distance"
+      ],
+      "pipe_ivf_cluster_assignment": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ],
+      "pipe_metadata_filter": [],
+      "pipe_vector_normalize_batch": [
+        "prim_norm",
+        "prim_scale_vector",
+        "prim_project_hyperboloid"
+      ],
+      "pipe_address_validate": [
+        "pipe_address_parse"
+      ],
+      "pipe_address_normalize": [
+        "pipe_address_parse"
+      ],
+      "pipe_route_compute": [
+        "pipe_address_parse"
+      ],
+      "pipe_geometric_isolation_check": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_spherical_distance"
+      ],
+      "pipe_curvature_barrier_compute": [
+        "prim_norm"
+      ],
+      "pipe_boundary_crossing_validate": [
+        "pipe_geometric_isolation_check",
+        "pipe_address_validate"
+      ],
+      "pipe_geometric_token_issue": [
+        "prim_project_hyperboloid"
+      ],
+      "pipe_geometric_token_validate": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_channel_open": [
+        "pipe_boundary_crossing_validate"
+      ],
+      "pipe_sync_conflict_resolve": [
+        "algo_hyperbolic_barycenter"
+      ],
+      "pipe_route_flap_detect": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_hysteresis_protection_apply": [
+        "pipe_route_flap_detect"
+      ],
+      "pipe_geodesic_tunnel_create": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_geodesic_tunnel_transmit": [
+        "hvs_pipe_geodesic_tunnel_create",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "pipe_shadow_containment_validate": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_shadow_isolation_enforce": [
+        "hvs_pipe_shadow_containment_validate",
+        "prim_project_hyperboloid"
+      ],
+      "pipe_kill_switch_region_compute": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_quarantine_boundary_validate": [
+        "hvs_pipe_kill_switch_region_compute",
+        "algo_holonomy_inconsistency_score"
+      ],
+      "pipe_batch_kappa_transport": [
+        "algo_kappa_channel_transport"
+      ],
+      "pipe_batch_lie_operations": [
+        "algo_lie_bracket",
+        "algo_lie_exponential"
+      ],
+      "pipe_batch_symplectic_integrate": [
+        "algo_hamiltonian_flow",
+        "algo_symplectic_form"
+      ],
+      "pipe_batch_tensor_transport": [
+        "algo_tensor_parallel_transport",
+        "algo_christoffel_symbols",
+        "algo_holonomy_compute"
+      ],
+      "pipe_batch_curvature_analysis": [
+        "algo_riemann_tensor",
+        "algo_christoffel_symbols"
+      ],
+      "pipe_batch_gauge_transform": [
+        "algo_gauge_connection",
+        "algo_lie_exponential"
+      ],
+      "pipe_kappa_stratum_partition": [
+        "algo_hyperbolic_barycenter",
+        "algo_density_gradient_compute"
+      ],
+      "pipe_ontological_transition_batch": [
+        "algo_kappa_transition",
+        "pipe_kappa_stratum_partition"
+      ],
+      "pipe_policy_region_create": [
+        "algo_hyperbolic_distance_hyperboloid"
+      ],
+      "pipe_geodesic_projection": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipe_policy_check": [
+        "pipe_geodesic_projection",
+        "pipe_policy_region_create"
+      ],
+      "pipe_deterministic_id_compute": [],
+      "pipe_certificate_create": [],
+      "pipe_receipt_chain_compute": [],
+      "pipe_karcher_mean_compute": [
+        "algo_hyperbolic_barycenter",
+        "algo_parallel_transport_hyperboloid"
+      ],
+      "pipe_geometric_median_compute": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipe_three_way_merge": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "pipe_tie_break": []
+    }
+  },
+  "spec_handoff": {
+    "spec_format": "universal.spec.v1",
+    "description": "Universal spec format - language-agnostic, production targets assembly",
+    "required_fields": [
+      "kernel_id",
+      "layer",
+      "domain",
+      "geometry_regime",
+      "inputs",
+      "outputs",
+      "determinism_tier",
+      "complexity",
+      "dependencies"
+    ],
+    "optional_fields": [
+      "dev_language",
+      "numerical_constraints",
+      "preconditions",
+      "postconditions",
+      "test_cases",
+      "fusion_hints"
+    ]
+  }
+}

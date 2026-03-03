@@ -1,0 +1,459 @@
+{
+  "schema": "hvs.kernel.stunir_handoff.v1",
+  "version": "1.0.0",
+  "description": "STUNIR code generation handoff mapping for HVS kernels",
+  "stunir_spec_template": {
+    "schema": "stunir.spec.v1",
+    "id": "{kernel_id}",
+    "name": "{kernel_name}",
+    "version": "1.0.0",
+    "profile": "{determinism_tier}",
+    "module": {
+      "name": "{kernel_name}",
+      "types": "{derived_from_inputs_outputs}",
+      "functions": "{kernel_function}",
+      "metadata": {
+        "domain": "{domain}",
+        "layer": "{layer}",
+        "geometry_regime": "{geometry_regime}",
+        "complexity": "{complexity}",
+        "dependencies": "{dependencies}",
+        "numerical_constraints": "{numerical_constraints}",
+        "fusion_hints": "{fusion_hints}",
+        "targets": "{dev_language}"
+      }
+    }
+  },
+  "field_mappings": {
+    "kernel_id": {
+      "stunir_field": "id",
+      "description": "Unique kernel identifier",
+      "format": "snake_case",
+      "example": "prim_lorentz_inner"
+    },
+    "kernel_name": {
+      "stunir_field": "name",
+      "description": "Human-readable kernel name",
+      "format": "snake_case",
+      "example": "lorentz_inner_product"
+    },
+    "layer": {
+      "stunir_field": "module.metadata.layer",
+      "description": "Kernel layer (primitive/algorithmic/pipeline)",
+      "values": [
+        "primitive",
+        "algorithmic",
+        "pipeline"
+      ]
+    },
+    "domain": {
+      "stunir_field": "module.metadata.domain",
+      "description": "Functional domain",
+      "values": [
+        "geometry",
+        "consensus",
+        "indexing",
+        "bridging"
+      ]
+    },
+    "geometry_regime": {
+      "stunir_field": "module.metadata.geometry_regime",
+      "description": "Supported geometry types",
+      "values": [
+        "euclidean",
+        "hyperboloid",
+        "poincare",
+        "spherical",
+        "lorentzian",
+        "all"
+      ]
+    },
+    "determinism_tier": {
+      "stunir_field": "profile",
+      "description": "Determinism guarantee level",
+      "values": [
+        "D0",
+        "D1",
+        "D2"
+      ],
+      "mapping": {
+        "D0": "full_determinism",
+        "D1": "geometric_determinism",
+        "D2": "statistical_determinism"
+      }
+    },
+    "complexity": {
+      "stunir_field": "module.metadata.complexity",
+      "description": "Computational complexity",
+      "format": "Big-O notation",
+      "example": "O(n)"
+    },
+    "inputs": {
+      "stunir_field": "module.functions[0].parameters",
+      "description": "Input parameters with types and shapes",
+      "transform": "convert_to_stunir_params"
+    },
+    "outputs": {
+      "stunir_field": "module.functions[0].returns",
+      "description": "Output values with types and shapes",
+      "transform": "convert_to_stunir_returns"
+    },
+    "dependencies": {
+      "stunir_field": "module.metadata.dependencies",
+      "description": "Kernel dependencies (other kernel_ids)",
+      "format": "array of strings"
+    },
+    "numerical_constraints": {
+      "stunir_field": "module.metadata.constraints",
+      "description": "Numerical preconditions and invariants",
+      "transform": "convert_to_stunir_constraints"
+    },
+    "dev_language": {
+      "stunir_field": "module.metadata.targets",
+      "description": "Intermediate development language tag for evaluation",
+      "values": [
+        "futhark",
+        "lean4",
+        "common-lisp",
+        "petalisp",
+        "clojure",
+        "prolog"
+      ]
+    }
+  },
+  "type_mappings": {
+    "tensor": {
+      "stunir_type": "array",
+      "description": "Multi-dimensional array",
+      "attributes": [
+        "shape",
+        "dtype"
+      ]
+    },
+    "scalar": {
+      "stunir_type": "primitive",
+      "description": "Single value",
+      "attributes": [
+        "dtype"
+      ]
+    },
+    "string": {
+      "stunir_type": "string",
+      "description": "Text string"
+    },
+    "enum": {
+      "stunir_type": "enum",
+      "description": "Enumeration type",
+      "attributes": [
+        "values"
+      ]
+    },
+    "object": {
+      "stunir_type": "struct",
+      "description": "Structured object",
+      "attributes": [
+        "properties"
+      ]
+    },
+    "array": {
+      "stunir_type": "array",
+      "description": "Dynamic-length array",
+      "attributes": [
+        "element_type"
+      ]
+    }
+  },
+  "dtype_mappings": {
+    "float64": "f64",
+    "float32": "f32",
+    "int64": "i64",
+    "int32": "i32",
+    "bool": "bool"
+  },
+  "generation_priorities": {
+    "phase_1_core_primitives": {
+      "description": "Essential math primitives for all geometry",
+      "kernels": [
+        "prim_dot",
+        "prim_norm",
+        "prim_lorentz_inner",
+        "prim_arcosh",
+        "prim_arctanh",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_tanh"
+      ],
+      "target": "common-lisp",
+      "priority": 1
+    },
+    "phase_2_geometry_ops": {
+      "description": "Core geometry operations",
+      "kernels": [
+        "prim_mobius_add",
+        "prim_project_hyperboloid",
+        "prim_project_sphere",
+        "prim_poincare_to_hyperboloid",
+        "prim_hyperboloid_to_poincare",
+        "algo_euclidean_distance",
+        "algo_hyperbolic_distance_poincare",
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_spherical_distance"
+      ],
+      "target": "futhark",
+      "priority": 2
+    },
+    "phase_3_manifold_ops": {
+      "description": "Exponential/logarithmic maps and barycenters",
+      "kernels": [
+        "algo_exp_map_poincare",
+        "algo_log_map_poincare",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid",
+        "algo_euclidean_centroid",
+        "algo_hyperbolic_barycenter",
+        "algo_spherical_barycenter"
+      ],
+      "target": "futhark",
+      "priority": 3
+    },
+    "phase_4_search_ops": {
+      "description": "Search and indexing operations",
+      "kernels": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection",
+        "pipe_semantic_search",
+        "pipe_range_filter"
+      ],
+      "target": "futhark",
+      "priority": 4
+    },
+    "phase_5_consensus": {
+      "description": "BFT and consensus mechanisms",
+      "kernels": [
+        "algo_spherical_projection",
+        "algo_spherical_pairwise_distances",
+        "algo_byzantine_outlier_detection",
+        "algo_spherical_consensus",
+        "algo_hyperbolic_bft_consensus"
+      ],
+      "target": "futhark",
+      "priority": 5
+    },
+    "phase_6_bridging": {
+      "description": "Domain bridging and security",
+      "kernels": [
+        "pipe_geometric_isolation_check",
+        "pipe_curvature_barrier_compute",
+        "pipe_boundary_crossing_validate",
+        "pipe_geometric_token_issue",
+        "pipe_geometric_token_validate"
+      ],
+      "target": "futhark",
+      "priority": 6
+    },
+    "phase_7_advanced_geometry": {
+      "description": "Advanced geometry: kappa channels, Lie/gauge, symplectic, tensor calculus",
+      "kernels": [
+        "algo_kappa_channel_transport",
+        "algo_kappa_transition",
+        "algo_lie_bracket",
+        "algo_lie_exponential",
+        "algo_gauge_connection",
+        "algo_symplectic_form",
+        "algo_poisson_bracket",
+        "algo_hamiltonian_flow",
+        "algo_christoffel_symbols",
+        "algo_riemann_tensor",
+        "algo_tensor_parallel_transport"
+      ],
+      "target": "futhark",
+      "priority": 7
+    },
+    "phase_8_pipeline_geometry": {
+      "description": "Batched geometry operations for production",
+      "kernels": [
+        "pipe_batch_kappa_transport",
+        "pipe_batch_lie_operations",
+        "pipe_batch_symplectic_integrate",
+        "pipe_batch_tensor_transport",
+        "pipe_batch_curvature_analysis",
+        "pipe_batch_gauge_transform",
+        "pipe_kappa_stratum_partition",
+        "pipe_ontological_transition_batch"
+      ],
+      "target": "futhark",
+      "priority": 8
+    }
+  },
+  "fusion_opportunities": {
+    "distance_computation": {
+      "description": "Fused distance kernels for batch operations",
+      "primitives": [
+        "prim_dot",
+        "prim_norm",
+        "prim_lorentz_inner",
+        "prim_arcosh"
+      ],
+      "outputs": [
+        "algo_hyperbolic_distance_hyperboloid",
+        "algo_hyperbolic_distance_poincare"
+      ],
+      "benefit": "Eliminates intermediate allocations, improves cache locality"
+    },
+    "exp_log_map": {
+      "description": "Fused exponential/logarithmic map",
+      "primitives": [
+        "prim_tanh",
+        "prim_arctanh",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_mobius_add"
+      ],
+      "outputs": [
+        "algo_exp_map_poincare",
+        "algo_log_map_poincare",
+        "algo_exp_map_hyperboloid",
+        "algo_log_map_hyperboloid"
+      ],
+      "benefit": "Reduces transcendental function calls"
+    },
+    "search_pipeline": {
+      "description": "Fused search pipeline",
+      "primitives": [
+        "hvs_pipe_batch_distances",
+        "pipe_top_k_selection"
+      ],
+      "outputs": [
+        "pipe_semantic_search"
+      ],
+      "benefit": "Single-pass search without materializing full distance array"
+    },
+    "lie_gauge_pipeline": {
+      "description": "Fused Lie algebra and gauge operations",
+      "primitives": [
+        "algo_lie_bracket",
+        "algo_lie_exponential",
+        "algo_gauge_connection"
+      ],
+      "outputs": [
+        "pipe_batch_lie_operations",
+        "pipe_batch_gauge_transform"
+      ],
+      "benefit": "Reduces matrix operation overhead for gauge transformations"
+    },
+    "tensor_curvature_pipeline": {
+      "description": "Fused tensor calculus and curvature analysis",
+      "primitives": [
+        "algo_christoffel_symbols",
+        "algo_riemann_tensor",
+        "algo_tensor_parallel_transport"
+      ],
+      "outputs": [
+        "pipe_batch_curvature_analysis",
+        "pipe_batch_tensor_transport"
+      ],
+      "benefit": "Eliminates intermediate tensor allocations for curvature computation"
+    },
+    "symplectic_integration": {
+      "description": "Fused symplectic integration pipeline",
+      "primitives": [
+        "algo_symplectic_form",
+        "algo_poisson_bracket",
+        "algo_hamiltonian_flow"
+      ],
+      "outputs": [
+        "pipe_batch_symplectic_integrate"
+      ],
+      "benefit": "Preserves symplectic structure in single fused kernel"
+    },
+    "kappa_transport_pipeline": {
+      "description": "Fused kappa channel transport",
+      "primitives": [
+        "algo_kappa_channel_transport",
+        "algo_kappa_transition"
+      ],
+      "outputs": [
+        "pipe_batch_kappa_transport",
+        "pipe_ontological_transition_batch"
+      ],
+      "benefit": "Single-pass ontological transition with being-preservation"
+    }
+  },
+  "verification_requirements": {
+    "D0_kernels": {
+      "description": "Full determinism - requires Lean 4 verification",
+      "verification": "lean4",
+      "method": "formal_proof",
+      "properties": [
+        "determinism",
+        "correctness",
+        "termination"
+      ]
+    },
+    "D1_kernels": {
+      "description": "Geometric determinism - requires Lean 4 bounded error verification",
+      "verification": "lean4",
+      "method": "numerical_analysis",
+      "properties": [
+        "error_bounds",
+        "stability",
+        "convergence"
+      ]
+    },
+    "D2_kernels": {
+      "description": "Statistical determinism - requires Lean 4 distribution verification",
+      "verification": "lean4",
+      "method": "statistical_test",
+      "properties": [
+        "distribution_correctness",
+        "variance_bounds"
+      ]
+    }
+  },
+  "language_policy": {
+    "version": "1.0.0",
+    "last_updated": "2026-02-27",
+    "default_targets": {
+      "primitive": "common-lisp",
+      "algorithmic": "futhark",
+      "pipeline": "futhark",
+      "validation": "lean4"
+    },
+    "component_override": null,
+    "validation_policy": {
+      "all_tiers": "lean4",
+      "D0": "formal_proof",
+      "D1": "numerical_analysis",
+      "D2": "statistical_test"
+    },
+    "embedding_rules": {
+      "determinism_tier": "module.metadata.determinism",
+      "dependencies": "module.metadata.dependencies",
+      "pipeline_steps": "module.metadata.pipeline_steps",
+      "domain": "module.metadata.domain",
+      "geometry_regime": "module.metadata.geometry_regime"
+    }
+  },
+  "lean4_integration": {
+    "spec_generation": {
+      "description": "Generate Lean 4 specifications from kernel definitions",
+      "output_dir": "verification/",
+      "template": "KernelSpec.lean"
+    },
+    "proof_obligations": {
+      "primitive": [
+        "correctness",
+        "determinism"
+      ],
+      "algorithmic": [
+        "correctness",
+        "convergence",
+        "error_bounds"
+      ],
+      "pipeline": [
+        "correctness",
+        "complexity"
+      ]
+    }
+  }
+}

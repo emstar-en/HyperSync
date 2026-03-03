@@ -1,0 +1,2059 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "nvm-streaming-data-system",
+  "name": "streaming_data_system",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "streaming_data_system",
+    "types": [
+      {
+        "name": "StreamDefinition",
+        "docstring": "Definition of a data stream",
+        "fields": [
+          {
+            "name": "stream_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "type": "StreamSource"
+          },
+          {
+            "name": "schema",
+            "type": "StreamSchema"
+          },
+          {
+            "name": "partitioning",
+            "type": "StreamPartitioning"
+          },
+          {
+            "name": "retention",
+            "type": "RetentionPolicy"
+          },
+          {
+            "name": "replication",
+            "type": "ReplicationConfig"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamSource",
+        "docstring": "Source configuration for a stream",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "endpoint",
+            "type": "string"
+          },
+          {
+            "name": "topic",
+            "type": "string"
+          },
+          {
+            "name": "consumer_group",
+            "type": "string"
+          },
+          {
+            "name": "credentials_ref",
+            "type": "string"
+          },
+          {
+            "name": "starting_position",
+            "type": "string"
+          },
+          {
+            "name": "starting_value",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamSchema",
+        "docstring": "Schema for stream records",
+        "fields": [
+          {
+            "name": "schema_id",
+            "type": "string"
+          },
+          {
+            "name": "format",
+            "type": "string"
+          },
+          {
+            "name": "fields",
+            "type": "array"
+          },
+          {
+            "name": "timestamp_field",
+            "type": "string"
+          },
+          {
+            "name": "key_fields",
+            "type": "array"
+          },
+          {
+            "name": "geometric_fields",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "StreamField",
+        "docstring": "Field in stream schema",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "nullable",
+            "type": "bool"
+          },
+          {
+            "name": "nested_schema",
+            "type": "StreamSchema"
+          }
+        ]
+      },
+      {
+        "name": "GeometricStreamField",
+        "docstring": "Geometric field configuration in stream",
+        "fields": [
+          {
+            "name": "field_name",
+            "type": "string"
+          },
+          {
+            "name": "manifold",
+            "type": "string"
+          },
+          {
+            "name": "dimension",
+            "type": "i64"
+          },
+          {
+            "name": "curvature",
+            "type": "f64"
+          },
+          {
+            "name": "validation_enabled",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "StreamPartitioning",
+        "docstring": "Partitioning configuration for stream",
+        "fields": [
+          {
+            "name": "strategy",
+            "type": "string"
+          },
+          {
+            "name": "partition_key",
+            "type": "string"
+          },
+          {
+            "name": "partition_count",
+            "type": "i64"
+          },
+          {
+            "name": "rebalance_threshold",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "RetentionPolicy",
+        "docstring": "Retention policy for stream data",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "duration_ms",
+            "type": "i64"
+          },
+          {
+            "name": "size_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "compaction_enabled",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "ReplicationConfig",
+        "docstring": "Replication configuration",
+        "fields": [
+          {
+            "name": "replication_factor",
+            "type": "i64"
+          },
+          {
+            "name": "min_in_sync_replicas",
+            "type": "i64"
+          },
+          {
+            "name": "ack_mode",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamProcessor",
+        "docstring": "Stream processor definition",
+        "fields": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "input_streams",
+            "type": "array"
+          },
+          {
+            "name": "output_streams",
+            "type": "array"
+          },
+          {
+            "name": "operations",
+            "type": "array"
+          },
+          {
+            "name": "state_stores",
+            "type": "array"
+          },
+          {
+            "name": "parallelism",
+            "type": "i64"
+          },
+          {
+            "name": "checkpointing",
+            "type": "CheckpointConfig"
+          },
+          {
+            "name": "error_handling",
+            "type": "StreamErrorHandling"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "StreamOperation",
+        "docstring": "Operation in stream processing",
+        "fields": [
+          {
+            "name": "operation_id",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "config",
+            "type": "OperationConfig"
+          },
+          {
+            "name": "input",
+            "type": "string"
+          },
+          {
+            "name": "output",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "OperationConfig",
+        "docstring": "Configuration for stream operation",
+        "fields": [
+          {
+            "name": "expression",
+            "type": "string"
+          },
+          {
+            "name": "function_ref",
+            "type": "string"
+          },
+          {
+            "name": "predicate",
+            "type": "string"
+          },
+          {
+            "name": "key_selector",
+            "type": "string"
+          },
+          {
+            "name": "value_selector",
+            "type": "string"
+          },
+          {
+            "name": "aggregation_function",
+            "type": "string"
+          },
+          {
+            "name": "window_spec",
+            "type": "WindowSpec"
+          },
+          {
+            "name": "join_spec",
+            "type": "JoinSpec"
+          },
+          {
+            "name": "geometric_config",
+            "type": "GeometricOperationConfig"
+          }
+        ]
+      },
+      {
+        "name": "GeometricOperationConfig",
+        "docstring": "Configuration for geometric stream operations",
+        "fields": [
+          {
+            "name": "operation",
+            "type": "string"
+          },
+          {
+            "name": "source_field",
+            "type": "string"
+          },
+          {
+            "name": "target_field",
+            "type": "string"
+          },
+          {
+            "name": "reference_point",
+            "type": "array"
+          },
+          {
+            "name": "threshold",
+            "type": "f64"
+          },
+          {
+            "name": "manifold_params",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "WindowSpec",
+        "docstring": "Window specification",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "size_ms",
+            "type": "i64"
+          },
+          {
+            "name": "slide_ms",
+            "type": "i64"
+          },
+          {
+            "name": "gap_ms",
+            "type": "i64"
+          },
+          {
+            "name": "count",
+            "type": "i64"
+          },
+          {
+            "name": "allowed_lateness_ms",
+            "type": "i64"
+          },
+          {
+            "name": "trigger",
+            "type": "WindowTrigger"
+          },
+          {
+            "name": "evictor",
+            "type": "WindowEvictor"
+          }
+        ]
+      },
+      {
+        "name": "WindowTrigger",
+        "docstring": "Trigger for window evaluation",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "interval_ms",
+            "type": "i64"
+          },
+          {
+            "name": "count_threshold",
+            "type": "i64"
+          },
+          {
+            "name": "early_firing",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "WindowEvictor",
+        "docstring": "Evictor for window elements",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "threshold",
+            "type": "f64"
+          },
+          {
+            "name": "before_function",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "JoinSpec",
+        "docstring": "Specification for stream join",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "left_stream",
+            "type": "string"
+          },
+          {
+            "name": "right_stream",
+            "type": "string"
+          },
+          {
+            "name": "left_key",
+            "type": "string"
+          },
+          {
+            "name": "right_key",
+            "type": "string"
+          },
+          {
+            "name": "window",
+            "type": "WindowSpec"
+          },
+          {
+            "name": "geometric_join",
+            "type": "GeometricJoinSpec"
+          }
+        ]
+      },
+      {
+        "name": "GeometricJoinSpec",
+        "docstring": "Geometric join specification",
+        "fields": [
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "left_field",
+            "type": "string"
+          },
+          {
+            "name": "right_field",
+            "type": "string"
+          },
+          {
+            "name": "threshold",
+            "type": "f64"
+          },
+          {
+            "name": "k",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "StateStore",
+        "docstring": "State store for stream processor",
+        "fields": [
+          {
+            "name": "store_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "key_type",
+            "type": "string"
+          },
+          {
+            "name": "value_type",
+            "type": "string"
+          },
+          {
+            "name": "ttl_ms",
+            "type": "i64"
+          },
+          {
+            "name": "changelog_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "geometric_config",
+            "type": "GeometricStateConfig"
+          }
+        ]
+      },
+      {
+        "name": "GeometricStateConfig",
+        "docstring": "Configuration for geometric state",
+        "fields": [
+          {
+            "name": "index_type",
+            "type": "string"
+          },
+          {
+            "name": "manifold",
+            "type": "string"
+          },
+          {
+            "name": "dimension",
+            "type": "i64"
+          },
+          {
+            "name": "curvature",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "CheckpointConfig",
+        "docstring": "Checkpoint configuration",
+        "fields": [
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "interval_ms",
+            "type": "i64"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          },
+          {
+            "name": "min_pause_ms",
+            "type": "i64"
+          },
+          {
+            "name": "max_concurrent",
+            "type": "i64"
+          },
+          {
+            "name": "mode",
+            "type": "string"
+          },
+          {
+            "name": "storage",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamErrorHandling",
+        "docstring": "Error handling for stream processing",
+        "fields": [
+          {
+            "name": "on_error",
+            "type": "string"
+          },
+          {
+            "name": "max_retries",
+            "type": "i64"
+          },
+          {
+            "name": "retry_delay_ms",
+            "type": "i64"
+          },
+          {
+            "name": "dead_letter_stream",
+            "type": "string"
+          },
+          {
+            "name": "error_rate_threshold",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "BackpressureConfig",
+        "docstring": "Backpressure configuration",
+        "fields": [
+          {
+            "name": "strategy",
+            "type": "string"
+          },
+          {
+            "name": "buffer_size",
+            "type": "i64"
+          },
+          {
+            "name": "high_watermark",
+            "type": "f64"
+          },
+          {
+            "name": "low_watermark",
+            "type": "f64"
+          },
+          {
+            "name": "drop_policy",
+            "type": "DropPolicy"
+          },
+          {
+            "name": "rate_limit",
+            "type": "RateLimitConfig"
+          }
+        ]
+      },
+      {
+        "name": "DropPolicy",
+        "docstring": "Policy for dropping records under backpressure",
+        "fields": [
+          {
+            "name": "priority_field",
+            "type": "string"
+          },
+          {
+            "name": "preserve_keys",
+            "type": "array"
+          },
+          {
+            "name": "sample_rate",
+            "type": "f64"
+          },
+          {
+            "name": "geometric_importance",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "RateLimitConfig",
+        "docstring": "Rate limiting configuration",
+        "fields": [
+          {
+            "name": "records_per_second",
+            "type": "f64"
+          },
+          {
+            "name": "bytes_per_second",
+            "type": "i64"
+          },
+          {
+            "name": "burst_size",
+            "type": "i64"
+          },
+          {
+            "name": "throttle_duration_ms",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "FlowControlMetrics",
+        "docstring": "Metrics for flow control",
+        "fields": [
+          {
+            "name": "input_rate",
+            "type": "f64"
+          },
+          {
+            "name": "output_rate",
+            "type": "f64"
+          },
+          {
+            "name": "buffer_utilization",
+            "type": "f64"
+          },
+          {
+            "name": "backpressure_events",
+            "type": "i64"
+          },
+          {
+            "name": "dropped_records",
+            "type": "i64"
+          },
+          {
+            "name": "latency_p50_ms",
+            "type": "f64"
+          },
+          {
+            "name": "latency_p99_ms",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "StreamMetrics",
+        "docstring": "Metrics for stream processing",
+        "fields": [
+          {
+            "name": "stream_id",
+            "type": "string"
+          },
+          {
+            "name": "records_in",
+            "type": "i64"
+          },
+          {
+            "name": "records_out",
+            "type": "i64"
+          },
+          {
+            "name": "records_error",
+            "type": "i64"
+          },
+          {
+            "name": "bytes_in",
+            "type": "i64"
+          },
+          {
+            "name": "bytes_out",
+            "type": "i64"
+          },
+          {
+            "name": "processing_time_ms",
+            "type": "f64"
+          },
+          {
+            "name": "watermark",
+            "type": "i64"
+          },
+          {
+            "name": "checkpoint_duration_ms",
+            "type": "f64"
+          },
+          {
+            "name": "geometric_operations",
+            "type": "i64"
+          },
+          {
+            "name": "flow_control",
+            "type": "FlowControlMetrics"
+          }
+        ]
+      },
+      {
+        "name": "WindowResult",
+        "docstring": "Result of window computation",
+        "fields": [
+          {
+            "name": "window_start",
+            "type": "i64"
+          },
+          {
+            "name": "window_end",
+            "type": "i64"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "type": "i64"
+          },
+          {
+            "name": "is_late",
+            "type": "bool"
+          },
+          {
+            "name": "geometric_aggregate",
+            "type": "GeometricAggregateResult"
+          }
+        ]
+      },
+      {
+        "name": "GeometricAggregateResult",
+        "docstring": "Result of geometric aggregation in window",
+        "fields": [
+          {
+            "name": "centroid",
+            "type": "array"
+          },
+          {
+            "name": "variance",
+            "type": "f64"
+          },
+          {
+            "name": "bounding_ball_radius",
+            "type": "f64"
+          },
+          {
+            "name": "point_count",
+            "type": "i64"
+          },
+          {
+            "name": "manifold",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamTopology",
+        "docstring": "Topology of stream processing graph",
+        "fields": [
+          {
+            "name": "topology_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "sources",
+            "type": "array"
+          },
+          {
+            "name": "processors",
+            "type": "array"
+          },
+          {
+            "name": "sinks",
+            "type": "array"
+          },
+          {
+            "name": "edges",
+            "type": "array"
+          },
+          {
+            "name": "state_stores",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "TopologyNode",
+        "docstring": "Node in stream topology",
+        "fields": [
+          {
+            "name": "node_id",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "parallelism",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "TopologyEdge",
+        "docstring": "Edge in stream topology",
+        "fields": [
+          {
+            "name": "from_node",
+            "type": "string"
+          },
+          {
+            "name": "to_node",
+            "type": "string"
+          },
+          {
+            "name": "partitioner",
+            "type": "string"
+          },
+          {
+            "name": "key_selector",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "StreamStatus",
+        "docstring": "Status of a stream or processor",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "name": "health",
+            "type": "string"
+          },
+          {
+            "name": "last_checkpoint",
+            "type": "string"
+          },
+          {
+            "name": "lag",
+            "type": "i64"
+          },
+          {
+            "name": "error_count",
+            "type": "i64"
+          },
+          {
+            "name": "uptime_ms",
+            "type": "i64"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "create_stream",
+        "doc": "Create a new data stream",
+        "params": [
+          {
+            "name": "definition",
+            "type": "StreamDefinition"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "stream name is unique",
+            "source is valid and accessible",
+            "schema is valid"
+          ]
+        }
+      },
+      {
+        "name": "create_processor",
+        "doc": "Create a stream processor",
+        "params": [
+          {
+            "name": "processor",
+            "type": "StreamProcessor"
+          },
+          {
+            "name": "validate",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "all input streams exist",
+            "operations are valid",
+            "topology is acyclic"
+          ]
+        }
+      },
+      {
+        "name": "start_processor",
+        "doc": "Start a stream processor",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "from_checkpoint",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor exists",
+            "processor is not running",
+            "resources are available"
+          ]
+        }
+      },
+      {
+        "name": "stop_processor",
+        "doc": "Stop a stream processor",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "graceful",
+            "type": "bool"
+          },
+          {
+            "name": "checkpoint",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor exists",
+            "processor is running"
+          ]
+        }
+      },
+      {
+        "name": "publish_record",
+        "doc": "Publish a record to a stream",
+        "params": [
+          {
+            "name": "stream_id",
+            "type": "string"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "headers",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "stream exists",
+            "value matches schema",
+            "producer is authorized"
+          ]
+        }
+      },
+      {
+        "name": "publish_batch",
+        "doc": "Publish a batch of records",
+        "params": [
+          {
+            "name": "stream_id",
+            "type": "string"
+          },
+          {
+            "name": "records",
+            "type": "array"
+          },
+          {
+            "name": "compression",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "stream exists",
+            "all records match schema"
+          ]
+        }
+      },
+      {
+        "name": "configure_backpressure",
+        "doc": "Configure backpressure for a processor",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "config",
+            "type": "BackpressureConfig"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor exists"
+          ]
+        }
+      },
+      {
+        "name": "get_stream_metrics",
+        "doc": "Get metrics for a stream or processor",
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          },
+          {
+            "name": "window_ms",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "entity exists"
+          ]
+        }
+      },
+      {
+        "name": "trigger_checkpoint",
+        "doc": "Trigger a checkpoint for a processor",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "checkpoint_type",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor is running",
+            "no checkpoint in progress"
+          ]
+        }
+      },
+      {
+        "name": "apply_geometric_window",
+        "doc": "Apply geometric aggregation over a window",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "field",
+            "type": "string"
+          },
+          {
+            "name": "aggregation",
+            "type": "string"
+          },
+          {
+            "name": "window",
+            "type": "WindowSpec"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor exists",
+            "field is geometric type"
+          ]
+        }
+      },
+      {
+        "name": "join_streams",
+        "doc": "Join two streams on geometric proximity",
+        "params": [
+          {
+            "name": "left_stream",
+            "type": "string"
+          },
+          {
+            "name": "right_stream",
+            "type": "string"
+          },
+          {
+            "name": "join_spec",
+            "type": "JoinSpec"
+          },
+          {
+            "name": "output_stream",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "both streams exist",
+            "geometric fields are compatible"
+          ]
+        }
+      },
+      {
+        "name": "scale_processor",
+        "doc": "Scale processor parallelism",
+        "params": [
+          {
+            "name": "processor_id",
+            "type": "string"
+          },
+          {
+            "name": "new_parallelism",
+            "type": "i64"
+          },
+          {
+            "name": "rescale_strategy",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "processor exists",
+            "new_parallelism is valid for partitions"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "streaming_data_system",
+        "version": "1.0.0",
+        "description": "Streaming Data System for HyperSync - Real-time data streams with geometric operations, backpressure handling, flow control, stream processing primitives (map, filter, reduce), and windowing (tumbling, sliding, session)",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16T00:00:00Z",
+        "updated": "2026-01-16T00:00:00Z",
+        "stunir_version": "1.0",
+        "domain": "hypersync.streaming.data",
+        "conformance_level": 3,
+        "dependencies": [
+          "hyperbolic_core",
+          "network_transport",
+          "flow_control",
+          "windowing_engine"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        },
+        "authors": [
+          "HyperSync Streaming Team"
+        ],
+        "operational_model": {
+          "processing": "Real-time stream processing with geometric operations",
+          "flow_control": "Backpressure handling with configurable policies",
+          "windowing": "Time and count-based windowing strategies",
+          "fault_tolerance": "At-least-once and exactly-once semantics"
+        },
+        "tags": [
+          "streaming",
+          "real-time",
+          "backpressure",
+          "windowing",
+          "flow-control",
+          "network"
+        ]
+      },
+      "tests": {
+        "conformance_blocks": [
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "streaming.basic.publish_consume",
+            "metadata": {
+              "title": "Basic Stream Publish/Consume",
+              "description": "Validates basic stream creation, publish, and consume operations",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Streaming Team"
+              ],
+              "tags": [
+                "streaming",
+                "basic",
+                "publish",
+                "consume"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/stream_records.json",
+                  "sha256": "9012345678901234567890123456789012345678901234567890123456789012",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "0123456789012345678901234567890123456789012345678901234567890123",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "producer",
+                  "broker",
+                  "consumer"
+                ],
+                "edges": [
+                  {
+                    "u": "producer",
+                    "v": "broker",
+                    "latency_ms": 5,
+                    "capacity_mbps": 1000
+                  },
+                  {
+                    "u": "broker",
+                    "v": "consumer",
+                    "latency_ms": 5,
+                    "capacity_mbps": 1000
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail",
+                "max_depth": 100000
+              },
+              "flow_control": {
+                "algorithm": "bbr"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "aes-gcm",
+                "auth": "sig",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "semantic",
+                "export": "otlp"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "stream_record",
+                  "sensitivity": "public"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "test.stream",
+                  "intent": "custom",
+                  "qos": "exactly_once",
+                  "ordering": "per_key"
+                }
+              ],
+              "headers": {
+                "causality": "vector",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "public"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "timestamp"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 10.0,
+                  "delta": 0.001,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "publish_records",
+                "op": "sem.publish",
+                "args": {
+                  "topic_id": "test.stream",
+                  "message": {
+                    "type": "stream_record",
+                    "data": "$fixtures.stream_records"
+                  }
+                },
+                "save_as": "publish_result"
+              },
+              {
+                "name": "consume_records",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "consumer",
+                  "to": "broker",
+                  "request": {
+                    "action": "consume",
+                    "count": 10
+                  },
+                  "timeout_ms": 10000
+                },
+                "save_as": "consume_result"
+              }
+            ],
+            "checks": {
+              "invariants": [],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$consume_result",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "test.stream",
+                  "expected": {
+                    "satisfied": true
+                  }
+                },
+                {
+                  "kind": "ordering.contract_satisfied",
+                  "target": "test.stream",
+                  "expected": {
+                    "satisfied": true
+                  }
+                }
+              ],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 30000,
+                "max_memory_mb": 512
+              }
+            },
+            "coverage": {
+              "claims": [
+                "STREAMING-001",
+                "STREAMING-002"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "STREAMING-001",
+                  "step": "publish_records",
+                  "check": "delivery.qos_satisfied"
+                },
+                {
+                  "claim_id": "STREAMING-002",
+                  "step": "consume_records",
+                  "check": "ordering.contract_satisfied"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "streaming.backpressure.handling",
+            "metadata": {
+              "title": "Backpressure Handling Conformance",
+              "description": "Validates backpressure handling under high load",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Streaming Team"
+              ],
+              "tags": [
+                "streaming",
+                "backpressure",
+                "flow-control"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/high_volume_records.json",
+                  "sha256": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "fast_producer",
+                  "slow_consumer",
+                  "buffer"
+                ],
+                "edges": [
+                  {
+                    "u": "fast_producer",
+                    "v": "buffer",
+                    "latency_ms": 1,
+                    "capacity_mbps": 10000
+                  },
+                  {
+                    "u": "buffer",
+                    "v": "slow_consumer",
+                    "latency_ms": 100,
+                    "capacity_mbps": 100
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "random_early",
+                "max_depth": 10000
+              },
+              "flow_control": {
+                "algorithm": "bbr"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "none",
+                "auth": "none",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "basic",
+                "export": "stdout"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "bulk_record",
+                  "sensitivity": "public"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "backpressure.test",
+                  "intent": "telemetry",
+                  "qos": "at_least_once",
+                  "ordering": "none"
+                }
+              ],
+              "headers": {
+                "causality": "lamport",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "public"
+                ],
+                "required_headers": [
+                  "msg_id"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 10.0,
+                  "delta": 0.001,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "flood_producer",
+                "op": "sem.publish",
+                "args": {
+                  "topic_id": "backpressure.test",
+                  "message": {
+                    "type": "bulk_record",
+                    "count": 100000
+                  }
+                },
+                "save_as": "flood_result"
+              },
+              {
+                "name": "check_backpressure",
+                "op": "ops.health.model_health_snapshot",
+                "args": {
+                  "model_id": "buffer"
+                },
+                "save_as": "buffer_health"
+              }
+            ],
+            "checks": {
+              "invariants": [],
+              "ops": [
+                {
+                  "kind": "health.within_thresholds",
+                  "target": "$buffer_health",
+                  "params": {
+                    "max_queue_depth": 50000
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "backpressure.test",
+                  "expected": {
+                    "satisfied": true
+                  }
+                }
+              ],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 60000,
+                "max_memory_mb": 2048
+              }
+            },
+            "coverage": {
+              "claims": [
+                "STREAMING-003",
+                "STREAMING-004"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "STREAMING-003",
+                  "step": "flood_producer",
+                  "check": "delivery.qos_satisfied"
+                },
+                {
+                  "claim_id": "STREAMING-004",
+                  "step": "check_backpressure",
+                  "check": "health.within_thresholds"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          },
+          {
+            "schema_version": "block-uni-1",
+            "block_id": "streaming.windowing.geometric",
+            "metadata": {
+              "title": "Geometric Windowing Operations",
+              "description": "Validates windowing with geometric aggregations",
+              "created_at": "2026-01-16T00:00:00Z",
+              "authors": [
+                "HyperSync Streaming Team"
+              ],
+              "tags": [
+                "streaming",
+                "windowing",
+                "geometric"
+              ]
+            },
+            "integrity": {
+              "manifest": [
+                {
+                  "path": "test_data/geometric_stream.json",
+                  "sha256": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+                  "role": "fixture"
+                }
+              ],
+              "dir_merkle_root": "bcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890a",
+              "canonicalization": {
+                "field_order": "lex",
+                "byte_encoding": "utf8",
+                "float_format": "scientific",
+                "normalize_sign": true
+              },
+              "integrity_policy": {
+                "must_match_manifest": true,
+                "deny_unknown_files": true,
+                "allow_out_of_dir": false
+              }
+            },
+            "environment": {
+              "os": "linux",
+              "arch": "x86_64",
+              "accel": "cpu",
+              "precision": "fp64",
+              "deterministic_reductions": true,
+              "blas_threads": 1
+            },
+            "manifold": {
+              "model": "hyperboloid",
+              "dimension": 64,
+              "curvature_K": -1.0
+            },
+            "numeric_policy": {
+              "rounding_mode": "nearest_even",
+              "denormals": "preserve",
+              "rng_impl": "xoshiro256**",
+              "tolerances": {
+                "distance_abs": "1.0e-10",
+                "distance_rel": "1.0e-8"
+              },
+              "retraction_native": "exponential_map_intrinsic",
+              "vector_transport_native": "levi_civita_intrinsic"
+            },
+            "substrate": {
+              "topology": {
+                "nodes": [
+                  "source",
+                  "windower",
+                  "aggregator",
+                  "sink"
+                ],
+                "edges": [
+                  {
+                    "u": "source",
+                    "v": "windower",
+                    "latency_ms": 5
+                  },
+                  {
+                    "u": "windower",
+                    "v": "aggregator",
+                    "latency_ms": 5
+                  },
+                  {
+                    "u": "aggregator",
+                    "v": "sink",
+                    "latency_ms": 5
+                  }
+                ]
+              },
+              "queues": {
+                "policy": "fifo",
+                "drop": "tail"
+              },
+              "flow_control": {
+                "algorithm": "cubic"
+              },
+              "time_model": {
+                "clock": "hybrid"
+              },
+              "crypto_capabilities": {
+                "enc": "aes-gcm",
+                "auth": "sig",
+                "hash": "sha256"
+              },
+              "observability": {
+                "tracing": "semantic",
+                "export": "otlp"
+              }
+            },
+            "semantics": {
+              "message_types": [
+                {
+                  "type_id": "geometric_record",
+                  "sensitivity": "internal"
+                },
+                {
+                  "type_id": "window_result",
+                  "sensitivity": "internal"
+                }
+              ],
+              "topics": [
+                {
+                  "topic_id": "geometric.input",
+                  "intent": "telemetry",
+                  "qos": "exactly_once",
+                  "ordering": "causal"
+                },
+                {
+                  "topic_id": "geometric.output",
+                  "intent": "telemetry",
+                  "qos": "exactly_once",
+                  "ordering": "causal"
+                }
+              ],
+              "headers": {
+                "causality": "vector",
+                "trace": "enabled",
+                "clearance_levels": [
+                  "internal"
+                ],
+                "required_headers": [
+                  "msg_id",
+                  "window_id",
+                  "timestamp"
+                ]
+              },
+              "policies": {
+                "clearance_rules": [],
+                "shadow_ops_policy": {
+                  "enabled": false,
+                  "on_violation": "log"
+                },
+                "privacy_budget": {
+                  "epsilon": 1.0,
+                  "delta": 1e-06,
+                  "mechanism": "gaussian"
+                }
+              }
+            },
+            "fixtures": {
+              "data": {
+                "points": [
+                  [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.0
+                  ],
+                  [
+                    1.0,
+                    0.0,
+                    0.1
+                  ],
+                  [
+                    1.0,
+                    0.1,
+                    0.1
+                  ]
+                ]
+              }
+            },
+            "program": [
+              {
+                "name": "emit_geometric_records",
+                "op": "sem.publish",
+                "args": {
+                  "topic_id": "geometric.input",
+                  "message": {
+                    "type": "geometric_record",
+                    "embedding": [
+                      1.0,
+                      0.05,
+                      0.05
+                    ]
+                  }
+                },
+                "save_as": "emit_result"
+              },
+              {
+                "name": "trigger_window",
+                "op": "sem.request_response",
+                "args": {
+                  "from": "windower",
+                  "to": "aggregator",
+                  "request": {
+                    "action": "compute_centroid",
+                    "window_id": "w1"
+                  },
+                  "timeout_ms": 10000
+                },
+                "save_as": "centroid_result"
+              }
+            ],
+            "checks": {
+              "invariants": [
+                {
+                  "id": "INV.DIST.CORRECTNESS",
+                  "metric": "lorentz"
+                }
+              ],
+              "ops": [
+                {
+                  "kind": "routing.success",
+                  "target": "$centroid_result",
+                  "expected": {
+                    "success": true
+                  }
+                }
+              ],
+              "transport": [
+                {
+                  "kind": "delivery.qos_satisfied",
+                  "target": "geometric.input",
+                  "expected": {
+                    "satisfied": true
+                  }
+                },
+                {
+                  "kind": "causality.clock_monotone",
+                  "expected": {
+                    "monotonic": true
+                  }
+                }
+              ],
+              "security": [],
+              "performance": {
+                "max_runtime_ms": 30000,
+                "max_memory_mb": 1024
+              }
+            },
+            "coverage": {
+              "claims": [
+                "STREAMING-005",
+                "STREAMING-006",
+                "STREAMING-007"
+              ],
+              "matrix": [
+                {
+                  "claim_id": "STREAMING-005",
+                  "step": "emit_geometric_records",
+                  "check": "delivery.qos_satisfied"
+                },
+                {
+                  "claim_id": "STREAMING-006",
+                  "step": "trigger_window",
+                  "check": "INV.DIST.CORRECTNESS"
+                },
+                {
+                  "claim_id": "STREAMING-007",
+                  "step": "trigger_window",
+                  "check": "causality.clock_monotone"
+                }
+              ]
+            },
+            "receipts": {
+              "per_step": [],
+              "per_check": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

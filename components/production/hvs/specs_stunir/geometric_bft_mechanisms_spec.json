@@ -1,0 +1,339 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-geometric-bft-mechanisms-spec",
+  "name": "geometric_bft_mechanisms_spec",
+  "version": "1.1.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "geometric_bft_mechanisms_spec",
+    "types": [
+      {
+        "name": "ConsensusState",
+        "docstring": "State of geometric consensus across replicas",
+        "fields": [
+          { "name": "view_number", "type": "i64", "description": "Current view number for consensus" },
+          { "name": "sequence_number", "type": "i64", "description": "Sequence number within view" },
+          { "name": "committed_point", "type": "HyperboloidPoint", "description": "Last committed point on hyperboloid" },
+          { "name": "pending_proposals", "type": "array", "description": "Pending proposal points" },
+          { "name": "quorum_threshold", "type": "f64", "description": "Fraction of replicas needed for quorum" },
+          { "name": "replica_count", "type": "i64", "description": "Total number of replicas" }
+        ]
+      },
+      {
+        "name": "KarcherMeanResult",
+        "docstring": "Result of computing Karcher mean on hyperboloid",
+        "fields": [
+          { "name": "mean_point", "type": "HyperboloidPoint", "description": "Computed Karcher mean point" },
+          { "name": "variance", "type": "f64", "description": "Variance of points around mean" },
+          { "name": "iterations", "type": "i64", "description": "Number of iterations to converge" },
+          { "name": "converged", "type": "bool", "description": "Whether algorithm converged" },
+          { "name": "tolerance", "type": "f64", "description": "Convergence tolerance used" },
+          { "name": "participant_count", "type": "i64", "description": "Number of points in mean computation" }
+        ]
+      },
+      {
+        "name": "GeometricMedianResult",
+        "docstring": "Result of computing geometric median on hyperboloid",
+        "fields": [
+          { "name": "median_point", "type": "HyperboloidPoint", "description": "Computed geometric median point" },
+          { "name": "total_distance", "type": "f64", "description": "Sum of distances to median" },
+          { "name": "iterations", "type": "i64", "description": "Number of iterations to converge" },
+          { "name": "converged", "type": "bool", "description": "Whether algorithm converged" },
+          { "name": "tolerance", "type": "f64", "description": "Convergence tolerance used" }
+        ]
+      },
+      {
+        "name": "ThreeWayMergeResult",
+        "docstring": "Result of three-way merge on hyperboloid",
+        "fields": [
+          { "name": "merged_point", "type": "HyperboloidPoint", "description": "Merged result point" },
+          { "name": "base_point", "type": "HyperboloidPoint", "description": "Common ancestor point" },
+          { "name": "conflict_detected", "type": "bool", "description": "Whether merge conflict was detected" },
+          { "name": "conflict_resolution", "type": "string", "description": "Method used to resolve conflict: geodesic_midpoint, karcher_mean, tie_breaker" },
+          { "name": "merge_distance", "type": "f64", "description": "Distance from base to merged point" },
+          { "name": "branch_distances", "type": "array", "description": "Distances from base to each branch" }
+        ]
+      },
+      {
+        "name": "TieBreakerConfig",
+        "docstring": "Configuration for deterministic tie-breaking",
+        "fields": [
+          { "name": "method", "type": "string", "description": "Tie-breaking method: lexographic, hash_based, replica_id" },
+          { "name": "margin_threshold", "type": "f64", "description": "Minimum margin to declare winner without tie-break" },
+          { "name": "hash_seed", "type": "string", "description": "Seed for hash-based tie-breaking" },
+          { "name": "replica_priority", "type": "array", "description": "Ordered list of replica IDs for priority tie-breaking" }
+        ]
+      },
+      {
+        "name": "ProposalPayload",
+        "docstring": "Proposal payload for geometric BFT consensus",
+        "fields": [
+          { "name": "proposer_id", "type": "string", "description": "ID of proposing replica" },
+          { "name": "view_number", "type": "i64", "description": "View number for proposal" },
+          { "name": "sequence_number", "type": "i64", "description": "Sequence number within view" },
+          { "name": "proposed_point", "type": "HyperboloidPoint", "description": "Proposed point on hyperboloid" },
+          { "name": "justification", "type": "array", "description": "Justification certificates from previous views" },
+          { "name": "timestamp", "type": "i64", "description": "Proposal timestamp" }
+        ]
+      },
+      {
+        "name": "VotePayload",
+        "docstring": "Vote payload for geometric BFT consensus",
+        "fields": [
+          { "name": "voter_id", "type": "string", "description": "ID of voting replica" },
+          { "name": "view_number", "type": "i64", "description": "View number being voted on" },
+          { "name": "sequence_number", "type": "i64", "description": "Sequence number being voted on" },
+          { "name": "vote_type", "type": "string", "description": "Type of vote: PREPARE, COMMIT, VIEW_CHANGE" },
+          { "name": "proposed_point_hash", "type": "string", "description": "Hash of proposed point being voted on" },
+          { "name": "signature", "type": "string", "description": "Replica signature over vote" }
+        ]
+      },
+      {
+        "name": "ConsensusDecision",
+        "docstring": "Final consensus decision",
+        "fields": [
+          { "name": "decided_point", "type": "HyperboloidPoint", "description": "Decided point on hyperboloid" },
+          { "name": "view_number", "type": "i64", "description": "View number of decision" },
+          { "name": "sequence_number", "type": "i64", "description": "Sequence number of decision" },
+          { "name": "certificate", "type": "CertificatePayload", "description": "Certificate proving decision" },
+          { "name": "quorum_size", "type": "i64", "description": "Number of votes in quorum" },
+          { "name": "decision_time", "type": "i64", "description": "Timestamp of decision" }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "compute_karcher_mean",
+        "doc": "Compute Karcher mean (Frechet mean) of points on hyperboloid",
+        "params": [
+          { "name": "points", "type": "array", "description": "Array of HyperboloidPoint to average" },
+          { "name": "tolerance", "type": "f64", "description": "Convergence tolerance" },
+          { "name": "max_iterations", "type": "i64", "description": "Maximum iterations before giving up" },
+          { "name": "weights", "type": "array", "description": "Optional weights for weighted mean" }
+        ],
+        "returns": "KarcherMeanResult",
+        "metadata": {
+          "preconditions": [
+            "At least one point provided",
+            "All points are on the same hyperboloid sheet",
+            "Tolerance is positive"
+          ],
+          "postconditions": [
+            "Result point is on the hyperboloid",
+            "Result minimizes sum of squared distances"
+          ],
+          "complexity": "O(n * k * d) where n=points, k=iterations, d=dimension",
+          "algorithm": "Gradient descent on hyperboloid using parallel transport"
+        }
+      },
+      {
+        "name": "compute_geometric_median",
+        "doc": "Compute geometric median (L1 median) of points on hyperboloid",
+        "params": [
+          { "name": "points", "type": "array", "description": "Array of HyperboloidPoint" },
+          { "name": "tolerance", "type": "f64", "description": "Convergence tolerance" },
+          { "name": "max_iterations", "type": "i64", "description": "Maximum iterations" }
+        ],
+        "returns": "GeometricMedianResult",
+        "metadata": {
+          "preconditions": [
+            "At least one point provided",
+            "All points are on the same hyperboloid sheet"
+          ],
+          "postconditions": [
+            "Result point is on the hyperboloid",
+            "Result minimizes sum of distances (L1)"
+          ],
+          "complexity": "O(n * k * d) where n=points, k=iterations, d=dimension",
+          "algorithm": "Weiszfeld algorithm adapted for hyperbolic space"
+        }
+      },
+      {
+        "name": "three_way_merge",
+        "doc": "Perform three-way merge on hyperboloid with conflict detection",
+        "params": [
+          { "name": "base", "type": "HyperboloidPoint", "description": "Common ancestor point" },
+          { "name": "branch_a", "type": "HyperboloidPoint", "description": "First branch point" },
+          { "name": "branch_b", "type": "HyperboloidPoint", "description": "Second branch point" },
+          { "name": "conflict_threshold", "type": "f64", "description": "Distance threshold for conflict detection" },
+          { "name": "tie_breaker", "type": "TieBreakerConfig", "description": "Tie-breaking configuration" }
+        ],
+        "returns": "ThreeWayMergeResult",
+        "metadata": {
+          "preconditions": [
+            "All points are on the same hyperboloid sheet",
+            "Conflict threshold is positive"
+          ],
+          "postconditions": [
+            "Merged point is on the hyperboloid",
+            "Conflict is detected if branches diverge beyond threshold"
+          ],
+          "complexity": "O(d) where d is dimension",
+          "algorithm": "Geodesic interpolation with conflict detection"
+        }
+      },
+      {
+        "name": "resolve_tie",
+        "doc": "Deterministically resolve a tie between candidate points",
+        "params": [
+          { "name": "candidates", "type": "array", "description": "Array of tied candidate points" },
+          { "name": "config", "type": "TieBreakerConfig", "description": "Tie-breaking configuration" },
+          { "name": "context", "type": "string", "description": "Additional context for hash-based tie-breaking" }
+        ],
+        "returns": "HyperboloidPoint",
+        "metadata": {
+          "preconditions": [
+            "At least one candidate provided",
+            "All candidates are valid points"
+          ],
+          "postconditions": [
+            "Result is one of the input candidates",
+            "Result is deterministic for same inputs"
+          ],
+          "complexity": "O(n log n) for lexographic, O(n) for hash-based",
+          "determinism": "CRITICAL - same inputs must always produce same output"
+        }
+      },
+      {
+        "name": "propose_consensus_value",
+        "doc": "Create a proposal for geometric BFT consensus",
+        "params": [
+          { "name": "proposer_id", "type": "string", "description": "ID of proposing replica" },
+          { "name": "view_number", "type": "i64", "description": "Current view number" },
+          { "name": "proposed_point", "type": "HyperboloidPoint", "description": "Point to propose" },
+          { "name": "previous_justification", "type": "array", "description": "Certificates from previous views" }
+        ],
+        "returns": "ProposalPayload",
+        "metadata": {
+          "preconditions": [
+            "Proposer is valid replica",
+            "Proposed point is valid"
+          ],
+          "postconditions": [
+            "Proposal is well-formed",
+            "Proposal can be verified by other replicas"
+          ]
+        }
+      },
+      {
+        "name": "vote_on_proposal",
+        "doc": "Create a vote for a proposal",
+        "params": [
+          { "name": "voter_id", "type": "string", "description": "ID of voting replica" },
+          { "name": "proposal", "type": "ProposalPayload", "description": "Proposal to vote on" },
+          { "name": "vote_type", "type": "string", "description": "Type of vote: PREPARE, COMMIT" }
+        ],
+        "returns": "VotePayload",
+        "metadata": {
+          "preconditions": [
+            "Voter is valid replica",
+            "Proposal is valid"
+          ],
+          "postconditions": [
+            "Vote is properly signed",
+            "Vote references correct proposal"
+          ]
+        }
+      },
+      {
+        "name": "check_quorum",
+        "doc": "Check if votes form a quorum for a proposal",
+        "params": [
+          { "name": "votes", "type": "array", "description": "Array of VotePayload" },
+          { "name": "proposal_hash", "type": "string", "description": "Hash of proposal being voted on" },
+          { "name": "quorum_threshold", "type": "f64", "description": "Fraction needed for quorum" },
+          { "name": "total_replicas", "type": "i64", "description": "Total number of replicas" }
+        ],
+        "returns": "bool",
+        "metadata": {
+          "preconditions": [
+            "Quorum threshold is between 0 and 1",
+            "Total replicas is positive"
+          ],
+          "postconditions": [
+            "Returns true iff votes form valid quorum"
+          ],
+          "complexity": "O(n) where n is number of votes"
+        }
+      },
+      {
+        "name": "commit_consensus_decision",
+        "doc": "Commit a consensus decision with certificate",
+        "params": [
+          { "name": "proposal", "type": "ProposalPayload", "description": "Original proposal" },
+          { "name": "commit_votes", "type": "array", "description": "Commit votes forming quorum" },
+          { "name": "quorum_threshold", "type": "f64", "description": "Quorum threshold used" }
+        ],
+        "returns": "ConsensusDecision",
+        "metadata": {
+          "preconditions": [
+            "Commit votes form valid quorum",
+            "All votes are for same proposal"
+          ],
+          "postconditions": [
+            "Decision is final and cannot be changed",
+            "Certificate proves decision validity"
+          ]
+        }
+      },
+      {
+        "name": "view_change",
+        "doc": "Initiate view change when leader is suspected faulty",
+        "params": [
+          { "name": "current_view", "type": "i64", "description": "Current view number" },
+          { "name": "replica_id", "type": "string", "description": "ID of replica initiating view change" },
+          { "name": "highest_known_decision", "type": "ConsensusDecision", "description": "Highest known committed decision" }
+        ],
+        "returns": "VotePayload",
+        "metadata": {
+          "preconditions": [
+            "Replica is valid participant",
+            "View change timeout has expired"
+          ],
+          "postconditions": [
+            "View change vote is properly formed",
+            "Vote includes highest known decision for recovery"
+          ]
+        }
+      }
+    ]
+  },
+  "metadata": {
+    "name": "geometric_bft_mechanisms_spec",
+    "version": "1.1.0",
+    "description": "Geometric BFT consensus mechanisms for HyperSync - defines consensus state, Karcher mean, geometric median, three-way merge, and deterministic tie-breaking for hyperboloid geometry",
+    "author": "HyperSync Framework",
+    "created": "2026-01-16",
+    "updated": "2026-03-02",
+    "stunir_version": "1.0",
+    "domain": "hypersync.consensus.geometric_bft",
+    "dependencies": [
+      "native_hyperboloid_operations_spec",
+      "domain_addressing",
+      "domain_security_model"
+    ],
+    "tags": [
+      "consensus",
+      "bft",
+      "geometric",
+      "karcher-mean",
+      "merge",
+      "tie-breaking"
+    ],
+    "license": {
+      "name": "AGPLv3",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    }
+  }
+}

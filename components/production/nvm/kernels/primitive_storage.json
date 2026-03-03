@@ -1,0 +1,441 @@
+{
+  "schema": "nvm.kernel.primitive.v1",
+  "layer": "primitive",
+  "domain": "storage",
+  "description": "Primitive storage kernels - atomic block operations for NVM persistent storage",
+  "kernels": [
+    {
+      "kernel_id": "prim_block_create",
+      "name": "block_create",
+      "description": "Create a new semantic block in persistent storage",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_class",
+          "type": "enum",
+          "values": ["documentation", "program_state", "knowledge_graph", "cache", "offline_pack"],
+          "description": "Type of semantic block"
+        },
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Block data payload"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Block metadata (tags, timestamps, etc.)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Unique identifier for created block"
+        },
+        {
+          "name": "storage_location",
+          "type": "object",
+          "description": "Physical storage location info"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_read",
+      "name": "block_read",
+      "description": "Read a semantic block from persistent storage",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Unique identifier of block to read"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Block data payload"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Block metadata"
+        },
+        {
+          "name": "block_class",
+          "type": "string",
+          "description": "Block class type"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_update",
+      "name": "block_update",
+      "description": "Update an existing semantic block",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Unique identifier of block to update"
+        },
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "New block data payload"
+        },
+        {
+          "name": "merge_strategy",
+          "type": "enum",
+          "values": ["replace", "append", "merge"],
+          "default": "replace",
+          "description": "How to merge new data with existing"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether update succeeded"
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "description": "New block version number"
+        }
+      ],
+      "dependencies": ["prim_block_read"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_delete",
+      "name": "block_delete",
+      "description": "Delete a semantic block from persistent storage",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Unique identifier of block to delete"
+        },
+        {
+          "name": "soft_delete",
+          "type": "boolean",
+          "default": true,
+          "description": "If true, mark as deleted without removing data"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether deletion succeeded"
+        },
+        {
+          "name": "freed_space",
+          "type": "integer",
+          "description": "Bytes freed by deletion"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_tier_migrate",
+      "name": "block_tier_migrate",
+      "description": "Migrate a block between storage tiers",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to migrate"
+        },
+        {
+          "name": "target_tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk"],
+          "description": "Target storage tier"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether migration succeeded"
+        },
+        {
+          "name": "new_location",
+          "type": "object",
+          "description": "New storage location info"
+        }
+      ],
+      "dependencies": ["prim_block_read"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_metadata_update",
+      "name": "block_metadata_update",
+      "description": "Update block metadata without modifying data",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to update metadata for"
+        },
+        {
+          "name": "metadata_updates",
+          "type": "object",
+          "description": "Metadata fields to update"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "success",
+          "type": "boolean",
+          "description": "Whether update succeeded"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_checksum_compute",
+      "name": "block_checksum_compute",
+      "description": "Compute checksum for block integrity verification",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to compute checksum for"
+        },
+        {
+          "name": "algorithm",
+          "type": "enum",
+          "values": ["sha256", "blake3", "xxhash"],
+          "default": "blake3",
+          "description": "Checksum algorithm"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "checksum",
+          "type": "string",
+          "description": "Computed checksum value"
+        }
+      ],
+      "dependencies": ["prim_block_read"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_compress",
+      "name": "block_compress",
+      "description": "Compress block data for storage efficiency",
+      "storage_tier": ["ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Data to compress"
+        },
+        {
+          "name": "algorithm",
+          "type": "enum",
+          "values": ["zstd", "lz4", "none"],
+          "default": "zstd",
+          "description": "Compression algorithm"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compressed_data",
+          "type": "tensor",
+          "shape": ["m"],
+          "description": "Compressed data where m <= n"
+        },
+        {
+          "name": "compression_ratio",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Ratio of original to compressed size"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_decompress",
+      "name": "block_decompress",
+      "description": "Decompress block data",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(n)",
+      "inputs": [
+        {
+          "name": "compressed_data",
+          "type": "tensor",
+          "shape": ["m"],
+          "description": "Compressed data"
+        },
+        {
+          "name": "algorithm",
+          "type": "enum",
+          "values": ["zstd", "lz4", "none"],
+          "description": "Compression algorithm used"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Decompressed data"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_storage_stats_get",
+      "name": "storage_stats_get",
+      "description": "Get storage statistics for a tier or block class",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk", "all"],
+          "default": "all",
+          "description": "Storage tier to query"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "total_bytes",
+          "type": "integer",
+          "description": "Total storage capacity in bytes"
+        },
+        {
+          "name": "used_bytes",
+          "type": "integer",
+          "description": "Used storage in bytes"
+        },
+        {
+          "name": "block_count",
+          "type": "integer",
+          "description": "Number of blocks stored"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_lock_acquire",
+      "name": "block_lock_acquire",
+      "description": "Acquire lock on block for exclusive access",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to lock"
+        },
+        {
+          "name": "lock_type",
+          "type": "enum",
+          "values": ["read", "write", "exclusive"],
+          "description": "Type of lock to acquire"
+        },
+        {
+          "name": "timeout_ms",
+          "type": "integer",
+          "default": 5000,
+          "description": "Lock acquisition timeout in milliseconds"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "lock_acquired",
+          "type": "boolean",
+          "description": "Whether lock was acquired"
+        },
+        {
+          "name": "lock_handle",
+          "type": "string",
+          "description": "Lock handle for release"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "prim_block_lock_release",
+      "name": "block_lock_release",
+      "description": "Release lock on block",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "lock_handle",
+          "type": "string",
+          "description": "Lock handle to release"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "released",
+          "type": "boolean",
+          "description": "Whether lock was released"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    }
+  ],
+  "total_kernels": 12
+}

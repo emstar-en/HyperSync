@@ -1,0 +1,902 @@
+{
+  "schema": "hvs.kernel.primitive.v1",
+  "layer": "primitive",
+  "domain": "geometry",
+  "description": "Primitive geometry kernels - atomic math operations for HVS",
+  "kernels": [
+    {
+      "kernel_id": "prim_dot",
+      "name": "dot_product",
+      "description": "Standard Euclidean dot product",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First vector"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Dot product x\u00b7y"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "dimension_match": "x.shape == y.shape"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_norm",
+      "name": "euclidean_norm",
+      "description": "L2 norm of a vector",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Input vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "||x||\u2082"
+        }
+      ],
+      "dependencies": [
+        "prim_dot"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_lorentz_inner",
+      "name": "lorentz_inner_product",
+      "description": "Lorentzian inner product with signature (-,+,+,...,+)",
+      "geometry_regime": [
+        "hyperboloid",
+        "lorentzian"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "First vector in Minkowski space"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Second vector in Minkowski space"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "\u27e8x,y\u27e9_L = -x\u2080y\u2080 + \u03a3\u1d62x\u1d62y\u1d62"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "dimension_match": "x.shape == y.shape"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_arcosh",
+      "name": "inverse_hyperbolic_cosine",
+      "description": "Inverse hyperbolic cosine with numerical stability",
+      "geometry_regime": [
+        "poincare",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Input value (must be >= 1)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "arcosh(x)"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "domain": "x >= 1.0",
+        "stability": "max(1.0, x) for numerical stability"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_arctanh",
+      "name": "inverse_hyperbolic_tangent",
+      "description": "Inverse hyperbolic tangent with numerical stability",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Input value (must be in (-1, 1))"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "arctanh(x)"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "domain": "-1 < x < 1",
+        "stability": "clamp to (-1+\u03b5, 1-\u03b5) for numerical stability"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_mobius_add",
+      "name": "mobius_addition",
+      "description": "M\u00f6bius addition in Poincar\u00e9 ball - hyperbolic translation",
+      "geometry_regime": [
+        "poincare"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First point in Poincar\u00e9 ball"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second point in Poincar\u00e9 ball"
+        },
+        {
+          "name": "c",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": -1.0,
+          "description": "Curvature parameter"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "x \u2295_c y"
+        }
+      ],
+      "dependencies": [
+        "prim_dot"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||x|| < 1, ||y|| < 1"
+      },
+      "formula": "((1 + 2c\u27e8x,y\u27e9 + c||y||\u00b2)x + (1 - c||x||\u00b2)y) / (1 + 2c\u27e8x,y\u27e9 + c\u00b2||x||\u00b2||y||\u00b2)",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_project_hyperboloid",
+      "name": "project_to_hyperboloid",
+      "description": "Project point to hyperboloid surface H^n",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Spatial coordinates"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on H^n with x\u2080 = \u221a(1 + ||x_space||\u00b2)"
+        }
+      ],
+      "dependencies": [
+        "prim_norm"
+      ],
+      "numerical_constraints": {},
+      "formula": "[\u221a(1 + ||x||\u00b2), x\u2081, x\u2082, ..., x_d]",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_project_sphere",
+      "name": "project_to_sphere",
+      "description": "Project point to unit sphere S^n",
+      "geometry_regime": [
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Input vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Unit vector x / ||x||"
+        }
+      ],
+      "dependencies": [
+        "prim_norm"
+      ],
+      "numerical_constraints": {
+        "nonzero": "||x|| > 0"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_poincare_to_hyperboloid",
+      "name": "poincare_to_hyperboloid",
+      "description": "Transform Poincar\u00e9 ball point to hyperboloid model",
+      "geometry_regime": [
+        "poincare",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "p",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Point in Poincar\u00e9 ball"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on hyperboloid H^n"
+        }
+      ],
+      "dependencies": [
+        "prim_norm"
+      ],
+      "numerical_constraints": {
+        "ball_constraint": "||p|| < 1"
+      },
+      "formula": "[(1 + ||p||\u00b2)/(1 - ||p||\u00b2), 2p/(1 - ||p||\u00b2)]",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_hyperboloid_to_poincare",
+      "name": "hyperboloid_to_poincare",
+      "description": "Transform hyperboloid point to Poincar\u00e9 ball model",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "h",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on hyperboloid H^n"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Point in Poincar\u00e9 ball"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "\u27e8h,h\u27e9_L = -1, h\u2080 > 0"
+      },
+      "formula": "h[1:] / (1 + h[0])",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_sinh",
+      "name": "hyperbolic_sine",
+      "description": "Hyperbolic sine function",
+      "geometry_regime": [
+        "poincare",
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Input value"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "sinh(x)"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_cosh",
+      "name": "hyperbolic_cosine",
+      "description": "Hyperbolic cosine function",
+      "geometry_regime": [
+        "poincare",
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Input value"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "cosh(x)"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_tanh",
+      "name": "hyperbolic_tangent",
+      "description": "Hyperbolic tangent function",
+      "geometry_regime": [
+        "poincare",
+        "hyperboloid"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Input value"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "tanh(x)"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_scale_vector",
+      "name": "scale_vector",
+      "description": "Scalar multiplication of a vector",
+      "geometry_regime": [
+        "euclidean",
+        "poincare",
+        "hyperboloid",
+        "spherical",
+        "lorentzian"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Input vector"
+        },
+        {
+          "name": "alpha",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Scaling factor"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "\u03b1\u00b7x"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_add_vectors",
+      "name": "add_vectors",
+      "description": "Element-wise vector addition",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First vector"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "x + y"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "dimension_match": "x.shape == y.shape"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_subtract_vectors",
+      "name": "subtract_vectors",
+      "description": "Element-wise vector subtraction",
+      "geometry_regime": [
+        "euclidean"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "x",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "First vector"
+        },
+        {
+          "name": "y",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Second vector"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "x - y"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "dimension_match": "x.shape == y.shape"
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_sample_tangent_noise",
+      "name": "sample_tangent_noise",
+      "description": "Sample privacy-preserving noise from tangent space with calibrated epsilon",
+      "geometry_regime": [
+        "hyperboloid",
+        "poincare"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "epsilon",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Privacy budget parameter"
+        },
+        {
+          "name": "dimension",
+          "type": "scalar",
+          "dtype": "int32",
+          "description": "Tangent space dimension"
+        },
+        {
+          "name": "seed",
+          "type": "scalar",
+          "dtype": "int64",
+          "optional": true,
+          "description": "Random seed for reproducibility"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "noise_vector",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Calibrated noise in tangent space"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {
+        "epsilon_positive": "epsilon > 0"
+      },
+      "privacy_relevance": "Core primitive for differential privacy in hyperbolic space",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_lorentz_exp_map",
+      "name": "lorentz_exponential_map",
+      "description": "Exponential map from tangent space to hyperboloid - maps noise to manifold",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "base_point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Base point on hyperboloid"
+        },
+        {
+          "name": "tangent_vector",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Tangent vector at base point"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mapped_point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on hyperboloid after exponential map"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner",
+        "prim_sinh",
+        "prim_cosh",
+        "prim_scale_vector"
+      ],
+      "numerical_constraints": {
+        "tangent_constraint": "\u27e8base_point, tangent_vector\u27e9_L = 0"
+      },
+      "privacy_relevance": "Maps privacy noise from tangent space to manifold",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_geodesic_noise_add",
+      "name": "geodesic_noise_add",
+      "description": "Add privacy-preserving geodesic noise directly on the manifold",
+      "geometry_regime": [
+        "hyperboloid"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on hyperboloid to privatize"
+        },
+        {
+          "name": "epsilon",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Privacy budget parameter"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "noisy_point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Privatized point on hyperboloid"
+        }
+      ],
+      "dependencies": [
+        "prim_sample_tangent_noise",
+        "prim_lorentz_exp_map",
+        "prim_project_hyperboloid"
+      ],
+      "numerical_constraints": {
+        "hyperboloid_constraint": "\u27e8point, point\u27e9_L = -1"
+      },
+      "privacy_relevance": "Differential privacy implementation for hyperbolic embeddings",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "prim_connection_coefficient",
+      "name": "connection_coefficient",
+      "description": "Compute Levi-Civita connection coefficient at a point",
+      "geometry_regime": [
+        "hyperboloid",
+        "spherical"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "point",
+          "type": "tensor",
+          "shape": [
+            "d+1"
+          ],
+          "description": "Point on manifold"
+        },
+        {
+          "name": "indices",
+          "type": "tensor",
+          "shape": [
+            "3"
+          ],
+          "dtype": "int32",
+          "description": "Indices (i, j, k) for \u0393^i_jk"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "coefficient",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Connection coefficient \u0393^i_jk at point"
+        }
+      ],
+      "dependencies": [
+        "prim_lorentz_inner"
+      ],
+      "numerical_constraints": {},
+      "security_relevance": "Foundation for parallel transport and holonomy computation",
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 20,
+  "fusion_groups": [
+    {
+      "group_id": "fusion_distance_poincare",
+      "description": "Fused kernel for Poincar\u00e9 distance computation",
+      "primitives": [
+        "prim_dot",
+        "prim_norm",
+        "prim_subtract_vectors",
+        "prim_arcosh"
+      ],
+      "output_kernel": "algo_hyperbolic_distance_poincare"
+    },
+    {
+      "group_id": "fusion_distance_hyperboloid",
+      "description": "Fused kernel for hyperboloid distance computation",
+      "primitives": [
+        "prim_lorentz_inner",
+        "prim_arcosh"
+      ],
+      "output_kernel": "algo_hyperbolic_distance_hyperboloid"
+    },
+    {
+      "group_id": "fusion_geodesic_noise",
+      "description": "Fused kernel for privacy-preserving geodesic noise",
+      "primitives": [
+        "prim_sample_tangent_noise",
+        "prim_lorentz_exp_map",
+        "prim_project_hyperboloid"
+      ],
+      "output_kernel": "prim_geodesic_noise_add"
+    },
+    {
+      "group_id": "fusion_parallel_transport",
+      "description": "Fused kernel for parallel transport with connection",
+      "primitives": [
+        "prim_connection_coefficient",
+        "prim_scale_vector",
+        "prim_add_vectors"
+      ],
+      "output_kernel": "algo_parallel_transport_hyperboloid"
+    }
+  ]
+}

@@ -1,0 +1,1334 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-cross-domain-communication",
+  "name": "cross_domain_communication",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "cross_domain_communication",
+    "types": [
+      {
+        "name": "DomainMessage",
+        "docstring": "Message passed between domains",
+        "fields": [
+          {
+            "name": "message_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "source_entity",
+            "type": "EntityAddress",
+            "optional": true
+          },
+          {
+            "name": "target_entity",
+            "type": "EntityAddress",
+            "optional": true
+          },
+          {
+            "name": "message_type",
+            "type": "MessageType"
+          },
+          {
+            "name": "payload",
+            "type": "MessagePayload"
+          },
+          {
+            "name": "headers",
+            "type": "MessageHeaders"
+          },
+          {
+            "name": "routing_info",
+            "type": "RoutingInfo"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          },
+          {
+            "name": "expires_at",
+            "type": "string"
+          },
+          {
+            "name": "priority",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "MessageType",
+        "docstring": "Type of cross-domain message",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: REQUEST, RESPONSE, EVENT, NOTIFICATION, SYNC, HEARTBEAT, CONTROL"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "REQUEST",
+            "RESPONSE",
+            "EVENT",
+            "NOTIFICATION",
+            "SYNC",
+            "HEARTBEAT",
+            "CONTROL"
+          ]
+        }
+      },
+      {
+        "name": "MessagePayload",
+        "docstring": "Payload of a domain message",
+        "fields": [
+          {
+            "name": "content_type",
+            "type": "string"
+          },
+          {
+            "name": "encoding",
+            "type": "enum"
+          },
+          {
+            "name": "data",
+            "type": "string"
+          },
+          {
+            "name": "schema_version",
+            "type": "string"
+          },
+          {
+            "name": "checksum",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "MessageHeaders",
+        "docstring": "Headers for domain message",
+        "fields": [
+          {
+            "name": "correlation_id",
+            "type": "string",
+            "description": "ID linking related messages"
+          },
+          {
+            "name": "causation_id",
+            "type": "string",
+            "description": "ID of message that caused this one"
+          },
+          {
+            "name": "trace_id",
+            "type": "string",
+            "description": "Distributed tracing ID"
+          },
+          {
+            "name": "span_id",
+            "type": "string"
+          },
+          {
+            "name": "geometric_token",
+            "type": "GeometricToken",
+            "description": "Authorization token for boundary crossing"
+          },
+          {
+            "name": "hop_count",
+            "type": "i64"
+          },
+          {
+            "name": "max_hops",
+            "type": "i64"
+          },
+          {
+            "name": "custom",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "RoutingInfo",
+        "docstring": "Routing information for message delivery",
+        "fields": [
+          {
+            "name": "route",
+            "type": "RouteInfo"
+          },
+          {
+            "name": "current_hop",
+            "type": "i64"
+          },
+          {
+            "name": "visited_domains",
+            "type": "array"
+          },
+          {
+            "name": "remaining_path",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "BoundaryCrossingRequest",
+        "docstring": "Request to cross a domain boundary",
+        "fields": [
+          {
+            "name": "request_id",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "DomainMessage"
+          },
+          {
+            "name": "crossing_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "requested_at",
+            "type": "string"
+          },
+          {
+            "name": "timeout",
+            "type": "Duration"
+          }
+        ]
+      },
+      {
+        "name": "BoundaryCrossingResult",
+        "docstring": "Result of boundary crossing attempt",
+        "fields": [
+          {
+            "name": "request_id",
+            "type": "string"
+          },
+          {
+            "name": "success",
+            "type": "bool"
+          },
+          {
+            "name": "crossed_at",
+            "type": "string"
+          },
+          {
+            "name": "actual_crossing_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "latency_ms",
+            "type": "f64"
+          },
+          {
+            "name": "failure_reason",
+            "type": "string"
+          },
+          {
+            "name": "transformed_message",
+            "type": "DomainMessage",
+            "description": "Message after any transformations"
+          }
+        ]
+      },
+      {
+        "name": "SyncState",
+        "docstring": "Synchronization state between domains",
+        "fields": [
+          {
+            "name": "domain_a",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "sync_mode",
+            "type": "enum"
+          },
+          {
+            "name": "last_sync_time",
+            "type": "string"
+          },
+          {
+            "name": "sync_lag_ms",
+            "type": "f64"
+          },
+          {
+            "name": "pending_changes",
+            "type": "i64"
+          },
+          {
+            "name": "conflict_count",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "Channel",
+        "docstring": "Communication channel between domains",
+        "fields": [
+          {
+            "name": "channel_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "channel_type",
+            "type": "enum"
+          },
+          {
+            "name": "reliability",
+            "type": "enum"
+          },
+          {
+            "name": "ordering",
+            "type": "enum"
+          },
+          {
+            "name": "state",
+            "type": "enum"
+          },
+          {
+            "name": "geodesic_path",
+            "type": "GeodesicPath",
+            "description": "Geometric path through domain boundaries"
+          },
+          {
+            "name": "bandwidth_limit",
+            "type": "f64"
+          },
+          {
+            "name": "created_at",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "IsolationGuarantee",
+        "docstring": "Guarantee of isolation between domains",
+        "fields": [
+          {
+            "name": "guarantee_type",
+            "type": "enum"
+          },
+          {
+            "name": "domains",
+            "type": "array"
+          },
+          {
+            "name": "proof",
+            "type": "IsolationProof"
+          },
+          {
+            "name": "verified_at",
+            "type": "string"
+          },
+          {
+            "name": "valid_until",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "SyncConflict",
+        "docstring": "Conflict detected during synchronization",
+        "fields": [
+          {
+            "name": "conflict_id",
+            "type": "string"
+          },
+          {
+            "name": "entity_address",
+            "type": "EntityAddress"
+          },
+          {
+            "name": "domain_a_value",
+            "type": "string"
+          },
+          {
+            "name": "domain_b_value",
+            "type": "string"
+          },
+          {
+            "name": "domain_a_timestamp",
+            "type": "string"
+          },
+          {
+            "name": "domain_b_timestamp",
+            "type": "string"
+          },
+          {
+            "name": "resolution_strategy",
+            "type": "enum"
+          },
+          {
+            "name": "resolved",
+            "type": "bool"
+          },
+          {
+            "name": "resolved_value",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "MessageQueue",
+        "docstring": "Queue for pending cross-domain messages",
+        "fields": [
+          {
+            "name": "queue_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "pending_count",
+            "type": "i64"
+          },
+          {
+            "name": "oldest_message_age",
+            "type": "Duration"
+          },
+          {
+            "name": "processing_rate",
+            "type": "f64",
+            "description": "Messages per second"
+          },
+          {
+            "name": "max_size",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "DeliveryReceipt",
+        "docstring": "Receipt confirming message delivery",
+        "fields": [
+          {
+            "name": "message_id",
+            "type": "string"
+          },
+          {
+            "name": "delivered_at",
+            "type": "string"
+          },
+          {
+            "name": "delivered_to",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "delivery_status",
+            "type": "enum"
+          },
+          {
+            "name": "signature",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "CommunicationPolicy",
+        "docstring": "Policy governing cross-domain communication",
+        "fields": [
+          {
+            "name": "policy_id",
+            "type": "string"
+          },
+          {
+            "name": "source_pattern",
+            "type": "WildcardAddress"
+          },
+          {
+            "name": "target_pattern",
+            "type": "WildcardAddress"
+          },
+          {
+            "name": "allowed_message_types",
+            "type": "array"
+          },
+          {
+            "name": "rate_limit",
+            "type": "RateLimits"
+          },
+          {
+            "name": "max_payload_size",
+            "type": "i64"
+          },
+          {
+            "name": "require_encryption",
+            "type": "bool"
+          },
+          {
+            "name": "require_authentication",
+            "type": "bool"
+          },
+          {
+            "name": "priority",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "ProtocolNegotiation",
+        "docstring": "Result of protocol negotiation between domains",
+        "fields": [
+          {
+            "name": "negotiation_id",
+            "type": "string"
+          },
+          {
+            "name": "source_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "agreed_protocol_version",
+            "type": "string"
+          },
+          {
+            "name": "agreed_encoding",
+            "type": "string"
+          },
+          {
+            "name": "agreed_compression",
+            "type": "string"
+          },
+          {
+            "name": "agreed_encryption",
+            "type": "string"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "send_message",
+        "doc": "Send a message to another domain",
+        "params": [
+          {
+            "name": "message",
+            "type": "DomainMessage"
+          },
+          {
+            "name": "delivery_mode",
+            "type": "enum"
+          },
+          {
+            "name": "timeout",
+            "type": "Duration"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Source domain is authorized to send to target",
+            "Message payload is valid",
+            "Route exists between domains"
+          ]
+        }
+      },
+      {
+        "name": "receive_message",
+        "doc": "Receive messages from other domains",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "filters",
+            "type": "string"
+          },
+          {
+            "name": "max_messages",
+            "type": "i64"
+          },
+          {
+            "name": "timeout",
+            "type": "Duration"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists",
+            "Caller has receive permission"
+          ]
+        }
+      },
+      {
+        "name": "acknowledge_message",
+        "doc": "Acknowledge receipt of a message",
+        "params": [
+          {
+            "name": "message_id",
+            "type": "string"
+          },
+          {
+            "name": "acknowledgment_type",
+            "type": "enum"
+          },
+          {
+            "name": "rejection_reason",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Message exists",
+            "Message was delivered to acknowledging domain"
+          ]
+        }
+      },
+      {
+        "name": "open_channel",
+        "doc": "Open a persistent communication channel between domains",
+        "params": [
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "channel_config",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Communication is allowed by policy",
+            "Route exists"
+          ]
+        }
+      },
+      {
+        "name": "close_channel",
+        "doc": "Close a communication channel",
+        "params": [
+          {
+            "name": "channel_id",
+            "type": "string"
+          },
+          {
+            "name": "reason",
+            "type": "string"
+          },
+          {
+            "name": "graceful",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Channel exists"
+          ]
+        }
+      },
+      {
+        "name": "send_on_channel",
+        "doc": "Send a message on an established channel",
+        "params": [
+          {
+            "name": "channel_id",
+            "type": "string"
+          },
+          {
+            "name": "payload",
+            "type": "MessagePayload"
+          },
+          {
+            "name": "headers",
+            "type": "MessageHeaders"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Channel is OPEN",
+            "Payload is valid"
+          ]
+        }
+      },
+      {
+        "name": "request_boundary_crossing",
+        "doc": "Request permission to cross a domain boundary",
+        "params": [
+          {
+            "name": "request",
+            "type": "BoundaryCrossingRequest"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Source domain is valid",
+            "Target domain is valid",
+            "Boundary exists"
+          ]
+        }
+      },
+      {
+        "name": "start_sync",
+        "doc": "Start synchronization between two domains",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "sync_config",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Sync is not already active",
+            "Communication allowed"
+          ]
+        }
+      },
+      {
+        "name": "get_sync_state",
+        "doc": "Get current synchronization state",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Sync relationship exists"
+          ]
+        }
+      },
+      {
+        "name": "resolve_sync_conflict",
+        "doc": "Resolve a synchronization conflict",
+        "params": [
+          {
+            "name": "conflict_id",
+            "type": "string"
+          },
+          {
+            "name": "resolution",
+            "type": "enum"
+          },
+          {
+            "name": "custom_value",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Conflict exists",
+            "Conflict is unresolved"
+          ]
+        }
+      },
+      {
+        "name": "stop_sync",
+        "doc": "Stop synchronization between domains",
+        "params": [
+          {
+            "name": "domain_a",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "final_sync",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Sync relationship exists"
+          ]
+        }
+      },
+      {
+        "name": "verify_isolation_guarantee",
+        "doc": "Verify that isolation guarantees are maintained",
+        "params": [
+          {
+            "name": "domains",
+            "type": "array"
+          },
+          {
+            "name": "guarantee_type",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "All domains exist"
+          ]
+        }
+      },
+      {
+        "name": "set_communication_policy",
+        "doc": "Set communication policy for cross-domain messaging",
+        "params": [
+          {
+            "name": "policy",
+            "type": "CommunicationPolicy"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Policy is valid",
+            "Caller has policy management permission"
+          ]
+        }
+      },
+      {
+        "name": "get_message_queue_status",
+        "doc": "Get status of message queues between domains",
+        "params": [
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Source domain exists"
+          ]
+        }
+      },
+      {
+        "name": "negotiate_protocol",
+        "doc": "Negotiate communication protocol between domains",
+        "params": [
+          {
+            "name": "source_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "preferences",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both domains exist",
+            "Communication is allowed"
+          ]
+        }
+      },
+      {
+        "name": "broadcast_to_children",
+        "doc": "Broadcast a message to all child domains",
+        "params": [
+          {
+            "name": "parent_domain",
+            "type": "DomainIdentifier"
+          },
+          {
+            "name": "message",
+            "type": "DomainMessage"
+          },
+          {
+            "name": "recursive",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Parent domain exists",
+            "Has child domains"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "cross_domain_communication",
+        "version": "1.0.0",
+        "description": "Cross-domain communication protocols for HyperSync - inter-domain message passing, boundary crossing protocols, synchronization, and isolation guarantees for Lorentzian Domains",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16",
+        "updated": "2026-01-16",
+        "stunir_version": "1.0",
+        "domain": "hypersync.domains.communication",
+        "dependencies": [
+          "lorentzian_domains",
+          "domain_addressing",
+          "domain_security",
+          "domain_operations",
+          "agua_geometry_spec"
+        ],
+        "protocol_version": "1.0",
+        "tags": [
+          "communication",
+          "messaging",
+          "synchronization",
+          "protocol",
+          "boundary",
+          "cross-domain"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      },
+      "tests": {
+        "test_send_message_basic": {
+          "description": "Send basic message between domains",
+          "category": "unit",
+          "operation": "send_message",
+          "setup": {
+            "source_domain": "ld://acme/prod/service-a",
+            "target_domain": "ld://acme/prod/service-b"
+          },
+          "inputs": {
+            "message": {
+              "source_domain": "ld://acme/prod/service-a",
+              "target_domain": "ld://acme/prod/service-b",
+              "message_type": "REQUEST",
+              "payload": {
+                "data": {
+                  "action": "get_status"
+                }
+              }
+            },
+            "delivery_mode": "WAIT_FOR_DELIVERY"
+          },
+          "expected": {
+            "sent": true
+          }
+        },
+        "test_send_message_isolated_domains": {
+          "description": "Cannot send message to isolated domain",
+          "category": "unit",
+          "operation": "send_message",
+          "setup": {
+            "source_domain": "ld://org-a/prod/domain-a",
+            "target_domain": "ld://org-b/prod/domain-b",
+            "isolated": true
+          },
+          "inputs": {
+            "message": {
+              "source_domain": "ld://org-a/prod/domain-a",
+              "target_domain": "ld://org-b/prod/domain-b",
+              "message_type": "REQUEST",
+              "payload": {}
+            }
+          },
+          "expected_error": "ISOLATED"
+        },
+        "test_open_channel": {
+          "description": "Open bidirectional channel between domains",
+          "category": "unit",
+          "operation": "open_channel",
+          "setup": {
+            "source_domain": "ld://acme/prod/service-a",
+            "target_domain": "ld://acme/prod/service-b"
+          },
+          "inputs": {
+            "source_domain": "ld://acme/prod/service-a",
+            "target_domain": "ld://acme/prod/service-b",
+            "channel_config": {
+              "channel_type": "BIDIRECTIONAL",
+              "reliability": "EXACTLY_ONCE"
+            }
+          },
+          "expected": {
+            "channel.state": "OPEN"
+          }
+        },
+        "test_send_on_channel": {
+          "description": "Send message on established channel",
+          "category": "unit",
+          "operation": "send_on_channel",
+          "setup": {
+            "channel": {
+              "channel_id": "chan-123",
+              "state": "OPEN"
+            }
+          },
+          "inputs": {
+            "channel_id": "chan-123",
+            "payload": {
+              "data": {
+                "event": "user_action"
+              }
+            }
+          },
+          "expected": {
+            "queued": true
+          }
+        },
+        "test_boundary_crossing_authorized": {
+          "description": "Successful boundary crossing with valid token",
+          "category": "unit",
+          "operation": "request_boundary_crossing",
+          "setup": {
+            "boundary": {
+              "allow_crossing": true,
+              "requires_token": true
+            },
+            "token": "valid_geometric_token"
+          },
+          "inputs": {
+            "request": {
+              "message": {
+                "headers": {
+                  "geometric_token": "valid"
+                }
+              },
+              "crossing_point": {
+                "t": 1,
+                "x": 0,
+                "y": 0,
+                "z": 0
+              }
+            }
+          },
+          "expected": {
+            "result.success": true
+          }
+        },
+        "test_boundary_crossing_unauthorized": {
+          "description": "Reject boundary crossing without token",
+          "category": "unit",
+          "operation": "request_boundary_crossing",
+          "setup": {
+            "boundary": {
+              "allow_crossing": true,
+              "requires_token": true
+            }
+          },
+          "inputs": {
+            "request": {
+              "message": {
+                "headers": {}
+              },
+              "crossing_point": {
+                "t": 1,
+                "x": 0,
+                "y": 0,
+                "z": 0
+              }
+            }
+          },
+          "expected_error": "UNAUTHORIZED"
+        },
+        "test_start_sync": {
+          "description": "Start incremental sync between domains",
+          "category": "unit",
+          "operation": "start_sync",
+          "setup": {
+            "domain_a": "ld://acme/prod/primary",
+            "domain_b": "ld://acme/prod/secondary"
+          },
+          "inputs": {
+            "domain_a": "ld://acme/prod/primary",
+            "domain_b": "ld://acme/prod/secondary",
+            "sync_config": {
+              "sync_mode": "INCREMENTAL"
+            }
+          },
+          "expected": {
+            "sync_id is not null": true,
+            "initial_state.status": "SYNCING"
+          }
+        },
+        "test_resolve_sync_conflict": {
+          "description": "Resolve sync conflict using last-write-wins",
+          "category": "unit",
+          "operation": "resolve_sync_conflict",
+          "setup": {
+            "conflict": {
+              "conflict_id": "conflict-123",
+              "domain_a_value": "old",
+              "domain_b_value": "new",
+              "resolved": false
+            }
+          },
+          "inputs": {
+            "conflict_id": "conflict-123",
+            "resolution": "USE_B"
+          },
+          "expected": {
+            "resolved": true,
+            "conflict.resolved_value": "new"
+          }
+        },
+        "test_verify_isolation_guarantee": {
+          "description": "Verify causal isolation between domains",
+          "category": "unit",
+          "operation": "verify_isolation_guarantee",
+          "setup": {
+            "domains": [
+              "ld://org/stack/a",
+              "ld://org/stack/b"
+            ],
+            "isolated": true
+          },
+          "inputs": {
+            "domains": [
+              "ld://org/stack/a",
+              "ld://org/stack/b"
+            ],
+            "guarantee_type": "CAUSAL_ISOLATION"
+          },
+          "expected": {
+            "guarantee.guarantee_type": "CAUSAL_ISOLATION",
+            "violations.length": 0
+          }
+        },
+        "test_set_communication_policy": {
+          "description": "Set rate-limited communication policy",
+          "category": "unit",
+          "operation": "set_communication_policy",
+          "inputs": {
+            "policy": {
+              "source_pattern": {
+                "pattern": "ld://acme/*"
+              },
+              "target_pattern": {
+                "pattern": "ld://acme/*"
+              },
+              "allowed_message_types": [
+                "REQUEST",
+                "RESPONSE"
+              ],
+              "rate_limit": {
+                "max_crossings_per_second": 100
+              },
+              "require_authentication": true
+            }
+          },
+          "expected": {
+            "policy_id is not null": true
+          }
+        },
+        "test_negotiate_protocol": {
+          "description": "Negotiate encryption and compression",
+          "category": "unit",
+          "operation": "negotiate_protocol",
+          "setup": {
+            "source_capabilities": [
+              "gzip",
+              "aes256"
+            ],
+            "target_capabilities": [
+              "gzip",
+              "lz4",
+              "aes256",
+              "chacha20"
+            ]
+          },
+          "inputs": {
+            "source_domain": "ld://acme/prod/source",
+            "target_domain": "ld://acme/prod/target",
+            "preferences": {
+              "preferred_compression": [
+                "gzip",
+                "lz4"
+              ],
+              "preferred_encryption": [
+                "aes256"
+              ]
+            }
+          },
+          "expected": {
+            "negotiation.agreed_compression": "gzip",
+            "negotiation.agreed_encryption": "aes256"
+          }
+        },
+        "test_broadcast_to_children": {
+          "description": "Broadcast message to all child domains",
+          "category": "unit",
+          "operation": "broadcast_to_children",
+          "setup": {
+            "parent": "ld://acme/prod/parent",
+            "children": [
+              "ld://acme/prod/child-1",
+              "ld://acme/prod/child-2",
+              "ld://acme/prod/child-3"
+            ]
+          },
+          "inputs": {
+            "parent_domain": "ld://acme/prod/parent",
+            "message": {
+              "message_type": "NOTIFICATION",
+              "payload": {
+                "event": "config_update"
+              }
+            },
+            "recursive": false
+          },
+          "expected": {
+            "sent_count": 3,
+            "failed_domains.length": 0
+          }
+        },
+        "test_message_queue_monitoring": {
+          "description": "Monitor message queue status",
+          "category": "unit",
+          "operation": "get_message_queue_status",
+          "setup": {
+            "domain": "ld://acme/prod/service",
+            "queues": [
+              {
+                "target": "ld://acme/prod/target-1",
+                "pending": 10
+              },
+              {
+                "target": "ld://acme/prod/target-2",
+                "pending": 5
+              }
+            ]
+          },
+          "inputs": {
+            "source_domain": "ld://acme/prod/service"
+          },
+          "expected": {
+            "queues.length": 2
+          }
+        },
+        "test_full_request_response_flow": {
+          "description": "Complete request-response message exchange",
+          "category": "integration",
+          "operations": [
+            "send_message",
+            "receive_message",
+            "acknowledge_message"
+          ],
+          "setup": {
+            "source": "ld://acme/prod/client",
+            "target": "ld://acme/prod/server"
+          },
+          "steps": [
+            {
+              "operation": "send_message",
+              "inputs": {
+                "message": {
+                  "message_type": "REQUEST"
+                },
+                "delivery_mode": "WAIT_FOR_RESPONSE"
+              }
+            }
+          ],
+          "assertions": [
+            "Request is delivered",
+            "Response is received",
+            "Round-trip completed"
+          ]
+        },
+        "test_channel_lifecycle": {
+          "description": "Test full channel lifecycle: open, send, close",
+          "category": "integration",
+          "operations": [
+            "open_channel",
+            "send_on_channel",
+            "close_channel"
+          ],
+          "steps": [
+            {
+              "operation": "open_channel"
+            },
+            {
+              "operation": "send_on_channel"
+            },
+            {
+              "operation": "send_on_channel"
+            },
+            {
+              "operation": "close_channel",
+              "inputs": {
+                "graceful": true
+              }
+            }
+          ],
+          "assertions": [
+            "Channel opens successfully",
+            "Messages are sent",
+            "Channel closes gracefully"
+          ]
+        }
+      }
+    }
+  }
+}

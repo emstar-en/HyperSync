@@ -1,0 +1,283 @@
+{
+  "schema": "nvm.kernel.algorithmic.v1",
+  "layer": "algorithmic",
+  "domain": "manifold",
+  "description": "Algorithmic manifold kernels - cross-manifold bridging for NVM integration",
+  "kernels": [
+    {
+      "kernel_id": "algo_manifold_bridge_create",
+      "name": "manifold_bridge_create",
+      "description": "Create a bridge between NVM storage and AGUA manifold",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D1",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "source_manifold",
+          "type": "enum",
+          "values": ["nvm", "agua", "hvs"],
+          "description": "Source manifold"
+        },
+        {
+          "name": "target_manifold",
+          "type": "enum",
+          "values": ["nvm", "agua", "hvs"],
+          "description": "Target manifold"
+        },
+        {
+          "name": "bridge_config",
+          "type": "object",
+          "description": "Bridge configuration parameters"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bridge_id",
+          "type": "string",
+          "description": "Unique bridge identifier"
+        },
+        {
+          "name": "bridge_status",
+          "type": "enum",
+          "values": ["active", "inactive", "error"],
+          "description": "Initial bridge status"
+        }
+      ],
+      "dependencies": [],
+      "manifold_integration": {
+        "agua_kernel": "agua_manifold_tunnel_create",
+        "hvs_kernel": "hvs_bridge_initialize"
+      },
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_manifold_data_transfer",
+      "name": "manifold_data_transfer",
+      "description": "Transfer data across manifold bridge",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(k) where k = data size",
+      "inputs": [
+        {
+          "name": "bridge_id",
+          "type": "string",
+          "description": "Bridge to use for transfer"
+        },
+        {
+          "name": "block_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks to transfer"
+        },
+        {
+          "name": "transfer_mode",
+          "type": "enum",
+          "values": ["copy", "move", "sync"],
+          "default": "copy",
+          "description": "Transfer mode"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transferred_count",
+          "type": "integer",
+          "description": "Number of blocks transferred"
+        },
+        {
+          "name": "bytes_transferred",
+          "type": "integer",
+          "description": "Total bytes transferred"
+        },
+        {
+          "name": "failed_transfers",
+          "type": "array",
+          "element_type": "object",
+          "description": "Failed transfers with reasons"
+        }
+      ],
+      "dependencies": ["algo_manifold_bridge_create", "algo_block_retrieve"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_manifold_coordinate_transform",
+      "name": "manifold_coordinate_transform",
+      "description": "Transform coordinates between manifold representations",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(d) where d = dimension",
+      "inputs": [
+        {
+          "name": "coordinates",
+          "type": "tensor",
+          "shape": ["n", "d"],
+          "description": "Coordinates to transform"
+        },
+        {
+          "name": "source_manifold",
+          "type": "string",
+          "description": "Source manifold type"
+        },
+        {
+          "name": "target_manifold",
+          "type": "string",
+          "description": "Target manifold type"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "transformed_coordinates",
+          "type": "tensor",
+          "shape": ["n", "d'"],
+          "description": "Transformed coordinates"
+        },
+        {
+          "name": "transformation_matrix",
+          "type": "tensor",
+          "shape": ["d", "d'"],
+          "description": "Applied transformation matrix"
+        }
+      ],
+      "dependencies": [],
+      "manifold_integration": {
+        "agua_factors": ["H4", "S3", "E5", "Product"]
+      },
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_manifold_embedding_align",
+      "name": "manifold_embedding_align",
+      "description": "Align embeddings between manifolds for cross-manifold search",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D1",
+      "complexity": "O(n d) where n = vectors, d = dimension",
+      "inputs": [
+        {
+          "name": "source_embeddings",
+          "type": "tensor",
+          "shape": ["n", "d"],
+          "description": "Source manifold embeddings"
+        },
+        {
+          "name": "target_embeddings",
+          "type": "tensor",
+          "shape": ["m", "d"],
+          "description": "Target manifold embeddings (anchor points)"
+        },
+        {
+          "name": "alignment_method",
+          "type": "enum",
+          "values": ["procrustes", "cca", "orthogonal"],
+          "default": "procrustes",
+          "description": "Alignment method"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_embeddings",
+          "type": "tensor",
+          "shape": ["n", "d"],
+          "description": "Aligned embeddings"
+        },
+        {
+          "name": "alignment_quality",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Alignment quality score"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_manifold_geodesic_compute",
+      "name": "manifold_geodesic_compute",
+      "description": "Compute geodesic distance between points on manifold",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(d)",
+      "inputs": [
+        {
+          "name": "point_a",
+          "type": "tensor",
+          "shape": ["d"],
+          "description": "First point"
+        },
+        {
+          "name": "point_b",
+          "type": "tensor",
+          "shape": ["d"],
+          "description": "Second point"
+        },
+        {
+          "name": "manifold_type",
+          "type": "enum",
+          "values": ["euclidean", "hyperbolic", "spherical", "product"],
+          "default": "euclidean",
+          "description": "Manifold type for geodesic computation"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "geodesic_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance between points"
+        },
+        {
+          "name": "geodesic_path",
+          "type": "tensor",
+          "shape": ["k", "d"],
+          "optional": true,
+          "description": "Sampled points along geodesic path"
+        }
+      ],
+      "dependencies": [],
+      "manifold_integration": {
+        "agua_kernel": "agua_geodesic_tunnel_compute"
+      },
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_manifold_sync_status",
+      "name": "manifold_sync_status",
+      "description": "Check synchronization status across manifolds",
+      "storage_tier": ["nvme", "ssd"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "bridge_id",
+          "type": "string",
+          "description": "Bridge to check status for"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sync_status",
+          "type": "enum",
+          "values": ["synced", "syncing", "diverged", "error"],
+          "description": "Current sync status"
+        },
+        {
+          "name": "last_sync_timestamp",
+          "type": "string",
+          "description": "Timestamp of last successful sync"
+        },
+        {
+          "name": "pending_changes",
+          "type": "integer",
+          "description": "Number of pending changes to sync"
+        }
+      ],
+      "dependencies": [],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    }
+  ],
+  "total_kernels": 6
+}

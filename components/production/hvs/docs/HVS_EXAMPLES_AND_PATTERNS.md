@@ -1,5 +1,5 @@
-# HVS-NVM Examples and Patterns
-## Version 1.0.0 | Practical Usage Guide
+# HVS Examples and Patterns
+## Version 1.0.0 | Hyper Vector System Usage Guide
 
 ---
 

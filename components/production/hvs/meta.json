@@ -1,7 +1,11 @@
 {
   "component": {
     "name": "hvs",
+<<<<<<< HEAD
+    "full_name": "Hyper Vector System",
+=======
     "full_name": "HyperVector/Visual System",
+>>>>>>> origin/main
     "version": "2.0.0",
     "status": "production",
     "maturity": "stable",
@@ -35,7 +39,11 @@
   "files": {
     "specs": {
       "location": "./specs",
+<<<<<<< HEAD
+      "count": 0,
+=======
       "count": 15,
+>>>>>>> origin/main
       "format": ["json"],
       "categories": ["geometry", "communication", "synchronization", "indexing", "bridging", "consensus"]
     },
@@ -121,11 +129,23 @@
     "spec_to_ir": true,
     "ir_to_code": true,
     "targets": ["rust", "python", "c"],
+<<<<<<< HEAD
+    "last_generation": "2026-02-27",
+    "priority": {
+      "tier_a": ["Rust", "Python"],
+      "tier_b": ["C", "WASM"]
+    },
+    "stunir_spec_dir": "specs_stunir/",
+    "stunir_spec_version": "stunir.spec.v1",
+    "stunir_spec_count": 19,
+    "last_translation": "2026-02-27"
+=======
     "last_generation": null,
     "priority": {
       "tier_a": ["Rust", "Python"],
       "tier_b": ["C", "WASM"]
     }
+>>>>>>> origin/main
   },
   
   "architecture": {

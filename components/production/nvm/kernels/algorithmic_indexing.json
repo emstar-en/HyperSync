@@ -1,0 +1,492 @@
+{
+  "schema": "nvm.kernel.algorithmic.v1",
+  "layer": "algorithmic",
+  "domain": "indexing",
+  "description": "Algorithmic indexing kernels - semantic queries and HVS integration for NVM",
+  "kernels": [
+    {
+      "kernel_id": "algo_index_semantic_search",
+      "name": "nvm_index_semantic_search",
+      "description": "Perform semantic similarity search over indexed blocks",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n) for approximate, O(n) for exact",
+      "inputs": [
+        {
+          "name": "query_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query embedding vector"
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "default": 10,
+          "description": "Number of results to return"
+        },
+        {
+          "name": "distance_metric",
+          "type": "enum",
+          "values": [
+            "cosine",
+            "euclidean",
+            "hyperbolic"
+          ],
+          "default": "cosine",
+          "description": "Distance metric for search"
+        },
+        {
+          "name": "approximate",
+          "type": "boolean",
+          "default": true,
+          "description": "Use approximate search for speed"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "element_type": "object",
+          "description": "Search results with index_id, distance, and metadata"
+        },
+        {
+          "name": "search_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Search execution time in milliseconds"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_index_vector_distance"
+      ],
+      "numerical_constraints": {
+        "k": {
+          "min": 1,
+          "max": 1000
+        }
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_index_hybrid_search",
+      "name": "nvm_index_hybrid_search",
+      "description": "Combine semantic and metadata search",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "query_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query embedding vector"
+        },
+        {
+          "name": "metadata_filters",
+          "type": "array",
+          "element_type": "object",
+          "description": "Metadata filter conditions"
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "default": 10,
+          "description": "Number of results"
+        },
+        {
+          "name": "semantic_weight",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.7,
+          "description": "Weight for semantic similarity vs metadata match"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results",
+          "type": "array",
+          "element_type": "object",
+          "description": "Hybrid search results"
+        }
+      ],
+      "dependencies": [
+        "algo_index_semantic_search",
+        "prim_index_metadata_query"
+      ],
+      "numerical_constraints": {
+        "k": {
+          "min": 1,
+          "max": 1000
+        },
+        "semantic_weight": {
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_index_hvs_sync",
+      "name": "nvm_index_hvs_sync",
+      "description": "Synchronize NVM index with HVS master index",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = number of changes",
+      "inputs": [
+        {
+          "name": "sync_mode",
+          "type": "enum",
+          "values": [
+            "full",
+            "incremental",
+            "delta"
+          ],
+          "default": "incremental",
+          "description": "Synchronization mode"
+        },
+        {
+          "name": "last_sync_timestamp",
+          "type": "string",
+          "optional": true,
+          "description": "Last sync timestamp for incremental sync"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "entries_added",
+          "type": "integer",
+          "description": "Number of entries added"
+        },
+        {
+          "name": "entries_updated",
+          "type": "integer",
+          "description": "Number of entries updated"
+        },
+        {
+          "name": "entries_removed",
+          "type": "integer",
+          "description": "Number of entries removed"
+        },
+        {
+          "name": "sync_timestamp",
+          "type": "string",
+          "description": "New sync timestamp"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_index_entry_create",
+        "nvm_prim_index_entry_update",
+        "nvm_prim_index_entry_delete"
+      ],
+      "hvs_integration": {
+        "requires_hvs": true,
+        "hvs_kernel": "hvs_index_reconcile"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_algo_index_rebuild",
+      "name": "nvm_index_rebuild",
+      "description": "Rebuild index from storage blocks",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "block_class",
+          "type": "string",
+          "optional": true,
+          "description": "Block class to rebuild index for"
+        },
+        {
+          "name": "embedding_model",
+          "type": "string",
+          "description": "Model to use for embedding generation"
+        },
+        {
+          "name": "parallelism",
+          "type": "integer",
+          "default": 4,
+          "description": "Number of parallel embedding jobs"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "entries_created",
+          "type": "integer",
+          "description": "Number of index entries created"
+        },
+        {
+          "name": "blocks_skipped",
+          "type": "integer",
+          "description": "Blocks skipped (already indexed or invalid)"
+        },
+        {
+          "name": "rebuild_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Rebuild time in milliseconds"
+        }
+      ],
+      "dependencies": [
+        "prim_block_read",
+        "nvm_prim_index_entry_create"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_index_cluster_blocks",
+      "name": "nvm_index_cluster_blocks",
+      "description": "Cluster indexed blocks by semantic similarity",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D2",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "num_clusters",
+          "type": "integer",
+          "default": 10,
+          "description": "Target number of clusters"
+        },
+        {
+          "name": "block_class",
+          "type": "string",
+          "optional": true,
+          "description": "Block class to cluster"
+        },
+        {
+          "name": "algorithm",
+          "type": "enum",
+          "values": [
+            "kmeans",
+            "hierarchical",
+            "dbscan"
+          ],
+          "default": "kmeans",
+          "description": "Clustering algorithm"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "clusters",
+          "type": "array",
+          "element_type": "object",
+          "description": "Cluster assignments with centroids"
+        },
+        {
+          "name": "silhouette_score",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Clustering quality score"
+        }
+      ],
+      "dependencies": [
+        "prim_index_embedding_extract"
+      ],
+      "numerical_constraints": {
+        "num_clusters": {
+          "min": 2,
+          "max": 1000
+        }
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "algo_index_deduplicate_entries",
+      "name": "nvm_index_deduplicate_entries",
+      "description": "Find and merge duplicate index entries",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "similarity_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 0.99,
+          "description": "Threshold for considering entries duplicate"
+        },
+        {
+          "name": "merge_strategy",
+          "type": "enum",
+          "values": [
+            "keep_newest",
+            "keep_oldest",
+            "merge_metadata"
+          ],
+          "default": "keep_newest",
+          "description": "How to handle duplicate entries"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "duplicates_found",
+          "type": "integer",
+          "description": "Number of duplicate groups found"
+        },
+        {
+          "name": "entries_merged",
+          "type": "integer",
+          "description": "Number of entries merged"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_index_vector_distance",
+        "nvm_prim_index_entry_delete"
+      ],
+      "numerical_constraints": {
+        "similarity_threshold": {
+          "min": 0.5,
+          "max": 1.0
+        }
+      },
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_algo_index_batch_update",
+      "name": "nvm_index_batch_update",
+      "description": "Batch update multiple index entries",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(k) where k = number of updates",
+      "inputs": [
+        {
+          "name": "updates",
+          "type": "array",
+          "element_type": "object",
+          "description": "Array of {index_id, embedding?, metadata?} updates"
+        },
+        {
+          "name": "atomic",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to apply updates atomically"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "successful_updates",
+          "type": "integer",
+          "description": "Number of successful updates"
+        },
+        {
+          "name": "failed_updates",
+          "type": "array",
+          "element_type": "object",
+          "description": "Failed updates with reasons"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_index_entry_update"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "nvm_algo_index_export",
+      "name": "nvm_index_export",
+      "description": "Export index for offline use or backup",
+      "storage_tier": [
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of entries",
+      "inputs": [
+        {
+          "name": "format",
+          "type": "enum",
+          "values": [
+            "json",
+            "binary",
+            "faiss",
+            "hnswlib"
+          ],
+          "default": "binary",
+          "description": "Export format"
+        },
+        {
+          "name": "include_metadata",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to include metadata"
+        },
+        {
+          "name": "compress",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to compress export"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "export_path",
+          "type": "string",
+          "description": "Path to exported index"
+        },
+        {
+          "name": "export_size_bytes",
+          "type": "integer",
+          "description": "Size of exported index"
+        }
+      ],
+      "dependencies": [
+        "prim_index_embedding_extract"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 8
+}

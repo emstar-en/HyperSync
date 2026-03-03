@@ -1,0 +1,1128 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-addressing",
+  "name": "domain_addressing",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_addressing",
+    "types": [
+      {
+        "name": "DomainAddress",
+        "docstring": "Fully qualified address for a Lorentzian Domain",
+        "fields": [
+          {
+            "name": "scheme",
+            "type": "string",
+            "description": "URI scheme, always 'ld' for Lorentzian Domain"
+          },
+          {
+            "name": "organization",
+            "type": "string",
+            "description": "Organization identifier (lowercase, alphanumeric with hyphens)"
+          },
+          {
+            "name": "stack",
+            "type": "string",
+            "description": "Stack/environment identifier"
+          },
+          {
+            "name": "domain_id",
+            "type": "string",
+            "description": "Domain identifier within the stack"
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "description": "Optional path within the domain",
+            "optional": true
+          },
+          {
+            "name": "query",
+            "type": "string",
+            "description": "Optional query parameters",
+            "optional": true
+          },
+          {
+            "name": "fragment",
+            "type": "string",
+            "description": "Optional fragment identifier",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "EntityAddress",
+        "docstring": "Address for an entity within a domain",
+        "fields": [
+          {
+            "name": "domain_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "entity_type",
+            "type": "EntityType"
+          },
+          {
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "description": "Optional version specifier",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "EntityType",
+        "docstring": "Type of entity that can be addressed within a domain",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: network, node, edge, state, message, event, resource"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "network",
+            "node",
+            "edge",
+            "state",
+            "message",
+            "event",
+            "resource"
+          ]
+        }
+      },
+      {
+        "name": "AddressResolutionResult",
+        "docstring": "Result of resolving a domain address",
+        "fields": [
+          {
+            "name": "resolved",
+            "type": "bool",
+            "description": "Whether resolution was successful"
+          },
+          {
+            "name": "domain",
+            "type": "LorentzianDomain",
+            "description": "Resolved domain object"
+          },
+          {
+            "name": "entity",
+            "type": "string",
+            "description": "Resolved entity if path specified"
+          },
+          {
+            "name": "resolution_path",
+            "type": "array",
+            "description": "Chain of domains traversed during resolution"
+          },
+          {
+            "name": "resolution_time_ms",
+            "type": "f64",
+            "description": "Time taken to resolve in milliseconds"
+          },
+          {
+            "name": "cache_hit",
+            "type": "bool",
+            "description": "Whether result was served from cache"
+          }
+        ]
+      },
+      {
+        "name": "AddressValidationResult",
+        "docstring": "Result of validating a domain address",
+        "fields": [
+          {
+            "name": "valid",
+            "type": "bool"
+          },
+          {
+            "name": "normalized",
+            "type": "DomainAddress",
+            "description": "Normalized form of the address"
+          },
+          {
+            "name": "errors",
+            "type": "array"
+          },
+          {
+            "name": "warnings",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "AddressValidationError",
+        "docstring": "Error found during address validation",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "i64",
+            "description": "Character position in address string"
+          },
+          {
+            "name": "component",
+            "type": "string",
+            "description": "Which address component has the error"
+          }
+        ]
+      },
+      {
+        "name": "AddressValidationWarning",
+        "docstring": "Warning found during address validation",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "suggestion",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddressTranslation",
+        "docstring": "Translation mapping between addresses in different domains",
+        "fields": [
+          {
+            "name": "source_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "translation_type",
+            "type": "enum"
+          },
+          {
+            "name": "bidirectional",
+            "type": "bool"
+          },
+          {
+            "name": "expiry",
+            "type": "string",
+            "description": "When translation expires, null for permanent"
+          },
+          {
+            "name": "conditions",
+            "type": "array",
+            "description": "Conditions that must be met for translation"
+          }
+        ]
+      },
+      {
+        "name": "TranslationCondition",
+        "docstring": "Condition for address translation",
+        "fields": [
+          {
+            "name": "type",
+            "type": "enum"
+          },
+          {
+            "name": "parameters",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "RouteInfo",
+        "docstring": "Routing information for reaching a domain address",
+        "fields": [
+          {
+            "name": "source",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "destination",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "hops",
+            "type": "array"
+          },
+          {
+            "name": "total_cost",
+            "type": "f64",
+            "description": "Total routing cost (geodesic length)"
+          },
+          {
+            "name": "estimated_latency_ms",
+            "type": "f64"
+          },
+          {
+            "name": "requires_boundary_crossing",
+            "type": "bool"
+          },
+          {
+            "name": "boundary_crossings",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "RouteHop",
+        "docstring": "Single hop in a route",
+        "fields": [
+          {
+            "name": "domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "entry_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "exit_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "geodesic_length",
+            "type": "f64"
+          },
+          {
+            "name": "cost",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "BoundaryCrossing",
+        "docstring": "Information about crossing a domain boundary",
+        "fields": [
+          {
+            "name": "from_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "to_domain",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "crossing_point",
+            "type": "Point4D"
+          },
+          {
+            "name": "protocol",
+            "type": "string"
+          },
+          {
+            "name": "authorization_required",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "AddressCache",
+        "docstring": "Cache for resolved addresses",
+        "fields": [
+          {
+            "name": "max_entries",
+            "type": "i64"
+          },
+          {
+            "name": "ttl_seconds",
+            "type": "i64"
+          },
+          {
+            "name": "eviction_policy",
+            "type": "enum"
+          }
+        ]
+      },
+      {
+        "name": "WildcardAddress",
+        "docstring": "Address pattern with wildcards for matching",
+        "fields": [
+          {
+            "name": "pattern",
+            "type": "string",
+            "description": "Address pattern with * wildcards"
+          },
+          {
+            "name": "organization_wildcard",
+            "type": "bool"
+          },
+          {
+            "name": "stack_wildcard",
+            "type": "bool"
+          },
+          {
+            "name": "domain_wildcard",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "DeterministicID",
+        "docstring": "Content-addressed deterministic identifier for geometry artifacts",
+        "fields": [
+          { "name": "id", "type": "string", "description": "Hex-encoded hash (align with existing HyperSync conventions)" },
+          { "name": "version", "type": "string", "description": "Spec version used for ID generation" },
+          { "name": "chart_id", "type": "string", "description": "Coordinate chart identifier" },
+          { "name": "factor_mask", "type": "string", "description": "Factor mask or list encoded as string" },
+          { "name": "quantized_coords", "type": "array", "description": "Quantized coordinates used in hash" },
+          { "name": "hash_algorithm", "type": "string", "description": "Hash algorithm (align with existing conventions)" }
+        ]
+      },
+      {
+        "name": "CertificatePayload",
+        "docstring": "Signed certificate binding geometry artifact to versioned context",
+        "fields": [
+          { "name": "coords_hash", "type": "string", "description": "Hash of canonical coordinates" },
+          { "name": "quantization_spec", "type": "QuantizationSpec", "description": "Quantization parameters" },
+          { "name": "manifold_version", "type": "string", "description": "Version of manifold definition" },
+          { "name": "chart_id", "type": "string", "description": "Coordinate chart identifier" },
+          { "name": "factor_mask", "type": "string", "description": "Factor mask or list" },
+          { "name": "view_id", "type": "string", "description": "View identifier" },
+          { "name": "frame_id", "type": "string", "description": "Reference frame identifier" },
+          { "name": "signature", "type": "string", "description": "Ed25519 signature over CBOR-encoded payload" }
+        ]
+      },
+      {
+        "name": "QuantizationSpec",
+        "docstring": "Quantization specification for coordinate encoding",
+        "fields": [
+          { "name": "scheme_id", "type": "string", "description": "Quantization scheme identifier (align with existing conventions)" },
+          { "name": "scale", "type": "f64", "description": "Scale factor for quantization" },
+          { "name": "rounding", "type": "string", "description": "Rounding mode: ties_to_zero, nearest, etc." }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "parse_address",
+        "doc": "Parse a string into a structured DomainAddress",
+        "params": [
+          {
+            "name": "address_string",
+            "type": "string"
+          },
+          {
+            "name": "strict_mode",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address string is not null or empty",
+            "Address string starts with 'ld://'"
+          ],
+          "complexity": "O(n) where n is address string length"
+        }
+      },
+      {
+        "name": "validate_address",
+        "doc": "Validate a domain address for correctness and existence",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "check_existence",
+            "type": "bool"
+          },
+          {
+            "name": "validation_level",
+            "type": "enum"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address object is not null"
+          ]
+        }
+      },
+      {
+        "name": "normalize_address",
+        "doc": "Convert address to canonical normalized form",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address is syntactically valid"
+          ]
+        }
+      },
+      {
+        "name": "resolve_address",
+        "doc": "Resolve a domain address to the actual domain object",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "resolve_entity",
+            "type": "bool"
+          },
+          {
+            "name": "use_cache",
+            "type": "bool"
+          },
+          {
+            "name": "timeout_ms",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address is valid",
+            "Caller has permission to resolve address"
+          ]
+        }
+      },
+      {
+        "name": "compute_route",
+        "doc": "Compute routing information between two addresses",
+        "params": [
+          {
+            "name": "source",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "destination",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "routing_options",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both addresses are valid and resolvable",
+            "Route exists between domains"
+          ]
+        }
+      },
+      {
+        "name": "translate_address",
+        "doc": "Translate an address from one domain context to another",
+        "params": [
+          {
+            "name": "source_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "target_context",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "translation_rules",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Source address is valid",
+            "Target context is valid and accessible"
+          ]
+        }
+      },
+      {
+        "name": "register_translation",
+        "doc": "Register a new address translation mapping",
+        "params": [
+          {
+            "name": "translation",
+            "type": "AddressTranslation"
+          },
+          {
+            "name": "overwrite_existing",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Both source and target addresses are valid",
+            "Caller has permission to create translations",
+            "No existing translation conflicts (unless overwrite)"
+          ]
+        }
+      },
+      {
+        "name": "match_wildcard",
+        "doc": "Check if an address matches a wildcard pattern",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "pattern",
+            "type": "WildcardAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address is valid",
+            "Pattern is valid"
+          ]
+        }
+      },
+      {
+        "name": "list_addresses_in_domain",
+        "doc": "List all addressable entities within a domain",
+        "params": [
+          {
+            "name": "domain_address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "entity_type_filter",
+            "type": "EntityType"
+          },
+          {
+            "name": "pattern_filter",
+            "type": "WildcardAddress"
+          },
+          {
+            "name": "pagination",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Domain exists and is accessible",
+            "Caller has permission to list"
+          ]
+        }
+      },
+      {
+        "name": "build_address",
+        "doc": "Construct a domain address from components",
+        "params": [
+          {
+            "name": "organization",
+            "type": "string"
+          },
+          {
+            "name": "stack",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "string"
+          },
+          {
+            "name": "path",
+            "type": "string"
+          },
+          {
+            "name": "query",
+            "type": "string"
+          },
+          {
+            "name": "fragment",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "All required components provided",
+            "Components pass validation"
+          ]
+        }
+      },
+      {
+        "name": "get_parent_address",
+        "doc": "Get the address of a domain's parent",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address is valid and resolvable"
+          ]
+        }
+      },
+      {
+        "name": "get_child_addresses",
+        "doc": "Get addresses of all child domains",
+        "params": [
+          {
+            "name": "address",
+            "type": "DomainAddress"
+          },
+          {
+            "name": "recursive",
+            "type": "bool"
+          },
+          {
+            "name": "max_depth",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": [
+            "Address is valid and resolvable"
+          ]
+        }
+      },
+      {
+        "name": "cache_invalidate",
+        "doc": "Invalidate cached address resolutions",
+        "params": [
+          {
+            "name": "address_pattern",
+            "type": "WildcardAddress"
+          },
+          {
+            "name": "invalidation_reason",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "preconditions": []
+        }
+      },
+      {
+        "name": "compute_deterministic_id",
+        "doc": "Compute content-addressed deterministic ID for geometry artifact",
+        "params": [
+          { "name": "coords", "type": "array", "description": "Canonical coordinates" },
+          { "name": "chart_id", "type": "string", "description": "Coordinate chart identifier" },
+          { "name": "factor_mask", "type": "string", "description": "Factor mask or list" },
+          { "name": "quantization_spec", "type": "QuantizationSpec", "description": "Quantization parameters" }
+        ],
+        "returns": "DeterministicID",
+        "metadata": {
+          "preconditions": [
+            "Coordinates are valid for the specified chart",
+            "Quantization spec is compatible with coordinate type"
+          ],
+          "postconditions": [
+            "Returned ID is deterministic (same inputs produce same ID)",
+            "ID is unique for distinct coordinate sets"
+          ],
+          "complexity": "O(n) where n is coordinate dimension"
+        }
+      },
+      {
+        "name": "verify_certificate",
+        "doc": "Verify Ed25519 certificate signature and validity",
+        "params": [
+          { "name": "certificate", "type": "CertificatePayload", "description": "Certificate to verify" },
+          { "name": "public_key", "type": "string", "description": "Hex-encoded Ed25519 public key" },
+          { "name": "expected_version", "type": "string", "description": "Expected manifold version" }
+        ],
+        "returns": "bool",
+        "metadata": {
+          "preconditions": [
+            "Certificate is well-formed",
+            "Public key is valid Ed25519 key"
+          ],
+          "postconditions": [
+            "Returns true iff signature is valid and version matches"
+          ],
+          "complexity": "O(1) constant time verification"
+        }
+      },
+      {
+        "name": "create_certificate",
+        "doc": "Create signed certificate for geometry artifact",
+        "params": [
+          { "name": "coords", "type": "array", "description": "Canonical coordinates" },
+          { "name": "quantization_spec", "type": "QuantizationSpec", "description": "Quantization parameters" },
+          { "name": "manifold_version", "type": "string", "description": "Version of manifold definition" },
+          { "name": "chart_id", "type": "string", "description": "Coordinate chart identifier" },
+          { "name": "factor_mask", "type": "string", "description": "Factor mask or list" },
+          { "name": "private_key", "type": "string", "description": "Hex-encoded Ed25519 private key" }
+        ],
+        "returns": "CertificatePayload",
+        "metadata": {
+          "preconditions": [
+            "Coordinates are valid for the specified chart",
+            "Private key is valid Ed25519 key"
+          ],
+          "postconditions": [
+            "Certificate signature is valid",
+            "Certificate binds coords to versioned context"
+          ],
+          "security": "Private key must be kept secret; never log or persist"
+        }
+      },
+      {
+        "name": "compute_receipt_chain",
+        "doc": "Compute Merkle receipt chain for audit trail",
+        "params": [
+          { "name": "certificates", "type": "array", "description": "Array of CertificatePayload to chain" },
+          { "name": "prev_receipt_hash", "type": "string", "description": "Hash of previous receipt in chain (empty for genesis)" }
+        ],
+        "returns": "string",
+        "metadata": {
+          "preconditions": [
+            "All certificates are valid",
+            "Certificates are in chronological order"
+          ],
+          "postconditions": [
+            "Returned hash is deterministic Merkle root",
+            "Chain is append-only and tamper-evident"
+          ],
+          "complexity": "O(n log n) for n certificates"
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "name": "domain_addressing",
+        "version": "1.1.0",
+        "description": "Domain addressing system for HyperSync - defines address formats, parsing, validation, resolution, cross-domain address translation for Lorentzian Domains, and identity/receipt mechanisms for geometry artifacts",
+        "author": "HyperSync Framework",
+        "created": "2026-01-16",
+        "updated": "2026-03-02",
+        "stunir_version": "1.0",
+        "domain": "hypersync.domains.addressing",
+        "dependencies": [
+          "lorentzian_domains",
+          "agua_geometry_spec",
+          "native_hyperboloid_operations_spec"
+        ],
+        "uri_scheme": "ld://",
+        "address_format": "ld://{organization}/{stack}/{domain-id}[/{path}]",
+        "tags": [
+          "addressing",
+          "uri",
+          "routing",
+          "resolution",
+          "domain"
+        ],
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      },
+      "tests": {
+        "test_parse_simple_address": {
+          "description": "Parse a simple domain address",
+          "category": "unit",
+          "operation": "parse_address",
+          "inputs": {
+            "address_string": "ld://acme/production/core-services"
+          },
+          "expected": {
+            "address.scheme": "ld",
+            "address.organization": "acme",
+            "address.stack": "production",
+            "address.domain_id": "core-services"
+          }
+        },
+        "test_parse_address_with_path": {
+          "description": "Parse address with entity path",
+          "category": "unit",
+          "operation": "parse_address",
+          "inputs": {
+            "address_string": "ld://acme/production/core-services/network/main"
+          },
+          "expected": {
+            "address.organization": "acme",
+            "address.domain_id": "core-services",
+            "address.path": "network/main"
+          }
+        },
+        "test_parse_address_with_query": {
+          "description": "Parse address with query parameters",
+          "category": "unit",
+          "operation": "parse_address",
+          "inputs": {
+            "address_string": "ld://acme/staging/test?timeout=30s&retry=3"
+          },
+          "expected": {
+            "address.query.timeout": "30s",
+            "address.query.retry": "3"
+          }
+        },
+        "test_parse_invalid_scheme": {
+          "description": "Reject address with wrong scheme",
+          "category": "unit",
+          "operation": "parse_address",
+          "inputs": {
+            "address_string": "http://acme/production/test"
+          },
+          "expected_error": "INVALID_SCHEME"
+        },
+        "test_parse_invalid_organization": {
+          "description": "Reject address with invalid organization",
+          "category": "unit",
+          "operation": "parse_address",
+          "inputs": {
+            "address_string": "ld://ACME_Corp!/production/test"
+          },
+          "expected_error": "INVALID_ORGANIZATION"
+        },
+        "test_validate_existing_domain": {
+          "description": "Validate address with existence check",
+          "category": "unit",
+          "operation": "validate_address",
+          "setup": {
+            "existing_domain": "ld://acme/production/core"
+          },
+          "inputs": {
+            "address": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "core"
+            },
+            "check_existence": true,
+            "validation_level": "FULL"
+          },
+          "expected": {
+            "result.valid": true
+          }
+        },
+        "test_normalize_address": {
+          "description": "Normalize address to canonical form",
+          "category": "unit",
+          "operation": "normalize_address",
+          "inputs": {
+            "address": {
+              "organization": "ACME",
+              "stack": "Production",
+              "domain_id": "Core-Services//"
+            }
+          },
+          "expected": {
+            "normalized.organization": "acme",
+            "normalized.stack": "production",
+            "normalized.domain_id": "core-services"
+          }
+        },
+        "test_resolve_address": {
+          "description": "Resolve address to domain object",
+          "category": "unit",
+          "operation": "resolve_address",
+          "setup": {
+            "domain": {
+              "address": "ld://acme/production/core",
+              "state": "ACTIVE"
+            }
+          },
+          "inputs": {
+            "address": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "core"
+            }
+          },
+          "expected": {
+            "result.resolved": true,
+            "result.domain is not null": true
+          }
+        },
+        "test_compute_route_same_parent": {
+          "description": "Compute route between siblings under same parent",
+          "category": "unit",
+          "operation": "compute_route",
+          "setup": {
+            "parent": "ld://acme/production/base",
+            "domain_a": "ld://acme/production/service-a",
+            "domain_b": "ld://acme/production/service-b"
+          },
+          "inputs": {
+            "source": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "service-a"
+            },
+            "destination": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "service-b"
+            }
+          },
+          "expected": {
+            "route.requires_boundary_crossing": true
+          },
+          "assertions": [
+            "route.hops.length >= 2",
+            "route traverses through common ancestor"
+          ]
+        },
+        "test_translate_address": {
+          "description": "Translate address using registered mapping",
+          "category": "unit",
+          "operation": "translate_address",
+          "setup": {
+            "translation": {
+              "source": "ld://legacy/prod/old-service",
+              "target": "ld://acme/production/new-service",
+              "type": "REDIRECT"
+            }
+          },
+          "inputs": {
+            "source_address": {
+              "organization": "legacy",
+              "stack": "prod",
+              "domain_id": "old-service"
+            },
+            "target_context": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "new-service"
+            }
+          },
+          "expected": {
+            "translated_address.organization": "acme",
+            "is_identity": false
+          }
+        },
+        "test_wildcard_match": {
+          "description": "Match address against wildcard pattern",
+          "category": "unit",
+          "operation": "match_wildcard",
+          "inputs": {
+            "address": {
+              "organization": "acme",
+              "stack": "production",
+              "domain_id": "service-123"
+            },
+            "pattern": {
+              "pattern": "ld://acme/production/service-*"
+            }
+          },
+          "expected": {
+            "matches": true
+          }
+        },
+        "test_wildcard_no_match": {
+          "description": "Wildcard pattern does not match",
+          "category": "unit",
+          "operation": "match_wildcard",
+          "inputs": {
+            "address": {
+              "organization": "acme",
+              "stack": "staging",
+              "domain_id": "service-123"
+            },
+            "pattern": {
+              "pattern": "ld://acme/production/*"
+            }
+          },
+          "expected": {
+            "matches": false
+          }
+        },
+        "test_build_address": {
+          "description": "Build address from components",
+          "category": "unit",
+          "operation": "build_address",
+          "inputs": {
+            "organization": "acme",
+            "stack": "production",
+            "domain_id": "my-service",
+            "path": "networks/main"
+          },
+          "expected": {
+            "address_string": "ld://acme/production/my-service/networks/main"
+          }
+        },
+        "test_parent_child_navigation": {
+          "description": "Navigate between parent and child addresses",
+          "category": "integration",
+          "operations": [
+            "get_parent_address",
+            "get_child_addresses"
+          ],
+          "setup": {
+            "parent": "ld://acme/production/base",
+            "children": [
+              "ld://acme/production/child-1",
+              "ld://acme/production/child-2"
+            ]
+          },
+          "steps": [
+            {
+              "operation": "get_child_addresses",
+              "inputs": {
+                "address": "ld://acme/production/base"
+              }
+            },
+            {
+              "operation": "get_parent_address",
+              "inputs": {
+                "address": "ld://acme/production/child-1"
+              }
+            }
+          ],
+          "assertions": [
+            "children contains child-1 and child-2",
+            "parent of child-1 is base"
+          ]
+        },
+        "test_cache_invalidation": {
+          "description": "Test cache invalidation by pattern",
+          "category": "unit",
+          "operation": "cache_invalidate",
+          "setup": {
+            "cached_entries": [
+              "ld://acme/production/a",
+              "ld://acme/production/b",
+              "ld://acme/staging/c"
+            ]
+          },
+          "inputs": {
+            "address_pattern": {
+              "pattern": "ld://acme/production/*"
+            }
+          },
+          "expected": {
+            "invalidated_count": 2
+          }
+        }
+      }
+    }
+  }
+}

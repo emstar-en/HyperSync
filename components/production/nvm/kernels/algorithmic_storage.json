@@ -1,0 +1,430 @@
+{
+  "schema": "nvm.kernel.algorithmic.v1",
+  "layer": "algorithmic",
+  "domain": "storage",
+  "description": "Algorithmic storage kernels - block retrieval, migration, and management algorithms for NVM",
+  "kernels": [
+    {
+      "kernel_id": "algo_block_retrieve",
+      "name": "block_retrieve",
+      "description": "Retrieve a block with automatic tier resolution and caching",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(1) best case, O(n) worst case for tier migration",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to retrieve"
+        },
+        {
+          "name": "cache_policy",
+          "type": "enum",
+          "values": ["none", "read_through", "write_through", "write_back"],
+          "default": "read_through",
+          "description": "Caching policy for retrieval"
+        },
+        {
+          "name": "prefer_tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk", "auto"],
+          "default": "auto",
+          "description": "Preferred storage tier"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data",
+          "type": "tensor",
+          "shape": ["n"],
+          "description": "Block data"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "description": "Block metadata"
+        },
+        {
+          "name": "retrieved_from_tier",
+          "type": "string",
+          "description": "Tier block was retrieved from"
+        }
+      ],
+      "dependencies": ["prim_block_read", "prim_block_tier_migrate"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_batch_retrieve",
+      "name": "block_batch_retrieve",
+      "description": "Retrieve multiple blocks efficiently with parallel I/O",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(k) where k = number of blocks",
+      "inputs": [
+        {
+          "name": "block_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks to retrieve"
+        },
+        {
+          "name": "parallelism",
+          "type": "integer",
+          "default": 4,
+          "description": "Number of parallel I/O operations"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks",
+          "type": "array",
+          "element_type": "object",
+          "description": "Retrieved blocks with data and metadata"
+        },
+        {
+          "name": "failed_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Block IDs that failed to retrieve"
+        }
+      ],
+      "dependencies": ["algo_block_retrieve"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_migrate_batch",
+      "name": "block_migrate_batch",
+      "description": "Migrate multiple blocks between tiers",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(k) where k = number of blocks",
+      "inputs": [
+        {
+          "name": "block_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks to migrate"
+        },
+        {
+          "name": "target_tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk"],
+          "description": "Target storage tier"
+        },
+        {
+          "name": "preserve_order",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to preserve migration order"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "migrated_count",
+          "type": "integer",
+          "description": "Number of successfully migrated blocks"
+        },
+        {
+          "name": "failed_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Block IDs that failed to migrate"
+        }
+      ],
+      "dependencies": ["prim_block_tier_migrate"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_deduplicate",
+      "name": "block_deduplicate",
+      "description": "Identify and merge duplicate blocks",
+      "storage_tier": ["ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "block_class",
+          "type": "enum",
+          "values": ["documentation", "program_state", "knowledge_graph", "cache", "offline_pack"],
+          "description": "Block class to deduplicate"
+        },
+        {
+          "name": "similarity_threshold",
+          "type": "scalar",
+          "dtype": "float64",
+          "default": 1.0,
+          "description": "Threshold for considering blocks duplicate (1.0 = exact match)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "duplicate_groups",
+          "type": "array",
+          "element_type": "object",
+          "description": "Groups of duplicate blocks"
+        },
+        {
+          "name": "space_saved_bytes",
+          "type": "integer",
+          "description": "Bytes saved by deduplication"
+        }
+      ],
+      "dependencies": ["prim_block_checksum_compute", "prim_block_read"],
+      "numerical_constraints": {
+        "similarity_threshold": {"min": 0.0, "max": 1.0}
+      },
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_lifecycle_manage",
+      "name": "block_lifecycle_manage",
+      "description": "Manage block lifecycle based on retention policies",
+      "storage_tier": ["ssd", "disk"],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "retention_policy",
+          "type": "object",
+          "description": "Retention policy configuration"
+        },
+        {
+          "name": "block_class",
+          "type": "string",
+          "optional": true,
+          "description": "Block class to apply policy to"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "expired_blocks",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks marked for expiration"
+        },
+        {
+          "name": "archived_blocks",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks archived to lower tier"
+        }
+      ],
+      "dependencies": ["prim_block_metadata_update", "prim_block_tier_migrate"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_storage_optimize",
+      "name": "storage_optimize",
+      "description": "Optimize storage layout for performance",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D2",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk", "all"],
+          "default": "all",
+          "description": "Tier to optimize"
+        },
+        {
+          "name": "optimization_goal",
+          "type": "enum",
+          "values": ["read_speed", "write_speed", "space", "balanced"],
+          "default": "balanced",
+          "description": "Optimization objective"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks_moved",
+          "type": "integer",
+          "description": "Number of blocks relocated"
+        },
+        {
+          "name": "space_freed_bytes",
+          "type": "integer",
+          "description": "Bytes freed by optimization"
+        },
+        {
+          "name": "estimated_improvement",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Estimated performance improvement factor"
+        }
+      ],
+      "dependencies": ["prim_block_tier_migrate", "prim_storage_stats_get"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_version_track",
+      "name": "block_version_track",
+      "description": "Track and manage block version history",
+      "storage_tier": ["ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to track version for"
+        },
+        {
+          "name": "max_versions",
+          "type": "integer",
+          "default": 10,
+          "description": "Maximum versions to retain"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "current_version",
+          "type": "integer",
+          "description": "Current version number"
+        },
+        {
+          "name": "version_history",
+          "type": "array",
+          "element_type": "object",
+          "description": "Version history entries"
+        }
+      ],
+      "dependencies": ["prim_block_update"],
+      "numerical_constraints": {
+        "max_versions": {"min": 1, "max": 100}
+      },
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_snapshot_create",
+      "name": "block_snapshot_create",
+      "description": "Create a point-in-time snapshot of blocks",
+      "storage_tier": ["ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(k) where k = number of blocks",
+      "inputs": [
+        {
+          "name": "block_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks to snapshot"
+        },
+        {
+          "name": "snapshot_name",
+          "type": "string",
+          "description": "Name for the snapshot"
+        },
+        {
+          "name": "compression",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to compress snapshot"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "snapshot_id",
+          "type": "string",
+          "description": "Unique snapshot identifier"
+        },
+        {
+          "name": "snapshot_size_bytes",
+          "type": "integer",
+          "description": "Size of snapshot in bytes"
+        }
+      ],
+      "dependencies": ["prim_block_read", "prim_block_compress"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_block_snapshot_restore",
+      "name": "block_snapshot_restore",
+      "description": "Restore blocks from a snapshot",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(k) where k = number of blocks",
+      "inputs": [
+        {
+          "name": "snapshot_id",
+          "type": "string",
+          "description": "Snapshot to restore from"
+        },
+        {
+          "name": "restore_mode",
+          "type": "enum",
+          "values": ["overwrite", "create_new", "merge"],
+          "default": "create_new",
+          "description": "How to handle existing blocks"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "restored_blocks",
+          "type": "array",
+          "element_type": "string",
+          "description": "IDs of restored blocks"
+        },
+        {
+          "name": "conflicts",
+          "type": "array",
+          "element_type": "object",
+          "description": "Any conflicts encountered"
+        }
+      ],
+      "dependencies": ["prim_block_create", "prim_block_decompress"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    },
+    {
+      "kernel_id": "algo_storage_health_check",
+      "name": "storage_health_check",
+      "description": "Check health and integrity of storage system",
+      "storage_tier": ["nvme", "ssd", "disk"],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "tier",
+          "type": "enum",
+          "values": ["nvme", "ssd", "disk", "all"],
+          "default": "all",
+          "description": "Tier to check"
+        },
+        {
+          "name": "repair_mode",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to attempt repairs"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "healthy_blocks",
+          "type": "integer",
+          "description": "Number of healthy blocks"
+        },
+        {
+          "name": "corrupted_blocks",
+          "type": "array",
+          "element_type": "string",
+          "description": "IDs of corrupted blocks"
+        },
+        {
+          "name": "repairs_made",
+          "type": "integer",
+          "description": "Number of repairs made"
+        }
+      ],
+      "dependencies": ["prim_block_checksum_compute", "prim_block_read"],
+      "numerical_constraints": {},
+      "dev_language": ["futhark", "lean4"]
+    }
+  ],
+  "total_kernels": 10
+}

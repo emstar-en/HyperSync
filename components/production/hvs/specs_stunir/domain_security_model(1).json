@@ -1,0 +1,1061 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-security-model(1)",
+  "name": "domain_security_model",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_security_model",
+    "docstring": "Complete security model specification defining security through geometry, domain boundaries, isolation, access control, and verification",
+    "types": [
+      {
+        "name": "SecurityMetric",
+        "docstring": "Geometric security measurement",
+        "fields": [
+          {
+            "name": "geodesic_distance",
+            "type": "f64"
+          },
+          {
+            "name": "curvature_barrier",
+            "type": "f64"
+          },
+          {
+            "name": "holonomy_integrity",
+            "type": "f64"
+          }
+        ]
+      },
+      {
+        "name": "DomainBoundary",
+        "docstring": "Geometric boundary between domains",
+        "fields": [
+          {
+            "name": "source_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "target_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "barrier_strength",
+            "type": "f64"
+          },
+          {
+            "name": "crossing_allowed",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "DomainBridge",
+        "docstring": "Controlled connection between domains",
+        "fields": [
+          {
+            "name": "bridge_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_a",
+            "type": "DomainID"
+          },
+          {
+            "name": "domain_b",
+            "type": "DomainID"
+          },
+          {
+            "name": "bidirectional",
+            "type": "bool"
+          },
+          {
+            "name": "security_policy",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "TrustMetric",
+        "docstring": "Trust measurement between domains",
+        "fields": [
+          {
+            "name": "score",
+            "type": "f64"
+          },
+          {
+            "name": "basis",
+            "type": "string"
+          },
+          {
+            "name": "transitive",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "SecurityProof",
+        "docstring": "Mathematical security proof",
+        "fields": [
+          {
+            "name": "proof_type",
+            "type": "string"
+          },
+          {
+            "name": "theorem",
+            "type": "string"
+          },
+          {
+            "name": "proof_steps",
+            "type": "array"
+          },
+          {
+            "name": "verified",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "SecurityViolation",
+        "docstring": "Security boundary violation attempt",
+        "fields": [
+          {
+            "name": "violation_type",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          },
+          {
+            "name": "source",
+            "type": "DomainID"
+          },
+          {
+            "name": "target",
+            "type": "DomainID"
+          },
+          {
+            "name": "blocked",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "enforce_domain_boundary",
+        "doc": "Enforce Domain Boundary operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "verify_domain_isolation",
+        "doc": "Verify Domain Isolation operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "compute_security_metric",
+        "doc": "Compute Security Metric operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "check_domain_access",
+        "doc": "Check Domain Access operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "grant_domain_access",
+        "doc": "Grant Domain Access operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "revoke_domain_access",
+        "doc": "Revoke Domain Access operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "create_domain_bridge",
+        "doc": "Create Domain Bridge operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "destroy_domain_bridge",
+        "doc": "Destroy Domain Bridge operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "validate_bridge_security",
+        "doc": "Validate Bridge Security operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "compute_trust_metric",
+        "doc": "Compute Trust Metric operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "establish_trust_chain",
+        "doc": "Establish Trust Chain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "verify_trust_chain",
+        "doc": "Verify Trust Chain operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "detect_security_violation",
+        "doc": "Detect Security Violation operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "prevent_security_violation",
+        "doc": "Prevent Security Violation operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "audit_domain_security",
+        "doc": "Audit Domain Security operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "compute_security_proof",
+        "doc": "Compute Security Proof operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "verify_security_proof",
+        "doc": "Verify Security Proof operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "optimize_security_geometry",
+        "doc": "Optimize Security Geometry operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "simulate_attack",
+        "doc": "Simulate Attack operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      },
+      {
+        "name": "generate_security_report",
+        "doc": "Generate Security Report operation",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot operate on nonexistent domain"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Invalid input",
+              "handling": "Validate and reject",
+              "outcome": "Prevent invalid operations"
+            },
+            {
+              "case": "Already in desired state",
+              "handling": "Idempotent success",
+              "outcome": "No changes needed"
+            },
+            {
+              "case": "Concurrent operation",
+              "handling": "Use locking",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Valid permissions"
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "stunir_version": "3.0",
+        "category": "security",
+        "tags": [
+          "security",
+          "geometry",
+          "isolation",
+          "boundaries",
+          "access-control"
+        ],
+        "dependencies": [
+          "domain_architecture",
+          "lorentzian_domain_specification"
+        ],
+        "priority": "critical",
+        "implementation_status": "required",
+        "license": {
+          "name": "AGPLv3",
+          "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+        }
+      }
+    }
+  }
+}

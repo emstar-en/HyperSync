@@ -1,0 +1,474 @@
+{
+  "schema": "nvm.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "policy",
+  "description": "Pipeline policy kernels - consent and governance workflows for NVM",
+  "kernels": [
+    {
+      "kernel_id": "nvm_pipe_policy_access_pipeline",
+      "name": "nvm_policy_access_pipeline",
+      "description": "Complete access control pipeline with consent and governance checks",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of rules",
+      "inputs": [
+        {
+          "name": "block_id",
+          "type": "string",
+          "description": "Block to access"
+        },
+        {
+          "name": "operation",
+          "type": "string",
+          "description": "Operation type"
+        },
+        {
+          "name": "requestor_context",
+          "type": "object",
+          "description": "Requestor context and credentials"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "access_granted",
+          "type": "boolean",
+          "description": "Whether access is granted"
+        },
+        {
+          "name": "access_scope",
+          "type": "object",
+          "description": "Scope of granted access"
+        },
+        {
+          "name": "conditions",
+          "type": "array",
+          "element_type": "string",
+          "description": "Conditions that must be met"
+        },
+        {
+          "name": "denial_reasons",
+          "type": "array",
+          "element_type": "string",
+          "optional": true,
+          "description": "Reasons if access denied"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_access_gate_evaluate",
+          "description": "Evaluate access level"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Check consent for operation"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_policy_rule_check",
+          "description": "Check policy compliance"
+        },
+        {
+          "stage": 4,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check governance constraints"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_access_gate_evaluate",
+        "nvm_prim_consent_check",
+        "nvm_prim_policy_rule_check",
+        "nvm_prim_governance_constraint_check"
+      ],
+      "security_relevance": "Core access control pipeline",
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_pipe_policy_consent_workflow",
+      "name": "nvm_policy_consent_workflow",
+      "description": "Complete consent management workflow",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "consent_request",
+          "type": "object",
+          "description": "Consent request details"
+        },
+        {
+          "name": "consent_scope",
+          "type": "object",
+          "description": "Scope of consent being requested"
+        },
+        {
+          "name": "expiry_policy",
+          "type": "object",
+          "description": "Consent expiry configuration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "consent_id",
+          "type": "string",
+          "description": "Unique consent identifier"
+        },
+        {
+          "name": "consent_status",
+          "type": "enum",
+          "values": [
+            "granted",
+            "denied",
+            "pending",
+            "expired"
+          ],
+          "description": "Consent status"
+        },
+        {
+          "name": "consent_record",
+          "type": "object",
+          "description": "Full consent record"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Check existing consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_policy_rule_check",
+          "description": "Validate consent against policies"
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_metadata_update",
+          "description": "Record consent in block metadata"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_consent_check",
+        "nvm_prim_policy_rule_check"
+      ],
+      "security_relevance": "Consent management pipeline",
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_pipe_policy_governance_enforce",
+      "name": "nvm_policy_governance_enforce",
+      "description": "Enforce governance policies across storage operations",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of constraints",
+      "inputs": [
+        {
+          "name": "operation_context",
+          "type": "object",
+          "description": "Context of operation to validate"
+        },
+        {
+          "name": "governance_policies",
+          "type": "array",
+          "element_type": "object",
+          "description": "Governance policies to enforce"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compliant",
+          "type": "boolean",
+          "description": "Whether operation is compliant"
+        },
+        {
+          "name": "violations",
+          "type": "array",
+          "element_type": "object",
+          "description": "Policy violations found"
+        },
+        {
+          "name": "remediation_steps",
+          "type": "array",
+          "element_type": "string",
+          "description": "Steps to achieve compliance"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check retention constraints"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check geo restrictions"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check share restrictions"
+        },
+        {
+          "stage": 4,
+          "kernel": "nvm_prim_policy_rule_check",
+          "description": "Check general policy compliance"
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_governance_constraint_check",
+        "nvm_prim_policy_rule_check"
+      ],
+      "security_relevance": "Governance enforcement pipeline",
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_policy_offline_consent_manage",
+      "name": "nvm_policy_offline_consent_manage",
+      "description": "Manage consent for offline pack operations",
+      "storage_tier": [
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(1)",
+      "inputs": [
+        {
+          "name": "pack_id",
+          "type": "string",
+          "description": "Offline pack ID"
+        },
+        {
+          "name": "consent_operations",
+          "type": "array",
+          "element_type": "string",
+          "description": "Operations requiring consent"
+        },
+        {
+          "name": "offline_duration",
+          "type": "object",
+          "description": "Expected offline duration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "offline_consent_granted",
+          "type": "boolean",
+          "description": "Whether offline consent is granted"
+        },
+        {
+          "name": "consent_scope",
+          "type": "object",
+          "description": "Scope of offline consent"
+        },
+        {
+          "name": "expiry_timestamp",
+          "type": "string",
+          "description": "When offline consent expires"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_offline_pack_gate",
+          "description": "Check offline pack access"
+        },
+        {
+          "stage": 2,
+          "kernel": "nvm_prim_consent_check",
+          "description": "Check consent for each operation"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check export restrictions"
+        }
+      ],
+      "dependencies": [
+        "prim_offline_pack_gate",
+        "nvm_prim_consent_check",
+        "nvm_prim_governance_constraint_check"
+      ],
+      "security_relevance": "Offline consent management",
+      "offline_integration": {
+        "pack_format": "offline_pack_format.v1"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "nvm_pipe_policy_audit_trail",
+      "name": "nvm_policy_audit_trail",
+      "description": "Generate audit trail for policy decisions",
+      "storage_tier": [
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(n) where n = number of events",
+      "inputs": [
+        {
+          "name": "audit_scope",
+          "type": "object",
+          "description": "Scope of audit (time range, blocks, operations)"
+        },
+        {
+          "name": "detail_level",
+          "type": "enum",
+          "values": [
+            "summary",
+            "detailed",
+            "full"
+          ],
+          "default": "detailed",
+          "description": "Level of audit detail"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audit_events",
+          "type": "array",
+          "element_type": "object",
+          "description": "Audit events in chronological order"
+        },
+        {
+          "name": "policy_decisions",
+          "type": "array",
+          "element_type": "object",
+          "description": "Policy decisions made"
+        },
+        {
+          "name": "compliance_status",
+          "type": "object",
+          "description": "Overall compliance status"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_telemetry_consent_check",
+          "description": "Verify audit consent"
+        },
+        {
+          "stage": 2,
+          "kernel": "prim_block_metadata_update",
+          "description": "Record audit access"
+        }
+      ],
+      "dependencies": [
+        "prim_telemetry_consent_check"
+      ],
+      "security_relevance": "Audit trail generation",
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    },
+    {
+      "kernel_id": "pipe_policy_retention_enforce",
+      "name": "nvm_policy_retention_enforce",
+      "description": "Enforce data retention policies across storage",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = number of blocks",
+      "inputs": [
+        {
+          "name": "retention_policies",
+          "type": "array",
+          "element_type": "object",
+          "description": "Retention policies to enforce"
+        },
+        {
+          "name": "enforcement_mode",
+          "type": "enum",
+          "values": [
+            "report",
+            "soft_delete",
+            "hard_delete"
+          ],
+          "default": "report",
+          "description": "Enforcement action"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "blocks_affected",
+          "type": "integer",
+          "description": "Number of blocks affected"
+        },
+        {
+          "name": "actions_taken",
+          "type": "array",
+          "element_type": "object",
+          "description": "Actions taken by policy"
+        },
+        {
+          "name": "space_recovered_bytes",
+          "type": "integer",
+          "description": "Space recovered by enforcement"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "nvm_prim_governance_constraint_check",
+          "description": "Check retention constraints"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_block_lifecycle_manage",
+          "description": "Apply lifecycle management"
+        },
+        {
+          "stage": 3,
+          "kernel": "prim_block_delete",
+          "description": "Delete expired blocks",
+          "optional": true
+        }
+      ],
+      "dependencies": [
+        "nvm_prim_governance_constraint_check",
+        "algo_block_lifecycle_manage"
+      ],
+      "security_relevance": "Retention policy enforcement",
+      "numerical_constraints": {},
+      "dev_language": [
+        "lean4",
+        "common-lisp"
+      ]
+    }
+  ],
+  "total_kernels": 6
+}

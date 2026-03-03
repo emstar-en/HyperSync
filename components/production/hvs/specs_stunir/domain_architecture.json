@@ -1,0 +1,1443 @@
+{
+  "schema": "stunir.spec.v1",
+  "id": "hvs-domain-architecture",
+  "name": "domain_architecture",
+  "version": "1.0.0",
+  "profile": "profile3",
+  "stages": [
+    "STANDARDIZATION",
+    "UNIQUE_NORMALS",
+    "IR",
+    "BINARY",
+    "RECEIPT"
+  ],
+  "targets": [
+    "c99",
+    "rust"
+  ],
+  "module": {
+    "name": "domain_architecture",
+    "docstring": "Complete architectural specification for the HyperSync domain system, defining the foundational structure for security boundaries, operational isolation, and geometric properties",
+    "types": [
+      {
+        "name": "Domain",
+        "docstring": "Base domain type representing a security, operational, and semantic boundary",
+        "fields": [
+          {
+            "name": "domain_id",
+            "type": "DomainID",
+            "description": "Unique identifier for this domain"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Human-readable name"
+          },
+          {
+            "name": "curvature_type",
+            "type": "CurvatureType",
+            "description": "Type of curvature defining this domain"
+          },
+          {
+            "name": "parent_domain",
+            "type": "DomainID",
+            "description": "Parent domain in hierarchy, null for LD(0)",
+            "optional": true
+          },
+          {
+            "name": "properties",
+            "type": "DomainProperties",
+            "description": "Configuration properties"
+          },
+          {
+            "name": "metrics",
+            "type": "DomainMetrics",
+            "description": "Current metrics and statistics"
+          },
+          {
+            "name": "state",
+            "type": "DomainState",
+            "description": "Current operational state"
+          },
+          {
+            "name": "created_at",
+            "type": "string",
+            "description": "Creation timestamp"
+          },
+          {
+            "name": "updated_at",
+            "type": "string",
+            "description": "Last update timestamp"
+          }
+        ]
+      },
+      {
+        "name": "DomainID",
+        "docstring": "Unique domain identifier in ld:// format",
+        "fields": []
+      },
+      {
+        "name": "CurvatureType",
+        "docstring": "Type of geometric curvature defining domain",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: lorentzian, riemannian, euclidean, de_sitter, anti_de_sitter, hyperbolic, spherical, flat"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "lorentzian",
+            "riemannian",
+            "euclidean",
+            "de_sitter",
+            "anti_de_sitter",
+            "hyperbolic",
+            "spherical",
+            "flat"
+          ],
+          "properties": {
+            "lorentzian": {
+              "curvature": "κ ≤ 0",
+              "signature": "(-,+,+,+)",
+              "description": "Most common, negative or zero curvature"
+            },
+            "riemannian": {
+              "curvature": "κ > 0",
+              "signature": "(+,+,+,+)",
+              "description": "Positive curvature, no timelike dimension"
+            },
+            "euclidean": {
+              "curvature": "κ = 0",
+              "signature": "(+,+,+,+)",
+              "description": "Zero curvature, flat space"
+            },
+            "de_sitter": {
+              "curvature": "κ > 0",
+              "signature": "(-,+,+,+)",
+              "description": "Positive curvature Lorentzian"
+            },
+            "anti_de_sitter": {
+              "curvature": "κ < 0",
+              "signature": "(-,+,+,+)",
+              "description": "Negative curvature Lorentzian"
+            }
+          }
+        }
+      },
+      {
+        "name": "DomainProperties",
+        "docstring": "Configuration properties for a domain",
+        "fields": [
+          {
+            "name": "security_level",
+            "type": "SecurityLevel",
+            "description": "Security isolation level"
+          },
+          {
+            "name": "curvature_parameters",
+            "type": "CurvatureParameters",
+            "description": "Geometric curvature parameters"
+          },
+          {
+            "name": "resource_limits",
+            "type": "ResourceLimits",
+            "description": "Resource quotas and limits"
+          },
+          {
+            "name": "policies",
+            "type": "PolicySet",
+            "description": "Security and operational policies"
+          },
+          {
+            "name": "metadata",
+            "type": "string",
+            "description": "User-defined metadata",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SecurityLevel",
+        "docstring": "Domain security isolation level",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: public, restricted, secure, isolated"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "public",
+            "restricted",
+            "secure",
+            "isolated"
+          ],
+          "properties": {
+            "public": "Open access, minimal isolation",
+            "restricted": "Limited access with authentication",
+            "secure": "Strong isolation, audited operations",
+            "isolated": "Maximum isolation, air-gapped equivalent"
+          }
+        }
+      },
+      {
+        "name": "CurvatureParameters",
+        "docstring": "Geometric parameters defining curvature",
+        "fields": [
+          {
+            "name": "curvature_constant",
+            "type": "f64",
+            "description": "Curvature constant κ"
+          },
+          {
+            "name": "metric_signature",
+            "type": "array",
+            "description": "Metric signature (e.g., [-1,1,1,1])"
+          },
+          {
+            "name": "dimension",
+            "type": "i64",
+            "description": "Manifold dimension"
+          },
+          {
+            "name": "connection_type",
+            "type": "string",
+            "description": "Connection/covariant derivative type"
+          }
+        ]
+      },
+      {
+        "name": "ResourceLimits",
+        "docstring": "Resource quotas and limits",
+        "fields": [
+          {
+            "name": "max_operations_per_second",
+            "type": "i64"
+          },
+          {
+            "name": "max_memory_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "max_storage_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "max_network_bandwidth_bps",
+            "type": "i64"
+          },
+          {
+            "name": "max_child_domains",
+            "type": "i64"
+          }
+        ]
+      },
+      {
+        "name": "PolicySet",
+        "docstring": "Security and operational policies",
+        "fields": [
+          {
+            "name": "allowed_operations",
+            "type": "array"
+          },
+          {
+            "name": "denied_operations",
+            "type": "array"
+          },
+          {
+            "name": "allowed_file_paths",
+            "type": "array"
+          },
+          {
+            "name": "allowed_network_hosts",
+            "type": "array"
+          },
+          {
+            "name": "elevation_required",
+            "type": "bool"
+          },
+          {
+            "name": "audit_level",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "DomainMetrics",
+        "docstring": "Domain performance and usage metrics",
+        "fields": [
+          {
+            "name": "total_operations",
+            "type": "i64"
+          },
+          {
+            "name": "operations_per_second",
+            "type": "f64"
+          },
+          {
+            "name": "memory_used_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "storage_used_bytes",
+            "type": "i64"
+          },
+          {
+            "name": "network_bytes_sent",
+            "type": "i64"
+          },
+          {
+            "name": "network_bytes_received",
+            "type": "i64"
+          },
+          {
+            "name": "child_domain_count",
+            "type": "i64"
+          },
+          {
+            "name": "security_violations",
+            "type": "i64"
+          },
+          {
+            "name": "last_activity",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "DomainState",
+        "docstring": "Current operational state of domain",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "One of: initializing, active, suspended, frozen, destroying, destroyed"
+          }
+        ],
+        "metadata": {
+          "kind": "enum",
+          "values": [
+            "initializing",
+            "active",
+            "suspended",
+            "frozen",
+            "destroying",
+            "destroyed"
+          ]
+        }
+      },
+      {
+        "name": "DomainHierarchy",
+        "docstring": "Tree structure of domain relationships",
+        "fields": [
+          {
+            "name": "root",
+            "type": "DomainID",
+            "description": "Root domain (usually LD(0))"
+          },
+          {
+            "name": "nodes",
+            "type": "map",
+            "description": "Map of all domains"
+          }
+        ]
+      },
+      {
+        "name": "DomainNode",
+        "docstring": "Node in domain hierarchy tree",
+        "fields": [
+          {
+            "name": "domain",
+            "type": "Domain"
+          },
+          {
+            "name": "parent",
+            "type": "DomainID"
+          },
+          {
+            "name": "children",
+            "type": "array"
+          },
+          {
+            "name": "depth",
+            "type": "i64"
+          },
+          {
+            "name": "path",
+            "type": "array"
+          }
+        ]
+      },
+      {
+        "name": "DomainSnapshot",
+        "docstring": "Point-in-time snapshot of domain state",
+        "fields": [
+          {
+            "name": "snapshot_id",
+            "type": "string"
+          },
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "timestamp",
+            "type": "string"
+          },
+          {
+            "name": "domain_state",
+            "type": "Domain"
+          },
+          {
+            "name": "checksum",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "DomainHandle",
+        "docstring": "Handle for accessing a domain",
+        "fields": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "access_token",
+            "type": "string"
+          },
+          {
+            "name": "capabilities",
+            "type": "array"
+          },
+          {
+            "name": "expires_at",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "initialize_domain_system",
+        "doc": "Initialize the domain subsystem and create LD(0) base domain",
+        "params": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Already initialized",
+              "handling": "Return existing LD(0), do not recreate",
+              "outcome": "Idempotent operation"
+            },
+            {
+              "case": "Invalid configuration",
+              "handling": "Return error, do not create partial state",
+              "outcome": "Atomic operation"
+            },
+            {
+              "case": "Insufficient resources",
+              "handling": "Return error with required resources",
+              "outcome": "Fail fast with diagnostic info"
+            },
+            {
+              "case": "Registry backend unavailable",
+              "handling": "Fall back to in-memory registry",
+              "outcome": "Degrade gracefully"
+            },
+            {
+              "case": "Concurrent initialization",
+              "handling": "Use distributed lock, first wins",
+              "outcome": "Ensure single LD(0)"
+            }
+          ],
+          "preconditions": [
+            "Domain system not already initialized",
+            "Valid configuration provided",
+            "Sufficient system resources"
+          ]
+        }
+      },
+      {
+        "name": "create_domain",
+        "doc": "Create a new domain with specified geometric and security properties",
+        "params": [
+          {
+            "name": "curvature_type",
+            "type": "CurvatureType"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "parent_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "properties",
+            "type": "DomainProperties"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Parent domain does not exist",
+              "handling": "Return error with domain not found",
+              "outcome": "Operation fails atomically"
+            },
+            {
+              "case": "Parent domain is not active",
+              "handling": "Return error, cannot create child of inactive domain",
+              "outcome": "Enforce lifecycle constraints"
+            },
+            {
+              "case": "Duplicate label under same parent",
+              "handling": "Allow (labels not required to be unique)",
+              "outcome": "Different domain_ids, same label"
+            },
+            {
+              "case": "Cyclic parent reference",
+              "handling": "Detect and reject cycle",
+              "outcome": "Maintain DAG invariant"
+            },
+            {
+              "case": "Resource limits exceeded",
+              "handling": "Return error with quota details",
+              "outcome": "Respect parent domain limits"
+            },
+            {
+              "case": "Invalid curvature parameters",
+              "handling": "Validate and reject if inconsistent",
+              "outcome": "Ensure geometric validity"
+            }
+          ],
+          "preconditions": [
+            "Domain system initialized",
+            "Parent domain exists and is active",
+            "Valid curvature type specified",
+            "Sufficient resources available"
+          ]
+        }
+      },
+      {
+        "name": "destroy_domain",
+        "doc": "Destroy a domain, cleaning up all resources and revoking addresses",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "cascade",
+            "type": "bool"
+          },
+          {
+            "name": "force",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Destroy LD(0)",
+              "handling": "Reject - cannot destroy base domain",
+              "outcome": "Operation fails with error"
+            },
+            {
+              "case": "Domain has children, cascade=false",
+              "handling": "Reject - must destroy children first or use cascade",
+              "outcome": "Prevent orphaning children"
+            },
+            {
+              "case": "Domain not found",
+              "handling": "Idempotent - return success",
+              "outcome": "Already destroyed or never existed"
+            },
+            {
+              "case": "Active resources, force=false",
+              "handling": "Reject - wait for resources to release",
+              "outcome": "Protect against data loss"
+            },
+            {
+              "case": "Concurrent destroy",
+              "handling": "Use lock, first wins",
+              "outcome": "Only one destroy succeeds"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has destroy permission",
+            "Domain not LD(0) (cannot destroy base domain)",
+            "If cascade=false, domain has no children"
+          ]
+        }
+      },
+      {
+        "name": "get_domain_info",
+        "doc": "Retrieve complete information about a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "include_metrics",
+            "type": "bool"
+          },
+          {
+            "name": "include_children",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error with domain_not_found",
+              "outcome": "Clear error message"
+            },
+            {
+              "case": "No read permission",
+              "handling": "Return permission_denied error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Domain in destroying state",
+              "handling": "Return current state with warning",
+              "outcome": "Show transitional state"
+            },
+            {
+              "case": "Metrics unavailable",
+              "handling": "Return partial data with flag",
+              "outcome": "Degrade gracefully"
+            },
+            {
+              "case": "Very large child count",
+              "handling": "Paginate or return count only",
+              "outcome": "Prevent memory issues"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has read permission"
+          ]
+        }
+      },
+      {
+        "name": "list_domains",
+        "doc": "List all domains with optional filtering",
+        "params": [
+          {
+            "name": "filter",
+            "type": "string"
+          },
+          {
+            "name": "order_by",
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "type": "i64"
+          },
+          {
+            "name": "offset",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "No domains match filter",
+              "handling": "Return empty array with success=true",
+              "outcome": "Empty result is valid"
+            },
+            {
+              "case": "Invalid filter criteria",
+              "handling": "Return error with validation details",
+              "outcome": "Fail fast with helpful message"
+            },
+            {
+              "case": "Limit exceeds maximum",
+              "handling": "Cap at system maximum (e.g., 1000)",
+              "outcome": "Prevent resource exhaustion"
+            },
+            {
+              "case": "Offset beyond results",
+              "handling": "Return empty array with has_more=false",
+              "outcome": "Handle pagination edge"
+            },
+            {
+              "case": "Concurrent domain creation",
+              "handling": "Return consistent snapshot",
+              "outcome": "Eventual consistency acceptable"
+            }
+          ],
+          "preconditions": [
+            "Domain system initialized",
+            "Valid filter criteria"
+          ]
+        }
+      },
+      {
+        "name": "get_domain_hierarchy",
+        "doc": "Get the complete domain hierarchy tree",
+        "params": [
+          {
+            "name": "root_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "max_depth",
+            "type": "i64"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Root domain not found",
+              "handling": "Return error",
+              "outcome": "Invalid root"
+            },
+            {
+              "case": "Max depth 0",
+              "handling": "Return only root node",
+              "outcome": "No children included"
+            },
+            {
+              "case": "Circular reference detected",
+              "handling": "Break cycle and log error",
+              "outcome": "Data corruption detected"
+            },
+            {
+              "case": "Very large hierarchy",
+              "handling": "Stream results or paginate",
+              "outcome": "Prevent memory exhaustion"
+            },
+            {
+              "case": "Partial permission",
+              "handling": "Include accessible nodes only",
+              "outcome": "Sparse tree with gaps"
+            }
+          ],
+          "preconditions": [
+            "Root domain exists",
+            "Caller has read permission on root"
+          ]
+        }
+      },
+      {
+        "name": "set_domain_properties",
+        "doc": "Update domain configuration properties",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "properties",
+            "type": "DomainProperties"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot update nonexistent domain"
+            },
+            {
+              "case": "Domain in destroyed state",
+              "handling": "Return error",
+              "outcome": "Cannot update destroyed domain"
+            },
+            {
+              "case": "Invalid property value",
+              "handling": "Validate and reject",
+              "outcome": "Atomic update"
+            },
+            {
+              "case": "Conflicting curvature parameters",
+              "handling": "Detect and reject",
+              "outcome": "Maintain geometric consistency"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Domain is active or suspended",
+            "Caller has write permission",
+            "Properties are valid"
+          ]
+        }
+      },
+      {
+        "name": "get_domain_metrics",
+        "doc": "Get performance and usage metrics for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "time_range",
+            "type": "string"
+          },
+          {
+            "name": "metrics",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot get metrics for nonexistent domain"
+            },
+            {
+              "case": "Monitoring disabled",
+              "handling": "Return null with flag",
+              "outcome": "Indicate monitoring unavailable"
+            },
+            {
+              "case": "Invalid time range",
+              "handling": "Return error with validation",
+              "outcome": "Require valid time range"
+            },
+            {
+              "case": "No data in time range",
+              "handling": "Return empty array",
+              "outcome": "Valid empty result"
+            },
+            {
+              "case": "Very large time range",
+              "handling": "Downsample or paginate",
+              "outcome": "Prevent memory issues"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Monitoring enabled"
+          ]
+        }
+      },
+      {
+        "name": "validate_domain",
+        "doc": "Validate domain integrity and consistency",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "checks",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot validate nonexistent domain"
+            },
+            {
+              "case": "Invalid check name",
+              "handling": "Return error",
+              "outcome": "Require valid check names"
+            },
+            {
+              "case": "Validation takes too long",
+              "handling": "Timeout and return partial results",
+              "outcome": "Prevent hanging"
+            },
+            {
+              "case": "Validation finds corruption",
+              "handling": "Return detailed error report",
+              "outcome": "Enable diagnosis"
+            },
+            {
+              "case": "Domain being modified",
+              "handling": "Lock or snapshot for consistent validation",
+              "outcome": "Ensure consistency"
+            }
+          ],
+          "preconditions": [
+            "Domain exists"
+          ]
+        }
+      },
+      {
+        "name": "migrate_domain",
+        "doc": "Migrate domain to different parent in hierarchy",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "new_parent_domain",
+            "type": "DomainID"
+          },
+          {
+            "name": "preserve_addresses",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Migrate LD(0)",
+              "handling": "Reject - cannot migrate base domain",
+              "outcome": "Base domain immutable"
+            },
+            {
+              "case": "Create cycle",
+              "handling": "Detect and reject",
+              "outcome": "Maintain DAG invariant"
+            },
+            {
+              "case": "New parent not found",
+              "handling": "Return error",
+              "outcome": "Require valid parent"
+            },
+            {
+              "case": "Same parent",
+              "handling": "Idempotent - succeed with no changes",
+              "outcome": "No-op migration"
+            },
+            {
+              "case": "Address conflicts",
+              "handling": "Resolve or reject",
+              "outcome": "Ensure unique addresses"
+            }
+          ],
+          "preconditions": [
+            "Domain exists and not LD(0)",
+            "New parent exists and is active",
+            "Migration does not create cycle",
+            "Caller has write permission"
+          ]
+        }
+      },
+      {
+        "name": "clone_domain",
+        "doc": "Create an isolated copy of a domain",
+        "params": [
+          {
+            "name": "source_domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "new_label",
+            "type": "string"
+          },
+          {
+            "name": "clone_children",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Source not found",
+              "handling": "Return error",
+              "outcome": "Cannot clone nonexistent domain"
+            },
+            {
+              "case": "Clone LD(0)",
+              "handling": "Allow but with restrictions",
+              "outcome": "Cloned LD(0) is not base domain"
+            },
+            {
+              "case": "Insufficient permissions",
+              "handling": "Return error",
+              "outcome": "Enforce access control"
+            },
+            {
+              "case": "Clone with deep hierarchy",
+              "handling": "Recursively clone maintaining structure",
+              "outcome": "Preserve relationships"
+            },
+            {
+              "case": "Resource limits exceeded",
+              "handling": "Return error",
+              "outcome": "Respect quotas"
+            }
+          ],
+          "preconditions": [
+            "Source domain exists",
+            "Caller has read permission on source",
+            "Caller has create permission on parent"
+          ]
+        }
+      },
+      {
+        "name": "merge_domains",
+        "doc": "Merge two domains into one, combining resources",
+        "params": [
+          {
+            "name": "domain_id_1",
+            "type": "DomainID"
+          },
+          {
+            "name": "domain_id_2",
+            "type": "DomainID"
+          },
+          {
+            "name": "target_domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "conflict_resolution",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Merge LD(0)",
+              "handling": "Reject - cannot merge base domain",
+              "outcome": "Protect base domain"
+            },
+            {
+              "case": "Different curvature types",
+              "handling": "Reject - geometric incompatibility",
+              "outcome": "Enforce consistency"
+            },
+            {
+              "case": "Conflicting properties",
+              "handling": "Apply conflict resolution strategy",
+              "outcome": "Deterministic merge"
+            },
+            {
+              "case": "One domain not found",
+              "handling": "Return error",
+              "outcome": "Require both domains"
+            },
+            {
+              "case": "Domains have children",
+              "handling": "Merge children under target or reject",
+              "outcome": "Handle hierarchy"
+            }
+          ],
+          "preconditions": [
+            "Both domains exist",
+            "Both domains have same curvature type",
+            "Caller has write permission on both",
+            "Neither domain is LD(0)"
+          ]
+        }
+      },
+      {
+        "name": "split_domain",
+        "doc": "Split a domain into multiple domains",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "split_strategy",
+            "type": "string"
+          },
+          {
+            "name": "split_config",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Split LD(0)",
+              "handling": "Reject - cannot split base domain",
+              "outcome": "Protect base domain"
+            },
+            {
+              "case": "Empty partitions",
+              "handling": "Skip empty partitions or create empty domains",
+              "outcome": "Configurable behavior"
+            },
+            {
+              "case": "Single partition",
+              "handling": "No split needed, return original",
+              "outcome": "Idempotent"
+            },
+            {
+              "case": "Invalid split strategy",
+              "handling": "Return error",
+              "outcome": "Require valid strategy"
+            },
+            {
+              "case": "Resource conflicts",
+              "handling": "Apply tie-breaking rules",
+              "outcome": "Deterministic split"
+            }
+          ],
+          "preconditions": [
+            "Domain exists and not LD(0)",
+            "Domain has resources to split",
+            "Caller has write permission"
+          ]
+        }
+      },
+      {
+        "name": "snapshot_domain",
+        "doc": "Create point-in-time snapshot of domain state",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "snapshot_label",
+            "type": "string"
+          },
+          {
+            "name": "include_children",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot snapshot nonexistent domain"
+            },
+            {
+              "case": "Domain being modified",
+              "handling": "Create consistent snapshot (lock or MVCC)",
+              "outcome": "Ensure consistency"
+            },
+            {
+              "case": "Very large domain",
+              "handling": "Stream snapshot to storage",
+              "outcome": "Prevent memory exhaustion"
+            },
+            {
+              "case": "Storage full",
+              "handling": "Return error",
+              "outcome": "Require space for snapshot"
+            },
+            {
+              "case": "Snapshot with deep hierarchy",
+              "handling": "Recursively snapshot children",
+              "outcome": "Complete state capture"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has read permission"
+          ]
+        }
+      },
+      {
+        "name": "restore_domain",
+        "doc": "Restore domain from snapshot",
+        "params": [
+          {
+            "name": "snapshot_id",
+            "type": "string"
+          },
+          {
+            "name": "target_domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "verify_checksum",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Snapshot not found",
+              "handling": "Return error",
+              "outcome": "Cannot restore from nonexistent snapshot"
+            },
+            {
+              "case": "Checksum mismatch",
+              "handling": "Abort restore, return error",
+              "outcome": "Protect against corruption"
+            },
+            {
+              "case": "Target domain active",
+              "handling": "Require confirmation or force flag",
+              "outcome": "Prevent accidental overwrite"
+            },
+            {
+              "case": "Restore LD(0)",
+              "handling": "Restrict or reject",
+              "outcome": "Protect base domain"
+            },
+            {
+              "case": "Incompatible versions",
+              "handling": "Attempt migration or reject",
+              "outcome": "Handle schema evolution"
+            }
+          ],
+          "preconditions": [
+            "Snapshot exists",
+            "Caller has write permission on target",
+            "Target domain exists or will be created"
+          ]
+        }
+      },
+      {
+        "name": "monitor_domain",
+        "doc": "Set up real-time monitoring for a domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "metrics",
+            "type": "array"
+          },
+          {
+            "name": "sampling_interval_ms",
+            "type": "i64"
+          },
+          {
+            "name": "alert_thresholds",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot monitor nonexistent domain"
+            },
+            {
+              "case": "Monitoring system unavailable",
+              "handling": "Return error with fallback options",
+              "outcome": "Graceful degradation"
+            },
+            {
+              "case": "Invalid sampling interval",
+              "handling": "Clamp to valid range",
+              "outcome": "Prevent resource abuse"
+            },
+            {
+              "case": "Too many monitors",
+              "handling": "Return error with quota info",
+              "outcome": "Limit resource usage"
+            },
+            {
+              "case": "Domain destroyed during monitoring",
+              "handling": "Close stream gracefully",
+              "outcome": "Clean termination"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has read permission",
+            "Monitoring system available"
+          ]
+        }
+      },
+      {
+        "name": "audit_domain",
+        "doc": "Perform security and compliance audit of domain",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "audit_type",
+            "type": "string"
+          },
+          {
+            "name": "time_range",
+            "type": "string"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot audit nonexistent domain"
+            },
+            {
+              "case": "Audit logs unavailable",
+              "handling": "Return partial report with flag",
+              "outcome": "Best-effort audit"
+            },
+            {
+              "case": "Very large time range",
+              "handling": "Paginate or sample logs",
+              "outcome": "Prevent resource exhaustion"
+            },
+            {
+              "case": "Audit finds critical issues",
+              "handling": "Flag for immediate attention",
+              "outcome": "Prioritize findings"
+            },
+            {
+              "case": "Permission denied",
+              "handling": "Return error",
+              "outcome": "Restrict sensitive operation"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has audit permission",
+            "Audit logs available"
+          ]
+        }
+      },
+      {
+        "name": "optimize_domain",
+        "doc": "Optimize domain for performance and efficiency",
+        "params": [
+          {
+            "name": "domain_id",
+            "type": "DomainID"
+          },
+          {
+            "name": "optimization_goals",
+            "type": "array"
+          },
+          {
+            "name": "dry_run",
+            "type": "bool"
+          }
+        ],
+        "returns": "void",
+        "metadata": {
+          "edge_cases": [
+            {
+              "case": "Domain not found",
+              "handling": "Return error",
+              "outcome": "Cannot optimize nonexistent domain"
+            },
+            {
+              "case": "Domain already optimal",
+              "handling": "Return success with no changes",
+              "outcome": "Idempotent operation"
+            },
+            {
+              "case": "Conflicting optimization goals",
+              "handling": "Balance goals or prioritize",
+              "outcome": "Best-effort optimization"
+            },
+            {
+              "case": "Optimization fails",
+              "handling": "Rollback and return error",
+              "outcome": "Maintain consistency"
+            },
+            {
+              "case": "Domain under heavy load",
+              "handling": "Defer optimization or proceed carefully",
+              "outcome": "Minimize disruption"
+            }
+          ],
+          "preconditions": [
+            "Domain exists",
+            "Caller has write permission",
+            "Domain is active"
+          ]
+        }
+      },
+      {
+        "name": "transition_domainstate",
+        "params": [
+          {
+            "name": "current_state",
+            "type": "DomainState"
+          },
+          {
+            "name": "target_state",
+            "type": "DomainState"
+          }
+        ],
+        "returns": "bool",
+        "metadata": {
+          "source": "types.DomainState.transitions",
+          "transitions": {
+            "initializing": [
+              "active",
+              "destroying"
+            ],
+            "active": [
+              "suspended",
+              "frozen",
+              "destroying"
+            ],
+            "suspended": [
+              "active",
+              "frozen",
+              "destroying"
+            ],
+            "frozen": [
+              "active",
+              "destroying"
+            ],
+            "destroying": [
+              "destroyed"
+            ],
+            "destroyed": []
+          },
+          "description": "Validate and execute state transition for DomainState"
+        }
+      }
+    ],
+    "metadata": {
+      "metadata": {
+        "stunir_version": "3.0",
+        "category": "architecture",
+        "tags": [
+          "domains",
+          "security",
+          "geometry",
+          "lorentzian",
+          "architecture"
+        ],
+        "dependencies": [
+          "lorentzian_domain_specification",
+          "domain_addressing_system",
+          "domain_security_model"
+        ],
+        "priority": "critical",
+        "implementation_status": "required"
+      }
+    }
+  }
+}

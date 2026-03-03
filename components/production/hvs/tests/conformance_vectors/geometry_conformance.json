@@ -1,0 +1,511 @@
+{
+  "schema": "hypersync.conformance.v1",
+  "id": "geometry-conformance-vectors",
+  "name": "geometry_conformance",
+  "version": "1.0.0",
+  "description": "Conformance vectors for geometry invariants, policy projections, and deterministic IDs",
+  "created": "2026-03-02",
+  "updated": "2026-03-02",
+  "vectors": [
+    {
+      "id": "geom-inv-001",
+      "category": "geometry_invariants",
+      "name": "lorentz_distance_symmetry",
+      "description": "Lorentz distance is symmetric: d(x,y) = d(y,x)",
+      "spec_reference": "native_hyperboloid_operations_spec.json",
+      "function": "Lorentz_Distance",
+      "inputs": {
+        "point_a": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.8, 0.6, 0.0],
+          "sheet": "upper"
+        },
+        "point_b": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.5, 0.3, 0.2],
+          "sheet": "upper"
+        }
+      },
+      "expected_output": {
+        "invariant": "symmetry",
+        "tolerance": 1e-10,
+        "description": "d(a,b) must equal d(b,a) within tolerance"
+      },
+      "test_procedure": [
+        "Compute d_ab = Lorentz_Distance(point_a, point_b)",
+        "Compute d_ba = Lorentz_Distance(point_b, point_a)",
+        "Assert |d_ab - d_ba| < tolerance"
+      ]
+    },
+    {
+      "id": "geom-inv-002",
+      "category": "geometry_invariants",
+      "name": "lorentz_distance_triangle_inequality",
+      "description": "Lorentz distance satisfies triangle inequality: d(x,z) <= d(x,y) + d(y,z)",
+      "spec_reference": "native_hyperboloid_operations_spec.json",
+      "function": "Lorentz_Distance",
+      "inputs": {
+        "point_x": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.9, 0.1, 0.0],
+          "sheet": "upper"
+        },
+        "point_y": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.5, 0.5, 0.0],
+          "sheet": "upper"
+        },
+        "point_z": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.1, 0.9, 0.0],
+          "sheet": "upper"
+        }
+      },
+      "expected_output": {
+        "invariant": "triangle_inequality",
+        "tolerance": 1e-10,
+        "description": "d(x,z) must be <= d(x,y) + d(y,z)"
+      },
+      "test_procedure": [
+        "Compute d_xy = Lorentz_Distance(point_x, point_y)",
+        "Compute d_yz = Lorentz_Distance(point_y, point_z)",
+        "Compute d_xz = Lorentz_Distance(point_x, point_z)",
+        "Assert d_xz <= d_xy + d_yz + tolerance"
+      ]
+    },
+    {
+      "id": "geom-inv-003",
+      "category": "geometry_invariants",
+      "name": "exp_log_inverse",
+      "description": "Exp and Log are inverse operations: Log_x(Exp_x(v)) = v",
+      "spec_reference": "native_hyperboloid_operations_spec.json",
+      "function": "Native_Exponential_Map, Native_Logarithm_Map",
+      "inputs": {
+        "base_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.0, 0.0, 0.0],
+          "sheet": "upper"
+        },
+        "tangent_vector": {
+          "type": "TangentVector",
+          "coords": [0.0, 0.5, 0.3, 0.1],
+          "norm": 0.583095
+        }
+      },
+      "expected_output": {
+        "invariant": "inverse_property",
+        "tolerance": 1e-10,
+        "description": "Log_x(Exp_x(v)) must equal v within tolerance"
+      },
+      "test_procedure": [
+        "Compute y = Native_Exponential_Map(base_point, tangent_vector)",
+        "Compute v_recovered = Native_Logarithm_Map(base_point, y)",
+        "Assert ||v - v_recovered|| < tolerance"
+      ]
+    },
+    {
+      "id": "geom-inv-004",
+      "category": "geometry_invariants",
+      "name": "parallel_transport_inner_product",
+      "description": "Parallel transport preserves inner product",
+      "spec_reference": "lorentzian_domain_specification.json",
+      "function": "ParallelTransport",
+      "inputs": {
+        "start_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.0, 0.0, 0.0],
+          "sheet": "upper"
+        },
+        "end_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.8, 0.0, 0.0],
+          "sheet": "upper"
+        },
+        "vector_a": {
+          "type": "TangentVector",
+          "coords": [0.0, 0.5, 0.5, 0.0],
+          "norm": 0.707107
+        },
+        "vector_b": {
+          "type": "TangentVector",
+          "coords": [0.0, 0.3, 0.7, 0.0],
+          "norm": 0.761577
+        }
+      },
+      "expected_output": {
+        "invariant": "inner_product_preservation",
+        "tolerance": 1e-10,
+        "description": "⟨PT(v_a), PT(v_b)⟩_L must equal ⟨v_a, v_b⟩_L"
+      },
+      "test_procedure": [
+        "Compute pt_a = ParallelTransport(start_point, end_point, vector_a)",
+        "Compute pt_b = ParallelTransport(start_point, end_point, vector_b)",
+        "Compute inner_before = Lorentz_Inner_Product(vector_a, vector_b)",
+        "Compute inner_after = Lorentz_Inner_Product(pt_a, pt_b)",
+        "Assert |inner_before - inner_after| < tolerance"
+      ]
+    },
+    {
+      "id": "geom-inv-005",
+      "category": "geometry_invariants",
+      "name": "holonomy_bound",
+      "description": "Holonomy angle defect around closed loop is within tolerance",
+      "spec_reference": "lorentzian_domain_specification.json",
+      "function": "Holonomy_Tracking",
+      "inputs": {
+        "loop_points": [
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.0, 0.0, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.5, 0.0, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.5, 0.5, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.0, 0.5, 0.0], "sheet": "upper" }
+        ],
+        "initial_vector": {
+          "type": "TangentVector",
+          "coords": [0.0, 0.707107, 0.0, 0.0],
+          "norm": 0.707107
+        },
+        "tolerance": 1e-6
+      },
+      "expected_output": {
+        "invariant": "holonomy_bound",
+        "tolerance": 1e-6,
+        "description": "Angle defect must be within tolerance for closed loop"
+      },
+      "test_procedure": [
+        "Transport initial_vector around loop_points sequentially",
+        "Compute angle between initial_vector and final transported vector",
+        "Assert angle_defect < tolerance"
+      ]
+    },
+    {
+      "id": "policy-proj-001",
+      "category": "policy_projections",
+      "name": "convex_projection_unique",
+      "description": "Projection onto convex policy region is unique",
+      "spec_reference": "domain_security_model.json",
+      "function": "geodesic_projection",
+      "inputs": {
+        "query_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.9, 0.9, 0.0],
+          "sheet": "upper"
+        },
+        "policy_region": {
+          "type": "PolicyRegion",
+          "primitives": [
+            {
+              "type": "half_space",
+              "normal": [0.0, 1.0, 0.0, 0.0],
+              "offset": 0.5
+            },
+            {
+              "type": "ball",
+              "center": [1.0, 0.0, 0.0, 0.0],
+              "radius": 1.5
+            }
+          ],
+          "is_convex": true
+        }
+      },
+      "expected_output": {
+        "invariant": "unique_projection",
+        "tolerance": 1e-10,
+        "description": "Projection onto convex region must be unique"
+      },
+      "test_procedure": [
+        "Compute projection = geodesic_projection(query_point, policy_region)",
+        "Verify projection is inside policy_region",
+        "Verify distance from query_point to projection is minimal"
+      ]
+    },
+    {
+      "id": "policy-proj-002",
+      "category": "policy_projections",
+      "name": "policy_check_determinism",
+      "description": "Policy check produces deterministic decisions for same inputs",
+      "spec_reference": "domain_security_model.json",
+      "function": "policy_check",
+      "inputs": {
+        "query_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.7, 0.3, 0.0],
+          "sheet": "upper"
+        },
+        "policy_region": {
+          "type": "PolicyRegion",
+          "primitives": [
+            {
+              "type": "half_space",
+              "normal": [0.0, 0.707107, 0.707107, 0.0],
+              "offset": 0.3
+            }
+          ],
+          "is_convex": true
+        },
+        "threshold": 0.1
+      },
+      "expected_output": {
+        "invariant": "determinism",
+        "description": "Same inputs must produce same decision, reason_codes, and suggested_projection"
+      },
+      "test_procedure": [
+        "Run policy_check(query_point, policy_region, threshold) twice",
+        "Assert decision_1 == decision_2",
+        "Assert reason_codes_1 == reason_codes_2",
+        "Assert suggested_projection_1 == suggested_projection_2"
+      ]
+    },
+    {
+      "id": "policy-proj-003",
+      "category": "policy_projections",
+      "name": "soft_deny_candidate_set",
+      "description": "Non-convex policy region returns soft_deny with deterministic candidate set",
+      "spec_reference": "domain_security_model.json",
+      "function": "policy_check",
+      "inputs": {
+        "query_point": {
+          "type": "HyperboloidPoint",
+          "coords": [1.0, 0.8, 0.8, 0.0],
+          "sheet": "upper"
+        },
+        "policy_region": {
+          "type": "PolicyRegion",
+          "primitives": [
+            {
+              "type": "half_space",
+              "normal": [0.0, 1.0, 0.0, 0.0],
+              "offset": 0.3
+            },
+            {
+              "type": "half_space",
+              "normal": [0.0, 0.0, 1.0, 0.0],
+              "offset": 0.3
+            }
+          ],
+          "is_convex": false,
+          "combination": "union"
+        }
+      },
+      "expected_output": {
+        "invariant": "soft_deny_ordering",
+        "description": "Candidate set must be ordered by projection_norm then lexicographic constraint ID"
+      },
+      "test_procedure": [
+        "Run policy_check on non-convex region",
+        "Assert decision is 'soft_deny'",
+        "Assert candidate_set is non-empty",
+        "Verify candidates are ordered by projection_norm ascending"
+      ]
+    },
+    {
+      "id": "det-id-001",
+      "category": "deterministic_ids",
+      "name": "id_determinism",
+      "description": "Same inputs produce same deterministic ID",
+      "spec_reference": "domain_addressing.json",
+      "function": "compute_deterministic_id",
+      "inputs": {
+        "coords": [0.5, 0.3, 0.1],
+        "chart_id": "chart_001",
+        "factor_mask": "factor_a",
+        "quantization_spec": {
+          "scheme_id": "default",
+          "scale": 1000.0,
+          "rounding": "ties_to_zero"
+        }
+      },
+      "expected_output": {
+        "invariant": "determinism",
+        "description": "compute_deterministic_id must return same ID for same inputs across runs"
+      },
+      "test_procedure": [
+        "Compute id_1 = compute_deterministic_id(coords, chart_id, factor_mask, quantization_spec)",
+        "Compute id_2 = compute_deterministic_id(coords, chart_id, factor_mask, quantization_spec)",
+        "Assert id_1.id == id_2.id"
+      ]
+    },
+    {
+      "id": "det-id-002",
+      "category": "deterministic_ids",
+      "name": "id_uniqueness",
+      "description": "Different inputs produce different deterministic IDs",
+      "spec_reference": "domain_addressing.json",
+      "function": "compute_deterministic_id",
+      "inputs": {
+        "coords_a": [0.5, 0.3, 0.1],
+        "coords_b": [0.5, 0.3, 0.2],
+        "chart_id": "chart_001",
+        "factor_mask": "factor_a",
+        "quantization_spec": {
+          "scheme_id": "default",
+          "scale": 1000.0,
+          "rounding": "ties_to_zero"
+        }
+      },
+      "expected_output": {
+        "invariant": "uniqueness",
+        "description": "Different coordinates must produce different IDs"
+      },
+      "test_procedure": [
+        "Compute id_a = compute_deterministic_id(coords_a, chart_id, factor_mask, quantization_spec)",
+        "Compute id_b = compute_deterministic_id(coords_b, chart_id, factor_mask, quantization_spec)",
+        "Assert id_a.id != id_b.id"
+      ]
+    },
+    {
+      "id": "cert-001",
+      "category": "certificates",
+      "name": "certificate_verification",
+      "description": "Certificate signature verification succeeds for valid certificate",
+      "spec_reference": "domain_addressing.json",
+      "function": "verify_certificate",
+      "inputs": {
+        "certificate": {
+          "coords_hash": "abc123...",
+          "quantization_spec": { "scheme_id": "default", "scale": 1000.0, "rounding": "ties_to_zero" },
+          "manifold_version": "1.0.0",
+          "chart_id": "chart_001",
+          "factor_mask": "factor_a",
+          "view_id": "view_001",
+          "frame_id": "frame_001",
+          "signature": "ed25519_signature..."
+        },
+        "public_key": "ed25519_public_key...",
+        "expected_version": "1.0.0"
+      },
+      "expected_output": {
+        "invariant": "signature_validity",
+        "description": "verify_certificate must return true for valid signature and matching version"
+      },
+      "test_procedure": [
+        "Create certificate with valid Ed25519 signature",
+        "Call verify_certificate(certificate, public_key, expected_version)",
+        "Assert result is true"
+      ]
+    },
+    {
+      "id": "receipt-001",
+      "category": "receipts",
+      "name": "receipt_chain_determinism",
+      "description": "Receipt chain hash is deterministic for same certificate sequence",
+      "spec_reference": "domain_addressing.json",
+      "function": "compute_receipt_chain",
+      "inputs": {
+        "certificates": [
+          { "coords_hash": "hash1", "manifold_version": "1.0.0", "signature": "sig1" },
+          { "coords_hash": "hash2", "manifold_version": "1.0.0", "signature": "sig2" }
+        ],
+        "prev_receipt_hash": ""
+      },
+      "expected_output": {
+        "invariant": "determinism",
+        "description": "compute_receipt_chain must return same hash for same certificate sequence"
+      },
+      "test_procedure": [
+        "Compute hash_1 = compute_receipt_chain(certificates, prev_receipt_hash)",
+        "Compute hash_2 = compute_receipt_chain(certificates, prev_receipt_hash)",
+        "Assert hash_1 == hash_2"
+      ]
+    },
+    {
+      "id": "consensus-001",
+      "category": "consensus",
+      "name": "karcher_mean_convergence",
+      "description": "Karcher mean converges to unique minimizer",
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "function": "compute_karcher_mean",
+      "inputs": {
+        "points": [
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.5, 0.0, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.0, 0.5, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.353553, 0.353553, 0.0], "sheet": "upper" }
+        ],
+        "tolerance": 1e-10,
+        "max_iterations": 100
+      },
+      "expected_output": {
+        "invariant": "convergence",
+        "description": "Karcher mean must converge to point minimizing sum of squared distances"
+      },
+      "test_procedure": [
+        "Compute result = compute_karcher_mean(points, tolerance, max_iterations)",
+        "Assert result.converged is true",
+        "Verify result.mean_point is on hyperboloid",
+        "Verify result.mean_point minimizes sum of squared distances"
+      ]
+    },
+    {
+      "id": "consensus-002",
+      "category": "consensus",
+      "name": "tie_breaker_determinism",
+      "description": "Tie-breaking is deterministic for same candidate set",
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "function": "resolve_tie",
+      "inputs": {
+        "candidates": [
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.5, 0.5, 0.0], "sheet": "upper" },
+          { "type": "HyperboloidPoint", "coords": [1.0, 0.5, 0.5, 0.0], "sheet": "upper" }
+        ],
+        "config": {
+          "method": "hash_based",
+          "margin_threshold": 0.01,
+          "hash_seed": "seed_001"
+        },
+        "context": "consensus_view_1"
+      },
+      "expected_output": {
+        "invariant": "determinism",
+        "description": "resolve_tie must return same candidate for same inputs"
+      },
+      "test_procedure": [
+        "Compute winner_1 = resolve_tie(candidates, config, context)",
+        "Compute winner_2 = resolve_tie(candidates, config, context)",
+        "Assert winner_1 == winner_2"
+      ]
+    },
+    {
+      "id": "consensus-003",
+      "category": "consensus",
+      "name": "three_way_merge_conflict_detection",
+      "description": "Three-way merge detects conflicts when branches diverge beyond threshold",
+      "spec_reference": "geometric_bft_mechanisms_spec.json",
+      "function": "three_way_merge",
+      "inputs": {
+        "base": { "type": "HyperboloidPoint", "coords": [1.0, 0.0, 0.0, 0.0], "sheet": "upper" },
+        "branch_a": { "type": "HyperboloidPoint", "coords": [1.0, 0.8, 0.0, 0.0], "sheet": "upper" },
+        "branch_b": { "type": "HyperboloidPoint", "coords": [1.0, 0.0, 0.8, 0.0], "sheet": "upper" },
+        "conflict_threshold": 0.5,
+        "tie_breaker": { "method": "geodesic_midpoint" }
+      },
+      "expected_output": {
+        "invariant": "conflict_detection",
+        "description": "Merge must detect conflict when branches diverge significantly"
+      },
+      "test_procedure": [
+        "Compute result = three_way_merge(base, branch_a, branch_b, conflict_threshold, tie_breaker)",
+        "Assert result.conflict_detected is true",
+        "Verify result.conflict_resolution is defined"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_vectors": 15,
+    "categories": ["geometry_invariants", "policy_projections", "deterministic_ids", "certificates", "receipts", "consensus"],
+    "spec_coverage": [
+      "native_hyperboloid_operations_spec.json",
+      "lorentzian_domain_specification.json",
+      "domain_security_model.json",
+      "domain_addressing.json",
+      "geometric_bft_mechanisms_spec.json"
+    ],
+    "kernel_coverage": [
+      "algorithmic_geometry.json",
+      "pipeline_geometry.json"
+    ],
+    "test_requirements": {
+      "framework": "pytest",
+      "tolerance_default": 1e-10,
+      "determinism_seed": "fixed"
+    }
+  }
+}

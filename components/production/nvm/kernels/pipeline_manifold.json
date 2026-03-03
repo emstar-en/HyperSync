@@ -1,0 +1,482 @@
+{
+  "schema": "nvm.kernel.pipeline.v1",
+  "layer": "pipeline",
+  "domain": "manifold",
+  "description": "Pipeline manifold kernels - orchestrated cross-manifold workflows for NVM",
+  "kernels": [
+    {
+      "kernel_id": "pipe_manifold_sync_pipeline",
+      "name": "manifold_sync_pipeline",
+      "description": "Complete pipeline for synchronizing data across manifolds",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = data size",
+      "inputs": [
+        {
+          "name": "source_manifold",
+          "type": "string",
+          "description": "Source manifold identifier"
+        },
+        {
+          "name": "target_manifold",
+          "type": "string",
+          "description": "Target manifold identifier"
+        },
+        {
+          "name": "sync_config",
+          "type": "object",
+          "description": "Synchronization configuration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sync_status",
+          "type": "enum",
+          "values": [
+            "completed",
+            "partial",
+            "failed"
+          ],
+          "description": "Overall sync status"
+        },
+        {
+          "name": "blocks_synced",
+          "type": "integer",
+          "description": "Number of blocks synchronized"
+        },
+        {
+          "name": "sync_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Total sync time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_manifold_bridge_create",
+          "description": "Establish manifold bridge"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_coordinate_transform",
+          "description": "Transform coordinates if needed"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_data_transfer",
+          "description": "Transfer data across bridge"
+        },
+        {
+          "stage": 4,
+          "kernel": "algo_manifold_sync_status",
+          "description": "Verify sync status"
+        }
+      ],
+      "dependencies": [
+        "algo_manifold_bridge_create",
+        "algo_manifold_data_transfer",
+        "algo_manifold_sync_status"
+      ],
+      "manifold_integration": {
+        "agua_kernel": "agua_manifold_sync",
+        "hvs_kernel": "hvs_bridge_sync"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_manifold_search_pipeline",
+      "name": "manifold_search_pipeline",
+      "description": "Cross-manifold semantic search pipeline",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n log n)",
+      "inputs": [
+        {
+          "name": "query_embedding",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Query embedding vector"
+        },
+        {
+          "name": "target_manifolds",
+          "type": "array",
+          "element_type": "string",
+          "description": "Manifolds to search"
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "default": 10,
+          "description": "Results per manifold"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "results_by_manifold",
+          "type": "object",
+          "description": "Search results grouped by manifold"
+        },
+        {
+          "name": "merged_results",
+          "type": "array",
+          "element_type": "object",
+          "description": "Merged and ranked results"
+        },
+        {
+          "name": "search_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Total search time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_manifold_embedding_align",
+          "description": "Align query to each manifold"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_index_semantic_search",
+          "description": "Search each manifold"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_coordinate_transform",
+          "description": "Transform results to common space"
+        }
+      ],
+      "dependencies": [
+        "algo_manifold_embedding_align",
+        "algo_index_semantic_search"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_manifold_migrate_pipeline",
+      "name": "manifold_migrate_pipeline",
+      "description": "Complete pipeline for migrating data between manifolds",
+      "storage_tier": [
+        "nvme",
+        "ssd",
+        "disk"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n) where n = data size",
+      "inputs": [
+        {
+          "name": "block_ids",
+          "type": "array",
+          "element_type": "string",
+          "description": "Blocks to migrate"
+        },
+        {
+          "name": "target_manifold",
+          "type": "string",
+          "description": "Target manifold"
+        },
+        {
+          "name": "preserve_links",
+          "type": "boolean",
+          "default": true,
+          "description": "Preserve cross-manifold links"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "migrated_count",
+          "type": "integer",
+          "description": "Number of blocks migrated"
+        },
+        {
+          "name": "links_preserved",
+          "type": "integer",
+          "description": "Cross-manifold links preserved"
+        },
+        {
+          "name": "migration_time_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Total migration time"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_block_batch_retrieve",
+          "description": "Retrieve blocks to migrate"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_bridge_create",
+          "description": "Create bridge to target"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_data_transfer",
+          "description": "Transfer data"
+        },
+        {
+          "stage": 4,
+          "kernel": "nvm_prim_index_entry_create",
+          "description": "Create index entries in target"
+        }
+      ],
+      "dependencies": [
+        "algo_block_batch_retrieve",
+        "algo_manifold_data_transfer"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_manifold_geodesic_tunnel",
+      "name": "manifold_geodesic_tunnel",
+      "description": "Create geodesic tunnel for efficient cross-manifold access",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(d) where d = dimension",
+      "inputs": [
+        {
+          "name": "source_point",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Source point coordinates"
+        },
+        {
+          "name": "target_point",
+          "type": "tensor",
+          "shape": [
+            "d"
+          ],
+          "description": "Target point coordinates"
+        },
+        {
+          "name": "tunnel_config",
+          "type": "object",
+          "description": "Tunnel configuration"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "tunnel_id",
+          "type": "string",
+          "description": "Unique tunnel identifier"
+        },
+        {
+          "name": "geodesic_distance",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Geodesic distance between points"
+        },
+        {
+          "name": "access_latency_ms",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Expected access latency"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_manifold_geodesic_compute",
+          "description": "Compute geodesic path"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_bridge_create",
+          "description": "Create bridge along geodesic"
+        },
+        {
+          "stage": 3,
+          "kernel": "algo_manifold_coordinate_transform",
+          "description": "Set up coordinate transforms"
+        }
+      ],
+      "dependencies": [
+        "algo_manifold_geodesic_compute",
+        "algo_manifold_bridge_create"
+      ],
+      "manifold_integration": {
+        "agua_kernel": "agua_geodesic_tunnel_create"
+      },
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_manifold_health_monitor",
+      "name": "manifold_health_monitor",
+      "description": "Monitor health of manifold connections",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D0",
+      "complexity": "O(m) where m = number of manifolds",
+      "inputs": [
+        {
+          "name": "manifolds",
+          "type": "array",
+          "element_type": "string",
+          "description": "Manifolds to monitor"
+        },
+        {
+          "name": "check_depth",
+          "type": "enum",
+          "values": [
+            "basic",
+            "standard",
+            "deep"
+          ],
+          "default": "standard",
+          "description": "Depth of health check"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "health_report",
+          "type": "object",
+          "description": "Health status by manifold"
+        },
+        {
+          "name": "issues",
+          "type": "array",
+          "element_type": "object",
+          "description": "Issues detected"
+        },
+        {
+          "name": "recommendations",
+          "type": "array",
+          "element_type": "string",
+          "description": "Recommended actions"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "algo_manifold_sync_status",
+          "description": "Check sync status for each manifold"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_storage_health_check",
+          "description": "Check storage health"
+        }
+      ],
+      "dependencies": [
+        "algo_manifold_sync_status",
+        "algo_storage_health_check"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    },
+    {
+      "kernel_id": "pipe_manifold_alignment_pipeline",
+      "name": "manifold_alignment_pipeline",
+      "description": "Align embeddings across multiple manifolds",
+      "storage_tier": [
+        "nvme",
+        "ssd"
+      ],
+      "determinism_tier": "D1",
+      "complexity": "O(n d) where n = vectors, d = dimension",
+      "inputs": [
+        {
+          "name": "manifolds",
+          "type": "array",
+          "element_type": "string",
+          "description": "Manifolds to align"
+        },
+        {
+          "name": "anchor_points",
+          "type": "array",
+          "element_type": "object",
+          "description": "Anchor points for alignment"
+        },
+        {
+          "name": "alignment_method",
+          "type": "string",
+          "default": "procrustes",
+          "description": "Alignment method"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "alignment_matrices",
+          "type": "object",
+          "description": "Alignment matrices by manifold"
+        },
+        {
+          "name": "alignment_quality",
+          "type": "scalar",
+          "dtype": "float64",
+          "description": "Overall alignment quality"
+        },
+        {
+          "name": "aligned_count",
+          "type": "integer",
+          "description": "Number of embeddings aligned"
+        }
+      ],
+      "pipeline_stages": [
+        {
+          "stage": 1,
+          "kernel": "prim_index_embedding_extract",
+          "description": "Extract embeddings from each manifold"
+        },
+        {
+          "stage": 2,
+          "kernel": "algo_manifold_embedding_align",
+          "description": "Compute alignment transformations"
+        },
+        {
+          "stage": 3,
+          "kernel": "nvm_prim_index_entry_update",
+          "description": "Update index with aligned embeddings"
+        }
+      ],
+      "dependencies": [
+        "prim_index_embedding_extract",
+        "algo_manifold_embedding_align"
+      ],
+      "numerical_constraints": {},
+      "dev_language": [
+        "futhark",
+        "lean4"
+      ]
+    }
+  ],
+  "total_kernels": 6
+}
